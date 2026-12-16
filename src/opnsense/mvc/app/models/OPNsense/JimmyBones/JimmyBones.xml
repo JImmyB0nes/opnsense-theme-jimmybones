@@ -1,0 +1,36 @@
+<model>
+    <mount>//OPNsense/JimmyBones</mount>
+    <version>1.0.0</version>
+    <description>JimmyBones theme settings</description>
+    <items>
+        <livebar type="BooleanField"><Default>1</Default><Required>Y</Required></livebar>
+        <badges type="BooleanField"><Default>1</Default><Required>Y</Required></badges>
+        <toasts type="BooleanField"><Default>1</Default><Required>Y</Required></toasts>
+        <transitions type="BooleanField"><Default>1</Default><Required>Y</Required></transitions>
+        <animations type="BooleanField"><Default>1</Default><Required>Y</Required></animations>
+        <kpi type="BooleanField"><Default>1</Default><Required>Y</Required></kpi>
+        <tabletools type="BooleanField"><Default>1</Default><Required>Y</Required></tabletools>
+        <mono type="BooleanField"><Default>1</Default><Required>Y</Required></mono>
+        <loglevels type="BooleanField"><Default>1</Default><Required>Y</Required></loglevels>
+        <shortcuts type="BooleanField"><Default>1</Default><Required>Y</Required></shortcuts>
+        <rulesmenu type="BooleanField"><Default>1</Default><Required>Y</Required></rulesmenu>
+        <loginstatus type="BooleanField"><Default>0</Default><Required>Y</Required></loginstatus>
+        <pwa type="BooleanField"><Default>1</Default><Required>Y</Required></pwa>
+        <appname type="TextField">
+            <Mask>/^[^&lt;&gt;"\\]{0,40}$/u</Mask>
+            <ValidationMessage>At most 40 characters, without &lt; &gt; " \.</ValidationMessage>
+        </appname>
+        <logo type="TextField">
+            <Mask>/^(data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+\/=]+)?$/</Mask>
+            <ValidationMessage>Only PNG, JPG, WebP or GIF images are allowed.</ValidationMessage>
+        </logo>
+        <logolight type="TextField">
+            <Mask>/^(data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+\/=]+)?$/</Mask>
+            <ValidationMessage>Only PNG, JPG, WebP or GIF images are allowed.</ValidationMessage>
+        </logolight>
+        <icon type="TextField">
+            <Mask>/^(data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+\/=]+)?$/</Mask>
+            <ValidationMessage>Only PNG, JPG, WebP or GIF images are allowed.</ValidationMessage>
+        </icon>
+    </items>
+</model>

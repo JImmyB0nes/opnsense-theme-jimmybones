@@ -1,0 +1,151 @@
+$jb-s1: $jb-solid-surface;
+$jb-s2: if(map-get($jb, glass), #1b1c24, map-get($jb, surface-2));
+
+$gray-darker:   #e6e6e6;
+$gray-dark:     map-get($jb, text-soft);
+$gray:          map-get($jb, text-soft);
+$gray-light:    map-get($jb, text-muted);
+$gray-lighter:  $jb-s2;
+
+$brand-success: map-get($jb, success);
+$brand-info:    map-get($jb, info);
+$brand-warning: map-get($jb, warning);
+$brand-danger:  map-get($jb, danger);
+
+$body-bg:          map-get($jb, bg);
+$link-color:       map-get($jb, accent);
+$link-hover-color: map-get($jb, accent-hover);
+$headings-color:   map-get($jb, text);
+
+$font-family-sans-serif: "Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+$font-family-base:       $font-family-sans-serif;
+$font-family-monospace:  ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
+$headings-font-weight:   600;
+$headings-font-family:   $font-family-sans-serif;
+
+$border-radius-base:  map-get($jb, radius-sm);
+$border-radius-large: map-get($jb, radius);
+$border-radius-small: 6px;
+
+$table-bg-hover:      rgba(255, 106, 51, 0.06);
+$table-border-color:  map-get($jb, border);
+
+$btn-default-color:  map-get($jb, text);
+$btn-default-bg:     $jb-s2;
+$btn-default-border: map-get($jb, border-strong);
+$btn-primary-color:  #fff;
+$btn-primary-bg:     map-get($jb, accent-strong);
+$btn-primary-border: map-get($jb, accent-strong);
+$btn-success-color:  #0b1a10;
+$btn-info-color:     #07121f;
+$btn-warning-color:  #1f1405;
+$btn-danger-color:   #fff;
+
+$input-bg:                 if(map-get($jb, glass), rgba($jb-ink, 0.05), map-get($jb, bg-elevated));
+$input-bg-disabled:        $jb-s1;
+$input-color:              map-get($jb, text);
+$input-border:             map-get($jb, border-strong);
+$input-border-focus:       map-get($jb, accent);
+$input-color-placeholder:  map-get($jb, text-muted);
+$input-group-addon-bg:     $jb-s2;
+$legend-color:             map-get($jb, text);
+$legend-border-color:      map-get($jb, border);
+
+$dropdown-bg:              $jb-s1;
+$dropdown-border:          map-get($jb, border-strong);
+$dropdown-fallback-border: map-get($jb, border-strong);
+$dropdown-divider-bg:      map-get($jb, border);
+$dropdown-link-color:      map-get($jb, text-soft);
+$dropdown-link-hover-color:#fff;
+$dropdown-link-hover-bg:   rgba(255, 106, 51, 0.12);
+$dropdown-header-color:    map-get($jb, text-muted);
+$dropdown-caret-color:     map-get($jb, text);
+
+$navbar-default-border:            map-get($jb, border);
+$navbar-default-link-active-color: #fff;
+$navbar-default-link-active-bg:    transparent;
+$navbar-default-toggle-hover-bg:   $jb-s2;
+
+$nav-link-hover-bg:                      $jb-s2;
+$nav-tabs-border-color:                  map-get($jb, border);
+$nav-tabs-link-hover-border-color:       transparent;
+$nav-tabs-active-link-hover-bg:          $jb-s1;
+$nav-tabs-active-link-hover-color:       #fff;
+$nav-tabs-active-link-hover-border-color:map-get($jb, border);
+$nav-tabs-justified-link-border-color:   map-get($jb, border);
+$nav-tabs-justified-active-link-border-color: $jb-s1;
+
+$pagination-bg:             $jb-s1;
+$pagination-border:         map-get($jb, border);
+$pagination-hover-bg:       $jb-s2;
+$pagination-hover-border:   map-get($jb, border-strong);
+$pagination-disabled-bg:    $jb-s1;
+$pagination-disabled-border:map-get($jb, border);
+
+$state-success-text:   #b9f0c8;
+$state-success-bg:     rgba(95, 208, 122, 0.12);
+$state-success-border: rgba(95, 208, 122, 0.35);
+$state-info-text:      #cfe6ff;
+$state-info-bg:        rgba(79, 168, 240, 0.12);
+$state-info-border:    rgba(79, 168, 240, 0.35);
+$state-warning-text:   #ffe3b8;
+$state-warning-bg:     rgba(255, 179, 71, 0.12);
+$state-warning-border: rgba(255, 179, 71, 0.35);
+$state-danger-text:    #ffd0cc;
+$state-danger-bg:      rgba(255, 90, 79, 0.14);
+$state-danger-border:  rgba(255, 90, 79, 0.4);
+
+$tooltip-bg:   #000;
+$popover-bg:   $jb-s1;
+$popover-border-color: map-get($jb, border-strong);
+$popover-fallback-border-color: map-get($jb, border-strong);
+$popover-title-bg: $jb-s2;
+$popover-arrow-color: $jb-s1;
+
+$label-default-bg: #4a4a4a;
+
+$modal-content-bg:            $jb-s1;
+$modal-content-border-color:  map-get($jb, border-strong);
+$modal-content-fallback-border-color: map-get($jb, border-strong);
+$modal-backdrop-bg:           #000;
+$modal-backdrop-opacity:      .65;
+$modal-header-border-color:   map-get($jb, border);
+
+$progress-bg:   $jb-s2;
+$list-group-bg:              transparent;
+$list-group-border:          map-get($jb, border);
+$list-group-hover-bg:        $jb-s2;
+$list-group-active-color:    #fff;
+$list-group-active-bg:       rgba(255, 106, 51, 0.14);
+$list-group-active-border:   map-get($jb, border);
+$list-group-disabled-bg:     $jb-s1;
+$list-group-link-heading-color: map-get($jb, text);
+
+$panel-bg:                    $jb-s1;
+$panel-inner-border:          map-get($jb, border);
+$panel-footer-bg:             $jb-s2;
+$panel-default-text:          map-get($jb, text);
+$panel-default-border:        map-get($jb, border);
+$panel-default-heading-bg:    $jb-s2;
+
+$thumbnail-bg:     $jb-s1;
+$thumbnail-border: map-get($jb, border);
+$well-bg:          $jb-s1;
+$well-border:      map-get($jb, border);
+$badge-color:      #fff;
+$badge-bg:         #4a4a4a;
+$breadcrumb-bg:    $jb-s1;
+$code-color:       if($jb-light, #c2410c, #ffb38f);
+$code-bg:          rgba($jb-ink, 0.06);
+$kbd-bg:           #000;
+$pre-bg:           #0d1117;
+$pre-color:        #c9d1d9;
+$pre-border-color: map-get($jb, border);
+$hr-border:        map-get($jb, border);
+$close-color:      #fff;
+$text-muted:       map-get($jb, text-muted);
+$abbr-border-color:map-get($jb, text-muted);
+$headings-small-color: map-get($jb, text-muted);
+$blockquote-small-color: map-get($jb, text-muted);
+$blockquote-border-color: map-get($jb, border);
+$jumbotron-bg:     $jb-s1;

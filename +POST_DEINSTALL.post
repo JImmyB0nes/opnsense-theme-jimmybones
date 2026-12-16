@@ -1,0 +1,3 @@
+if [ ! -f /usr/local/opnsense/scripts/OPNsense/JimmyBones/jimmybones.php ]; then
+	rm -rf /usr/local/opnsense/www/themes/JimmyBones/build/custom
+fi

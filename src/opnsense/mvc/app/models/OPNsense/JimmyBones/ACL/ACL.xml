@@ -1,0 +1,9 @@
+<acl>
+    <page-system-jimmybones>
+        <name>System: Settings: JimmyBones</name>
+        <patterns>
+            <pattern>ui/jimmybones/*</pattern>
+            <pattern>api/jimmybones/*</pattern>
+        </patterns>
+    </page-system-jimmybones>
+</acl>

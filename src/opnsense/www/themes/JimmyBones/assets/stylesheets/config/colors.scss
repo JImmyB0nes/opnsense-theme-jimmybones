@@ -1,0 +1,28 @@
+@import "../jb-palette";
+$jb-mode: dark !default;
+$jb-light: $jb-mode == light;
+$jb-ink: if($jb-light, #0d0d12, #ffffff);
+$jb-side-a: if($jb-light, #ffffff, #151515);
+$jb-side-b: if($jb-light, #f6f6f8, #0f0f0f);
+
+@function jb($key) { @return map-get($jb, $key); }
+$jb-solid-surface: if(map-get($jb, glass), #15161d, map-get($jb, surface));
+
+$colors: (
+  brand-primary: map-get($jb, accent),
+  content-background: map-get($jb, bg),
+  body-background: map-get($jb, bg),
+  navbar-default-color: map-get($jb, text-soft),
+  page-content-head-background: transparent,
+  page-foot-background: map-get($jb, bg),
+  table-bg-accent: rgba(255, 255, 255, 0.025),
+  login-modal-head-background: $jb-solid-surface,
+  navbar-default-bg: map-get($jb, bg-elevated),
+  list-group-link-color: map-get($jb, text-soft),
+  text-color: map-get($jb, text),
+  border-default: map-get($jb, border),
+  dashboard-widget-error: map-get($jb, danger),
+  border-highlight: map-get($jb, border-strong),
+  chip-background: map-get($jb, accent-strong),
+  chip-text: #FFF,
+);

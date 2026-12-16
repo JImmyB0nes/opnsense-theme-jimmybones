@@ -1,0 +1,170 @@
+#!/usr/local/bin/php
+<?php
+
+require_once 'config.inc';
+require_once 'util.inc';
+
+const JB_DIR = '/usr/local/opnsense/www/themes/JimmyBones/build/custom';
+const JB_URL = '/ui/themes/JimmyBones/build/custom';
+const JB_IMG = '/ui/themes/JimmyBones/build/images';
+const JB_MAX = 262144;
+
+function jb_settings()
+{
+    $cfg = OPNsense\Core\Config::getInstance()->object();
+    $node = isset($cfg->OPNsense->JimmyBones) ? $cfg->OPNsense->JimmyBones : null;
+    $defaults = [
+        'livebar' => '1', 'badges' => '1', 'toasts' => '1', 'transitions' => '1', 'animations' => '1',
+        'kpi' => '1', 'tabletools' => '1', 'mono' => '1', 'loglevels' => '1', 'shortcuts' => '1',
+        'rulesmenu' => '1', 'loginstatus' => '0', 'pwa' => '1', 'appname' => '',
+        'logo' => '', 'logolight' => '', 'icon' => '',
+    ];
+    $out = [];
+    foreach ($defaults as $key => $def) {
+        $out[$key] = ($node !== null && isset($node->$key)) ? (string)$node->$key : $def;
+    }
+    return $out;
+}
+
+function jb_write($file, $data)
+{
+    $tmp = $file . '.tmp';
+    if (file_put_contents($tmp, $data) === false) {
+        return false;
+    }
+    chmod($tmp, 0644);
+    return rename($tmp, $file);
+}
+
+function jb_image($slot, $value)
+{
+    foreach (glob(JB_DIR . '/' . $slot . '-*') as $old) {
+        @unlink($old);
+    }
+    if ($value === '' || !preg_match('/^data:image\/(png|jpeg|webp|gif);base64,(.+)$/s', $value, $m)) {
+        return null;
+    }
+    $raw = base64_decode($m[2], true);
+    if ($raw === false || strlen($raw) > JB_MAX) {
+        return null;
+    }
+    $info = @getimagesizefromstring($raw);
+    $types = [IMAGETYPE_PNG => 'png', IMAGETYPE_JPEG => 'jpg', IMAGETYPE_GIF => 'gif'];
+    if (defined('IMAGETYPE_WEBP')) {
+        $types[IMAGETYPE_WEBP] = 'webp';
+    }
+    if ($info === false || !isset($types[$info[2]])) {
+        return null;
+    }
+    $hash = substr(sha1($raw), 0, 12);
+    $name = $slot . '-' . $hash . '.' . $types[$info[2]];
+    if (!jb_write(JB_DIR . '/' . $name, $raw)) {
+        return null;
+    }
+    return ['url' => JB_URL . '/' . $name, 'w' => $info[0], 'h' => $info[1], 'type' => $info['mime']];
+}
+
+function jb_status()
+{
+    $file = JB_DIR . '/status.json';
+    $s = jb_settings();
+    if ($s['loginstatus'] !== '1') {
+        @unlink($file);
+        return;
+    }
+    $result = ['ts' => time(), 'boot' => null, 'wan' => null, 'gw' => null];
+
+    $boot = trim((string)shell_exec('/sbin/sysctl -n kern.boottime 2>/dev/null'));
+    if (preg_match('/sec = (\d+)/', $boot, $m)) {
+        $result['boot'] = (int)$m[1];
+    }
+
+    try {
+        require_once 'interfaces.inc';
+        require_once 'plugins.inc.d/dpinger.inc';
+        $gw = (new \OPNsense\Routing\Gateways())->getDefaultGW(null, 'inet');
+        if (!empty($gw['name'])) {
+            $result['gw'] = $gw['name'];
+            $status = dpinger_status();
+            $code = !empty($status[$gw['name']]['status']) ? strtolower($status[$gw['name']]['status']) : 'none';
+            if ($code === 'none') {
+                $result['wan'] = 'up';
+            } elseif ($code === 'down' || $code === 'force_down') {
+                $result['wan'] = 'down';
+            } elseif (in_array($code, ['delay', 'loss', 'delay+loss'])) {
+                $result['wan'] = 'warn';
+            }
+        }
+    } catch (\Throwable $e) {
+    }
+
+    jb_write($file, json_encode($result));
+}
+
+function jb_apply()
+{
+    if (!is_dir(JB_DIR)) {
+        mkdir(JB_DIR, 0755, true);
+    }
+    $s = jb_settings();
+    $features = [];
+    foreach (['livebar', 'badges', 'toasts', 'transitions', 'animations', 'kpi', 'tabletools', 'mono',
+        'loglevels', 'shortcuts', 'loginstatus', 'pwa'] as $key) {
+        $features[$key] = $s[$key] === '1';
+    }
+    $images = [];
+    foreach (['logo', 'logolight', 'icon'] as $slot) {
+        $images[$slot] = jb_image($slot, $s[$slot]);
+    }
+    $appname = trim($s['appname']) !== '' ? trim($s['appname']) : 'JimmyBones';
+
+    $out = [
+        'version' => 1,
+        'features' => $features,
+        'logo' => $images['logo'],
+        'logoLight' => $images['logolight'],
+        'icon' => $images['icon'],
+        'appName' => $appname,
+    ];
+    $out['hash'] = substr(sha1(json_encode($out)), 0, 12);
+    jb_write(JB_DIR . '/settings.json', json_encode($out, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+
+    $manifest = JB_DIR . '/manifest.json';
+    if ($features['pwa']) {
+        $icons = [];
+        if ($images['icon'] !== null) {
+            $icons[] = ['src' => $images['icon']['url'], 'sizes' => $images['icon']['w'] . 'x' . $images['icon']['h'],
+                'type' => $images['icon']['type'], 'purpose' => 'any'];
+        } else {
+            $icons[] = ['src' => JB_IMG . '/app-192.png', 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any'];
+            $icons[] = ['src' => JB_IMG . '/app-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any'];
+            $icons[] = ['src' => JB_IMG . '/app-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable'];
+        }
+        jb_write($manifest, json_encode([
+            'name' => $appname,
+            'short_name' => function_exists('mb_substr') ? mb_substr($appname, 0, 12) : substr($appname, 0, 12),
+            'description' => 'OPNsense Firewall',
+            'id' => '/',
+            'start_url' => '/',
+            'scope' => '/',
+            'display' => 'standalone',
+            'background_color' => '#121214',
+            'theme_color' => '#121214',
+            'icons' => $icons,
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+    } else {
+        @unlink($manifest);
+    }
+
+    jb_status();
+    echo "OK\n";
+}
+
+$action = $argv[1] ?? 'apply';
+if ($action === 'status') {
+    if (is_dir(JB_DIR)) {
+        jb_status();
+    }
+} else {
+    jb_apply();
+}

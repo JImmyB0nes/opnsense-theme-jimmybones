@@ -1,0 +1,161 @@
+# JimmyBones – a modern theme for OPNsense
+
+**JimmyBones** is a modern dark theme for the OPNsense web GUI, styled after
+[jimmybones.de](https://jimmybones.de/). It uses anthracite surfaces, an orange `#ff6a33` accent with an amber
+gradient, Space Grotesk, rounded cards and a subtle network pattern. A light variant, a settings page,
+live stats, notifications and more are included. Everything installs as a regular OPNsense plugin
+(`os-theme-jimmybones`).
+
+Built for OPNsense 26.x.
+
+![Dashboard](screenshots/dashboard.png)
+
+<table>
+  <tr>
+    <td width="50%"><img src="screenshots/dashboard-light.png" alt="Light mode"><br><sub>Light mode</sub></td>
+    <td width="50%"><img src="screenshots/rules.png" alt="Firewall rules"><br><sub>Colour-coded firewall rules and the rules submenu</sub></td>
+  </tr>
+  <tr>
+    <td><img src="screenshots/settings.png" alt="Theme settings"><br><sub>Theme settings</sub></td>
+    <td><img src="screenshots/form.png" alt="Forms"><br><sub>Forms with clear section headers</sub></td>
+  </tr>
+  <tr>
+    <td><img src="screenshots/login.png" alt="Login"><br><sub>Login with clock, hostname and optional WAN status</sub></td>
+    <td align="center"><img src="screenshots/mobile.png" alt="Mobile" width="240"><br><sub>Phone layout</sub></td>
+  </tr>
+</table>
+
+## Features
+
+**Look and feel**
+- Dark (`JimmyBones`) and light (`JimmyBonesLight`) variant. The sun/moon button cycles through dark, light and
+  automatic, which follows your operating system.
+- Modern sidebar menu, cards, tabs, tables, forms, dialogs and a styled login page
+- Charts and gauges in theme colours. Gauges turn amber at 80 % and red at 90 %.
+- IP and MAC addresses and ports in JetBrains Mono
+- Coloured log levels: error and critical in red, warning in amber, notice in blue, debug dimmed
+- Colour-coded firewall rules: pass, block, reject and match, with disabled rules dashed
+- Phone and tablet layout with a menu drawer, larger tap targets and swipeable tabs
+- Respects "reduce motion" in the operating system
+
+**Productivity**
+- **Live bar** in the header showing load, memory and WAN throughput with a sparkline. Hover for details: load
+  1/5/15 min, uptime, ARC, and the current, average and peak WAN throughput.
+- **Widget KPIs:** CPU, memory, disk, swap, mbuf, states, traffic and gateways show their value, a ▲/▼ trend
+  and a status colour in the widget header
+- **Status dots in the menu** for available firmware updates and for gateways that are degraded or offline
+- **Toast notifications** for "Saved", "Changes applied" and errors. Input errors appear without a modal
+  dialog and the page jumps to the first invalid field.
+- **Tables:** sticky headers, row hover and a copy button for IPs, MACs, ports and aliases
+- Loading skeletons instead of spinners, and smooth page transitions (View Transitions)
+- **Keyboard shortcuts:** `Ctrl+K` (`⌘K` on Mac) or `/` jumps to the menu search
+- A pulsing **Apply** button while changes are pending
+- **Firewall → Rules as a submenu:** Floating, one entry per interface and "All rules"
+
+**Branding and app**
+- **Custom logo:** upload your own logo (dark mode, optionally light mode) and icon. JimmyBones stays the default.
+- **Installable as an app (PWA)** with a configurable app name
+- **Login status** (optional, off by default): shows "WAN online" and the uptime on the login page
+
+## Installation
+
+Run these commands as root on the firewall. Use SSH, or option **8) Shell** in the console menu.
+
+```sh
+pkg install -y git
+git clone https://github.com/JImmyB0nes/opnsense-theme-jimmybones.git /root/theme-jimmybones
+sh /root/theme-jimmybones/install.sh
+```
+
+On its first run, the script fetches the official plugin build system (`opnsense-code plugins`). It then
+builds a real `os-theme-jimmybones` package with `make upgrade` and installs it. Afterwards the plugin is
+listed as installed under **System → Firmware → Plugins**.
+
+Next, go to **System → Settings → General → Theme**, select **JimmyBones**, save and reload the page
+with `Ctrl+F5`.
+
+### Updating
+
+```sh
+cd /root/theme-jimmybones && git pull && sh install.sh
+```
+
+Then reload the browser with `Ctrl+F5`. The theme survives OPNsense updates. If something looks odd after a
+major OPNsense upgrade, run `install.sh` again.
+
+### Uninstalling
+
+First switch the theme back to `opnsense` under **System → Settings → General**, then run:
+
+```sh
+pkg delete os-theme-jimmybones
+```
+
+This also removes the rules submenu, the settings page and any uploaded logos.
+
+## Settings
+
+The settings page is under **System → Settings → JimmyBones Theme**:
+
+- **Features:** switch each extra on or off: live bar, status dots, toasts, page transitions, animations, KPIs,
+  table tools, monospace, log colours, keyboard shortcuts and the rules submenu
+- **Login and app:** login status, app installation and the app name
+- **Logo and icon:** PNG, JPG, WebP or GIF up to 256 KB.
+  - Logo: ideally about 390 × 96 px with a transparent background.
+  - Icon: square, at least 192 × 192 px.
+  - **Default** restores the JimmyBones images.
+
+Settings are stored in the OPNsense configuration and are therefore part of your backups. **Save and apply**
+writes the public theme files to `/usr/local/opnsense/www/themes/JimmyBones/build/custom/` and reloads the page.
+
+> **Note:** the login status is visible to anyone who can open the login page. That is why it is off by default.
+
+**Installing as an app**
+
+| Platform | How |
+|---|---|
+| Chrome or Edge on desktop | Click the install icon in the address bar |
+| Android | Menu → "Install app" |
+| iPhone or iPad (Safari) | Share → "Add to Home Screen" |
+
+Browsers only offer this if the firewall has a valid, trusted HTTPS certificate, for example via ACME or
+Let's Encrypt.
+
+## Customising
+
+The sources are in `src/opnsense/www/themes/JimmyBones/assets/stylesheets/`:
+
+| File | Contents |
+|---|---|
+| `palettes/_ember.scss` | colours, radii and shadows (dark) |
+| `palettes/_light.scss` | colours of the light variant |
+| `_jimmybones.scss` | main style layer: header, sidebar, cards, tables, forms, dashboard |
+| `_jb-extras.scss` | animations, forms, rule colours, mobile, login |
+| `_jb-features.scss` | toasts, live bar, KPIs, status dots, tables, skeletons, login status |
+| `_jb-variables.scss` | Bootstrap 3 variables |
+
+Other parts of the plugin:
+
+| Path | Purpose |
+|---|---|
+| `src/opnsense/www/themes/JimmyBones/build/js/theme.js` | chart colours, light/dark switch, settings, live bar, KPIs, toasts, copy, status dots, login |
+| `src/opnsense/mvc/app/models/OPNsense/JimmyBones/Menu/Menu.php` | Firewall → Rules submenu |
+| `src/opnsense/mvc/app/*/OPNsense/JimmyBones/` | settings page (model, API, form, view) |
+| `src/opnsense/scripts/OPNsense/JimmyBones/jimmybones.php` | writes the logos, `settings.json`, the app manifest and the login status |
+
+Rebuild the CSS with Dart Sass (`npm i -g sass`):
+
+```sh
+./build.sh          # builds JimmyBones (dark) and JimmyBonesLight (light)
+./build.sh glass    # a single variant only: ember | glass | carbon | light
+```
+
+This writes `build/css/*.css` for both themes. Then run `install.sh` again on the firewall.
+
+## Licenses
+
+- JimmyBones theme: BSD 2-Clause, see [LICENSE](LICENSE)
+- Base styles from OPNsense core: BSD 2-Clause
+- Space Grotesk: SIL Open Font License 1.1
+- JetBrains Mono: SIL Open Font License 1.1, see `src/opnsense/www/themes/JimmyBones/build/fonts/LICENSE-JetBrainsMono.txt`
+- Logo: jimmybones.de

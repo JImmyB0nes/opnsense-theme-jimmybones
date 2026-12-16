@@ -1,0 +1,105 @@
+<form>
+    <field>
+        <type>header</type>
+        <label>Features</label>
+    </field>
+    <field>
+        <id>jimmybones.livebar</id>
+        <label>Live bar in header</label>
+        <type>checkbox</type>
+        <help>Load, memory and WAN traffic with a sparkline in the top bar (screens 992 px and wider).</help>
+    </field>
+    <field>
+        <id>jimmybones.badges</id>
+        <label>Status dots in menu</label>
+        <type>checkbox</type>
+        <help>Marks "Firmware" when updates are available and "Gateways" when a gateway is degraded or offline.</help>
+    </field>
+    <field>
+        <id>jimmybones.toasts</id>
+        <label>Toast notifications</label>
+        <type>checkbox</type>
+        <help>"Saved", "Applied" and input errors appear as a small notification at the bottom right instead of a dialog.</help>
+    </field>
+    <field>
+        <id>jimmybones.transitions</id>
+        <label>Smooth page transitions</label>
+        <type>checkbox</type>
+        <help>Pages cross-fade when navigating (modern browsers).</help>
+    </field>
+    <field>
+        <id>jimmybones.animations</id>
+        <label>Animations</label>
+        <type>checkbox</type>
+        <help>Fade-ins, pulsing status dots and loading skeletons.</help>
+    </field>
+    <field>
+        <id>jimmybones.kpi</id>
+        <label>Widget KPIs</label>
+        <type>checkbox</type>
+        <help>Dashboard widgets show their value, a trend (▲/▼) and a status colour in their header.</help>
+    </field>
+    <field>
+        <id>jimmybones.tabletools</id>
+        <label>Table tools</label>
+        <type>checkbox</type>
+        <help>Sticky table headers and a copy button for IPs, MACs, ports and aliases.</help>
+    </field>
+    <field>
+        <id>jimmybones.mono</id>
+        <label>Monospace for IPs and MACs</label>
+        <type>checkbox</type>
+    </field>
+    <field>
+        <id>jimmybones.loglevels</id>
+        <label>Coloured log levels</label>
+        <type>checkbox</type>
+    </field>
+    <field>
+        <id>jimmybones.shortcuts</id>
+        <label>Keyboard shortcuts</label>
+        <type>checkbox</type>
+        <help>Ctrl+K or / jumps to the menu search.</help>
+    </field>
+    <field>
+        <id>jimmybones.rulesmenu</id>
+        <label>Rules submenu</label>
+        <type>checkbox</type>
+        <help>Firewall → Rules as a submenu with Floating, one entry per interface and "All rules".</help>
+    </field>
+    <field>
+        <type>header</type>
+        <label>Login and app</label>
+    </field>
+    <field>
+        <id>jimmybones.loginstatus</id>
+        <label>Status on login page</label>
+        <type>checkbox</type>
+        <help>Shows whether the WAN is online and the uptime before login. Note: anyone who can open the login page can see this. Updated every minute.</help>
+    </field>
+    <field>
+        <id>jimmybones.pwa</id>
+        <label>Installable as app</label>
+        <type>checkbox</type>
+        <help>The GUI can be installed on phones and desktops as a separate app window with an icon. Browsers only offer this with a valid (trusted) HTTPS certificate.</help>
+    </field>
+    <field>
+        <id>jimmybones.appname</id>
+        <label>App name</label>
+        <type>text</type>
+        <hint>JimmyBones</hint>
+        <help>Name below the app icon. Empty = "JimmyBones".</help>
+    </field>
+    <field>
+        <id>jimmybones.logo</id>
+        <type>hidden</type>
+    </field>
+    <field>
+        <id>jimmybones.logolight</id>
+        <type>hidden</type>
+    </field>
+    <field>
+        <id>jimmybones.icon</id>
+        <type>hidden</type>
+    </field>
+</form>

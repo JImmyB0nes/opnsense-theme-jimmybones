@@ -1,0 +1,162 @@
+<style>
+    #row_jimmybones\.logo, #row_jimmybones\.logolight, #row_jimmybones\.icon { display: none; }
+    .jb-logo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; padding: 16px; }
+    .jb-logo-card { border: 1px solid var(--jb-border, #ddd); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .jb-logo-card h4 { margin: 0; font-size: 14px; font-weight: 600; }
+    .jb-logo-card p { margin: 0; font-size: 12px; opacity: .75; min-height: 32px; }
+    .jb-logo-prev { height: 96px; border-radius: 10px; display: flex; align-items: center; justify-content: center; padding: 12px;
+        background: #141416; border: 1px solid rgba(255, 255, 255, .08); }
+    .jb-logo-prev.is-light { background: #f4f4f6; border-color: rgba(0, 0, 0, .08); }
+    .jb-logo-prev img { max-width: 100%; max-height: 64px; object-fit: contain; }
+    .jb-logo-card .jb-logo-state { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; opacity: .7; }
+    .jb-logo-card .jb-logo-state.is-custom { color: var(--jb-accent, #f0571d); opacity: 1; }
+    .jb-logo-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .jb-logo-actions input[type=file] { display: none; }
+</style>
+
+<script>
+    $(document).ready(function () {
+        const DEF = {
+            logo: '/ui/themes/JimmyBones/build/images/default-logo.png',
+            logolight: '/ui/themes/JimmyBonesLight/build/images/default-logo.png',
+            icon: '/ui/themes/JimmyBones/build/images/icon-logo.png'
+        };
+        const MAX = 256 * 1024;
+
+        function field(slot) {
+            return $('#jimmybones\\.' + slot);
+        }
+        function render(slot) {
+            const val = field(slot).val() || '';
+            const $card = $('.jb-logo-card[data-slot="' + slot + '"]');
+            let src = val || DEF[slot];
+            if (!val && slot === 'logolight' && field('logo').val()) {
+                src = field('logo').val();
+            }
+            $card.find('.jb-logo-prev img').attr('src', src);
+            $card.find('.jb-logo-state')
+                .toggleClass('is-custom', !!val)
+                .text(val ? '{{ lang._('Custom image') }}' : (slot === 'logolight' && field('logo').val()
+                    ? '{{ lang._('Same as logo (dark)') }}' : '{{ lang._('JimmyBones default') }}'));
+            $card.find('.jb-logo-reset').prop('disabled', !val);
+        }
+        function renderAll() {
+            ['logo', 'logolight', 'icon'].forEach(render);
+        }
+
+        $('.jb-logo-card input[type=file]').on('change', function () {
+            const slot = $(this).closest('.jb-logo-card').data('slot');
+            const file = this.files && this.files[0];
+            this.value = '';
+            if (!file) {
+                return;
+            }
+            if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type)) {
+                BootstrapDialog.alert('{{ lang._('Please choose a PNG, JPG, WebP or GIF image.') }}');
+                return;
+            }
+            if (file.size > MAX) {
+                BootstrapDialog.alert('{{ lang._('The image is too large (max. 256 KB).') }}');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                field(slot).val(e.target.result);
+                renderAll();
+                $(document).trigger('settings-changed');
+            };
+            reader.readAsDataURL(file);
+        });
+        $('.jb-logo-reset').on('click', function () {
+            const slot = $(this).closest('.jb-logo-card').data('slot');
+            field(slot).val('');
+            renderAll();
+            $(document).trigger('settings-changed');
+        });
+        $('.jb-logo-pick').on('click', function () {
+            $(this).closest('.jb-logo-card').find('input[type=file]').trigger('click');
+        });
+
+        mapDataToFormUI({'frm_jimmybones': '/api/jimmybones/settings/get'}).done(function () {
+            renderAll();
+            $('#frm_jimmybones').on('change', 'input', function () {
+                $(document).trigger('settings-changed');
+            });
+        });
+
+        $('#reconfigureAct').SimpleActionButton({
+            onPreAction: function () {
+                const dfObj = $.Deferred();
+                saveFormToEndpoint('/api/jimmybones/settings/set', 'frm_jimmybones', dfObj.resolve, true, dfObj.reject);
+                return dfObj;
+            },
+            onAction: function (data, status) {
+                if (status === 'success' && data.status === 'ok') {
+                    try {
+                        localStorage.removeItem('jimmybones-settings');
+                    } catch (e) {}
+                    setTimeout(function () {
+                        window.location.reload();
+                    }, 600);
+                }
+            }
+        });
+    });
+</script>
+
+<div class="content-box">
+    {{ partial("layout_partials/base_form", ['fields': settings, 'id': 'frm_jimmybones']) }}
+</div>
+
+<div class="content-box">
+    <div class="table-responsive">
+        <table class="table table-striped opnsense_standard_table_form">
+            <thead>
+            <tr>
+                <th colspan="3">
+                    <div style="padding-bottom: 5px; padding-top: 5px; font-size: 16px;">
+                        <i class="fa fa-angle-down" aria-hidden="true"></i>&nbsp;<b>{{ lang._('Logo and icon') }}</b>
+                    </div>
+                </th>
+            </tr>
+            </thead>
+        </table>
+    </div>
+    <div class="jb-logo-grid">
+        <div class="jb-logo-card" data-slot="logo">
+            <h4>{{ lang._('Logo (dark mode)') }}</h4>
+            <p>{{ lang._('Top left in the header and on the login page. Ideal: landscape, about 390 × 96 px, transparent background.') }}</p>
+            <div class="jb-logo-prev"><img data-jb-keep alt=""></div>
+            <span class="jb-logo-state"></span>
+            <div class="jb-logo-actions">
+                <input type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+                <button type="button" class="btn btn-default btn-sm jb-logo-pick"><i class="fa fa-upload fa-fw"></i> {{ lang._('Choose image') }}</button>
+                <button type="button" class="btn btn-default btn-sm jb-logo-reset"><i class="fa fa-undo fa-fw"></i> {{ lang._('Default') }}</button>
+            </div>
+        </div>
+        <div class="jb-logo-card" data-slot="logolight">
+            <h4>{{ lang._('Logo (light mode, optional)') }}</h4>
+            <p>{{ lang._('Only needed if the dark logo is hard to read on a light background. Empty = the dark mode logo is used.') }}</p>
+            <div class="jb-logo-prev is-light"><img data-jb-keep alt=""></div>
+            <span class="jb-logo-state"></span>
+            <div class="jb-logo-actions">
+                <input type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+                <button type="button" class="btn btn-default btn-sm jb-logo-pick"><i class="fa fa-upload fa-fw"></i> {{ lang._('Choose image') }}</button>
+                <button type="button" class="btn btn-default btn-sm jb-logo-reset"><i class="fa fa-undo fa-fw"></i> {{ lang._('Default') }}</button>
+            </div>
+        </div>
+        <div class="jb-logo-card" data-slot="icon">
+            <h4>{{ lang._('Icon') }}</h4>
+            <p>{{ lang._('Collapsed sidebar, browser tab and app icon. Ideal: square, at least 192 × 192 px.') }}</p>
+            <div class="jb-logo-prev"><img data-jb-keep alt="" style="max-height: 72px; border-radius: 14px;"></div>
+            <span class="jb-logo-state"></span>
+            <div class="jb-logo-actions">
+                <input type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+                <button type="button" class="btn btn-default btn-sm jb-logo-pick"><i class="fa fa-upload fa-fw"></i> {{ lang._('Choose image') }}</button>
+                <button type="button" class="btn btn-default btn-sm jb-logo-reset"><i class="fa fa-undo fa-fw"></i> {{ lang._('Default') }}</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{ partial('layout_partials/base_apply_button', {'data_endpoint': '/api/jimmybones/settings/reconfigure', 'data_label': 'Save and apply'}) }}

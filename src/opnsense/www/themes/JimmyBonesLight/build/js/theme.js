@@ -1016,6 +1016,36 @@
         }
         return (bits >= 100 || i === 0 ? Math.round(bits) : bits.toFixed(1)) + ' ' + u[i];
     }
+    function ifBytes(d) {
+        if (!d) {
+            return null;
+        }
+        var rx = d.inbytes !== undefined ? d.inbytes : d['bytes received'];
+        var tx = d.outbytes !== undefined ? d.outbytes : d['bytes transmitted'];
+        rx = parseFloat(rx);
+        tx = parseFloat(tx);
+        return isFinite(rx) && isFinite(tx) ? { rx: rx, tx: tx } : null;
+    }
+    function pickWan(ifs) {
+        if (!ifs) {
+            return null;
+        }
+        var keys = Object.keys(ifs).filter(function (k) { return ifBytes(ifs[k]); });
+        if (!keys.length) {
+            return null;
+        }
+        var k = keys.indexOf('wan') >= 0 ? 'wan' : null;
+        if (!k) {
+            k = keys.filter(function (x) { return /wan|internet|uplink|isp|dsl|fib(er|re)|pppoe/i.test(ifs[x].name || x); })[0];
+        }
+        if (!k) {
+            k = keys.slice().sort(function (a, b) {
+                var A = ifBytes(ifs[a]), B = ifBytes(ifs[b]);
+                return (B.rx + B.tx) - (A.rx + A.tx);
+            })[0];
+        }
+        return { key: k, d: ifs[k], b: ifBytes(ifs[k]) };
+    }
     function getJSON(url) {
         return fetch(url, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
             .then(function (r) {
@@ -1211,12 +1241,13 @@
         function trackIfs(ifs, t) {
             Object.keys(ifs).forEach(function (k) {
                 var d = ifs[k];
-                if (!d || d.inbytes === undefined) {
+                var b = ifBytes(d);
+                if (!b) {
                     return;
                 }
                 var it = net.ifs[k] || (net.ifs[k] = { n: d.name || k, last: null, s: [] });
                 it.n = d.name || k;
-                var now = { t: t, rx: parseFloat(d.inbytes), tx: parseFloat(d.outbytes) };
+                var now = { t: t, rx: b.rx, tx: b.tx };
                 var last = it.last;
                 if (last && now.t > last.t && now.t - last.t < 60 && now.rx >= last.rx && now.tx >= last.tx) {
                     var dt = now.t - last.t;
@@ -1238,11 +1269,17 @@
         function pollNet() {
             getJSON('/api/diagnostics/traffic/interface').then(function (d) {
                 var ifs = d && d.interfaces;
-                var wan = ifs && (ifs.wan || ifs[Object.keys(ifs)[0]]);
-                if (!wan || d.time === undefined) {
+                var pick = pickWan(ifs);
+                if (!pick || d.time === undefined) {
                     throw new Error('n/a');
                 }
-                var now = { t: parseFloat(d.time), rx: parseFloat(wan.inbytes), tx: parseFloat(wan.outbytes) };
+                var wan = pick.d;
+                if (net.key && net.key !== pick.key) {
+                    net.s = [];
+                    net.last = null;
+                }
+                net.key = pick.key;
+                var now = { t: parseFloat(d.time), rx: pick.b.rx, tx: pick.b.tx };
                 var last = net.last;
                 if (last && now.t > last.t && now.t - last.t < 60 && now.rx >= last.rx && now.tx >= last.tx) {
                     var dt = now.t - last.t;
@@ -1256,6 +1293,7 @@
                 net.last = now;
                 trackIfs(ifs, now.t);
                 q('.jb-n-name').textContent = (wan.name || 'WAN');
+                q('.jb-stat-net .jb-stat-k').textContent = pick.key === 'wan' ? 'WAN' : String(wan.name || pick.key).slice(0, 10);
                 try {
                     window.sessionStorage.setItem(NET_KEY, JSON.stringify(net));
                 } catch (e) { }
@@ -2387,11 +2425,15 @@
             }
             getJSON('/api/diagnostics/traffic/interface').then(function (d) {
                 var ifs = d && d.interfaces;
-                var w = ifs && (ifs.wan || ifs[Object.keys(ifs)[0]]);
-                if (!w || d.time === undefined) {
+                var pick = pickWan(ifs);
+                if (!pick || d.time === undefined) {
                     return;
                 }
-                var now = { t: parseFloat(d.time), rx: parseFloat(w.inbytes), tx: parseFloat(w.outbytes) };
+                if (wan.key && wan.key !== pick.key) {
+                    wan.last = null;
+                }
+                wan.key = pick.key;
+                var now = { t: parseFloat(d.time), rx: pick.b.rx, tx: pick.b.tx };
                 var l = wan.last;
                 wan.last = now;
                 if (l && now.t > l.t && now.rx >= l.rx && now.tx >= l.tx) {

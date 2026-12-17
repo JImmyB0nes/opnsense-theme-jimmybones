@@ -176,6 +176,6 @@ This writes `build/css/*.css` for both themes. Then run `install.sh` again on th
 
 - JimmyBones theme: BSD 2-Clause, see [LICENSE](LICENSE)
 - Base styles from OPNsense core: BSD 2-Clause
-- Space Grotesk: SIL Open Font License 1.1
+- Space Grotesk: SIL Open Font License 1.1, see `src/opnsense/www/themes/JimmyBones/build/fonts/LICENSE-SpaceGrotesk.txt`
 - JetBrains Mono: SIL Open Font License 1.1, see `src/opnsense/www/themes/JimmyBones/build/fonts/LICENSE-JetBrainsMono.txt`
 - Logo: jimmybones.de

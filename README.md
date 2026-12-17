@@ -47,6 +47,10 @@ Built for OPNsense 26.x.
 - **Status in the browser tab:** the tab icon gets a red dot when a gateway is offline, a yellow one when degraded
 - **Widget KPIs:** CPU, memory, disk, swap, mbuf, states, traffic and gateways show their value, a ▲/▼ trend
   and a status colour in the widget header
+- **Dashboard:** collapse any widget to its header (click the arrow or double-click the title, remembered per
+  browser), a **wall mode** for a monitor (full screen, no menu, large clock, keeps the screen awake, Esc to leave,
+  bookmarkable as `/#kiosk`), numbers that count up smoothly, and overview tiles for CPU, memory, WAN, gateways,
+  disk, uptime and states on phones
 - **Status dots in the menu** for available firmware updates and for gateways that are degraded or offline
 - **Toast notifications** for "Saved", "Changes applied" and errors. Input errors appear without a modal
   dialog and the page jumps to the first invalid field.

@@ -66,9 +66,22 @@
             var a = attrOf(el);
             var v = el.getAttribute(a) || '';
             if (v.indexOf(from) !== -1) {
+                if (el.tagName === 'LINK' && /stylesheet/i.test(el.rel || '')) {
+                    el.addEventListener('load', cssSwapped, { once: true });
+                }
                 el.setAttribute(a, v.replace(from, to));
             }
         });
+    }
+    var cssTimer = null;
+    function cssSwapped() {
+        clearTimeout(cssTimer);
+        cssTimer = setTimeout(function () {
+            if (document.querySelector('.grid-stack')) {
+                gridResize(null);
+                window.dispatchEvent(new Event('resize'));
+            }
+        }, 60);
     }
     swapNodes(null);
     document.documentElement.classList.add(MODE === 'light' ? 'jb-light' : 'jb-dark');
@@ -1109,7 +1122,7 @@
                 var arc = m.arc_frmt ? parseInt(m.arc_frmt, 10) : 0;
                 var used = parseInt(m.used_frmt, 10) - arc;
                 var pct = Math.max(0, Math.min(100, used / parseInt(m.total_frmt, 10) * 100));
-                q('.jb-stat-mem > .jb-stat-v').textContent = Math.round(pct) + ' %';
+                setNumText(q('.jb-stat-mem > .jb-stat-v'), Math.round(pct) + ' %');
                 q('.jb-stat-mem .jb-bar > i').style.width = pct.toFixed(1) + '%';
                 q('.jb-pop-bar > i').style.width = pct.toFixed(1) + '%';
                 q('.jb-m-used').textContent = mb(used) + ' (' + Math.round(pct) + ' %)';
@@ -1124,7 +1137,7 @@
                     throw new Error('n/a');
                 }
                 var parts = String(d.loadavg).split(',').map(function (x) { return x.trim(); });
-                q('.jb-stat-load > .jb-stat-v').textContent = parts[0];
+                setNumText(q('.jb-stat-load > .jb-stat-v'), parts[0]);
                 q('.jb-l1').textContent = parts[0] || '–';
                 q('.jb-l5').textContent = parts[1] || '–';
                 q('.jb-l15').textContent = parts[2] || '–';
@@ -1143,8 +1156,8 @@
             function avg(a) {
                 return a.reduce(function (p, c) { return p + c; }, 0) / a.length;
             }
-            q('.jb-rx').textContent = fmtRate(cur[1]);
-            q('.jb-tx').textContent = fmtRate(cur[2]);
+            setNumText(q('.jb-rx'), fmtRate(cur[1]));
+            setNumText(q('.jb-tx'), fmtRate(cur[2]));
             q('.jb-n-rx-now').textContent = fmtRate(cur[1]);
             q('.jb-n-tx-now').textContent = fmtRate(cur[2]);
             q('.jb-n-rx-avg').textContent = fmtRate(avg(rx));
@@ -1328,13 +1341,13 @@
                     row.appendChild(u);
                 }
                 function chip(text, level, title) {
-                    var c = document.createElement('span');
-                    c.className = 'jb-login-chip' + (level ? ' is-' + level : '');
-                    c.textContent = text;
+                    var el = document.createElement('span');
+                    el.className = 'jb-login-chip' + (level ? ' is-' + level : '');
+                    el.textContent = text;
                     if (title) {
-                        c.title = title;
+                        el.title = title;
                     }
-                    row.appendChild(c);
+                    row.appendChild(el);
                 }
                 function num(v) {
                     return typeof v === 'number' && isFinite(v);
@@ -1481,7 +1494,7 @@
         }
         $.__jimmybonesToasts = true;
         function isPostApi(s) {
-            return s && typeof s.url === 'string' && /(^|\/\/[^\/]+)\/api\//.test(s.url) &&
+            return s && typeof s.url === 'string' && /(^|\/\/[^/]+)\/api\//.test(s.url) &&
                 String(s.type || s.method || 'GET').toUpperCase() === 'POST';
         }
         $(document).ajaxSuccess(function (e, xhr, s, data) {
@@ -1642,6 +1655,54 @@
         var a = Math.abs(v);
         return a >= 100 ? String(Math.round(v)) : (a >= 10 ? v.toFixed(0) : v.toFixed(1)).replace(/\.0$/, '');
     }
+    var NUM_RE = /-?\d+(?:[.,]\d+)?/;
+    function setNumText(el, text) {
+        if (!el) {
+            return;
+        }
+        text = String(text);
+        var old = el.getAttribute('data-jb-num') !== null ? el.getAttribute('data-jb-num') : el.textContent;
+        el.setAttribute('data-jb-num', text);
+        if (el.$jbAnim) {
+            cancelAnimationFrame(el.$jbAnim);
+            el.$jbAnim = null;
+        }
+        var mo = NUM_RE.exec(old);
+        var mn = NUM_RE.exec(text);
+        if (REDUCED || !feat('animations') || document.hidden || !mo || !mn || old === text ||
+                old.slice(0, mo.index) !== text.slice(0, mn.index) ||
+                old.slice(mo.index + mo[0].length) !== text.slice(mn.index + mn[0].length)) {
+            el.textContent = text;
+            return;
+        }
+        var sep = mn[0].indexOf(',') !== -1 ? ',' : '.';
+        var from = parseFloat(mo[0].replace(',', '.'));
+        var to = parseFloat(mn[0].replace(',', '.'));
+        var dec = (mn[0].split(/[.,]/)[1] || '').length;
+        if (!isFinite(from) || !isFinite(to) || from === to) {
+            el.textContent = text;
+            return;
+        }
+        var pre = text.slice(0, mn.index);
+        var post = text.slice(mn.index + mn[0].length);
+        var start = null;
+        var dur = 650;
+        var step = function (ts) {
+            if (start === null) {
+                start = ts;
+            }
+            var k = Math.min(1, (ts - start) / dur);
+            var e = 1 - Math.pow(1 - k, 3);
+            if (k >= 1) {
+                el.textContent = text;
+                el.$jbAnim = null;
+                return;
+            }
+            el.textContent = pre + (from + (to - from) * e).toFixed(dec).replace('.', sep) + post;
+            el.$jbAnim = requestAnimationFrame(step);
+        };
+        el.$jbAnim = requestAnimationFrame(step);
+    }
     function setKpi(widget, key, value, text, level, step, unit) {
         if (!feat('kpi') || !widget) {
             return;
@@ -1711,7 +1772,8 @@
             header.insertBefore(chip, header.querySelector('.widget-command-container'));
         }
         chip.className = 'jb-kpi jb-lvl-' + (level || 'ok');
-        chip.querySelector('b').textContent = text;
+        setNumText(chip.querySelector('b'), text);
+        tileUpdate(key, text, level, widget);
         var tr = chip.querySelector('.jb-kpi-trend');
         tr.textContent = trend;
         tr.className = 'jb-kpi-trend' + (trend === '▲' ? ' is-up' : (trend === '▼' ? ' is-down' : ''));
@@ -1978,6 +2040,412 @@
         }
     }
 
+    var COLL_KEY = 'jb-collapsed';
+    var CHEVRON = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" ' +
+        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+    function gridResize(item) {
+        var g = document.querySelector('.grid-stack');
+        var gs = g && g.gridstack;
+        if (!gs || typeof gs.resizeToContent !== 'function') {
+            return;
+        }
+        var items = item ? [item] : Array.prototype.slice.call(g.querySelectorAll('.grid-stack-item'));
+        var run = function () {
+            items.forEach(function (it) {
+                try {
+                    gs.resizeToContent(it);
+                } catch (e) { }
+            });
+        };
+        requestAnimationFrame(run);
+        setTimeout(run, 350);
+    }
+    function initCollapse(grid) {
+        var set = {};
+        try {
+            (JSON.parse(window.localStorage.getItem(COLL_KEY) || '[]') || []).forEach(function (id) {
+                set[id] = true;
+            });
+        } catch (e) { }
+        function save() {
+            try {
+                window.localStorage.setItem(COLL_KEY, JSON.stringify(Object.keys(set)));
+            } catch (e) { }
+        }
+        function setState(w, collapsed) {
+            w.classList.toggle('jb-collapsed', collapsed);
+            var btn = w.querySelector('.jb-collapse-handle');
+            if (btn) {
+                btn.title = collapsed ? 'Expand' : 'Collapse';
+                btn.setAttribute('aria-label', btn.title);
+                btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+            }
+        }
+        function decorate(w) {
+            var id = w.getAttribute('data-widget-instance-id');
+            var cmds = w.querySelector('.widget-header .widget-command-container');
+            var header = w.querySelector('.widget-header');
+            if (!id || !cmds || w.querySelector('.jb-collapse-handle') || (header && header.classList.contains('title-invisible'))) {
+                return;
+            }
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'jb-collapse-handle';
+            btn.innerHTML = CHEVRON;
+            cmds.insertBefore(btn, cmds.firstChild);
+            btn.addEventListener('click', function (ev) {
+                ev.preventDefault();
+                ev.stopPropagation();
+                var c = !w.classList.contains('jb-collapsed');
+                if (c) {
+                    set[id] = true;
+                } else {
+                    delete set[id];
+                }
+                save();
+                setState(w, c);
+                gridResize(w.closest('.grid-stack-item'));
+                if (!c) {
+                    window.dispatchEvent(new Event('resize'));
+                }
+            });
+            header.addEventListener('dblclick', function (ev) {
+                if (!ev.target.closest('a, button, .widget-command-container')) {
+                    btn.click();
+                }
+            });
+            if (set[id] && !editing) {
+                setState(w, true);
+                gridResize(w.closest('.grid-stack-item'));
+            } else {
+                setState(w, false);
+            }
+        }
+        function scan() {
+            Array.prototype.forEach.call(grid.querySelectorAll('.widget[data-widget-instance-id]'), decorate);
+        }
+        var editing = false;
+        function isEditing() {
+            var add = document.getElementById('add_widget');
+            return !!(add && add.style.display !== 'none' && getComputedStyle(add).display !== 'none');
+        }
+        function syncEdit() {
+            var now = isEditing();
+            if (now === editing) {
+                return;
+            }
+            editing = now;
+            document.documentElement.classList.toggle('jb-dash-edit', editing);
+            Array.prototype.forEach.call(grid.querySelectorAll('.widget[data-widget-instance-id]'), function (w) {
+                setState(w, !editing && !!set[w.getAttribute('data-widget-instance-id')]);
+            });
+            gridResize(null);
+            window.dispatchEvent(new Event('resize'));
+        }
+        scan();
+        new MutationObserver(function () {
+            scan();
+        }).observe(grid, { childList: true, subtree: true });
+        var head = document.querySelector('.page-content-head') || document.body;
+        new MutationObserver(syncEdit).observe(head, { attributes: true, attributeFilter: ['style', 'class'], subtree: true });
+    }
+
+    var KIOSK_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" ' +
+        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/>' +
+        '<path d="M8 20h8M12 16v4"/></svg>';
+    function initKiosk() {
+        var html = document.documentElement;
+        var bar = null;
+        var timer = null;
+        var lock = null;
+        var reload = null;
+        var ownFs = false;
+        function tick() {
+            if (!bar) {
+                return;
+            }
+            var now = new Date();
+            var lang = html.lang || navigator.language || 'en';
+            try {
+                bar.querySelector('.jb-k-clock').textContent = now.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' });
+                bar.querySelector('.jb-k-date').textContent = now.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' });
+            } catch (e) {
+                bar.querySelector('.jb-k-clock').textContent = now.toTimeString().slice(0, 5);
+            }
+            var gw = badgeState.gw;
+            var st = bar.querySelector('.jb-k-gw');
+            if (gw && gw.total) {
+                st.style.display = '';
+                st.className = 'jb-k-gw jb-login-chip is-' + (gw.level === 'crit' ? 'down' : (gw.level === 'warn' ? 'warn' : 'up'));
+                st.textContent = 'Gateways ' + gw.online + '/' + gw.total;
+                st.title = gw.text || '';
+            } else {
+                st.style.display = 'none';
+            }
+        }
+        function wake() {
+            if (navigator.wakeLock && !document.hidden && html.classList.contains('jb-kiosk')) {
+                navigator.wakeLock.request('screen').then(function (l) {
+                    lock = l;
+                }).catch(function () { });
+            }
+        }
+        function enter(fs) {
+            if (html.classList.contains('jb-kiosk')) {
+                return;
+            }
+            html.classList.add('jb-kiosk');
+            if (!bar) {
+                bar = document.createElement('div');
+                bar.className = 'jb-kiosk-bar';
+                bar.innerHTML = '<div class="jb-k-time"><span class="jb-k-clock"></span><span class="jb-k-date"></span></div>' +
+                    '<div class="jb-k-host"></div><span class="jb-k-gw"></span>' +
+                    '<button type="button" class="jb-k-exit" title="Exit wall mode (Esc)" aria-label="Exit wall mode">' +
+                    '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" ' +
+                    'stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+                bar.querySelector('.jb-k-host').textContent = window.location.hostname;
+                bar.querySelector('.jb-k-exit').addEventListener('click', exit);
+                document.body.appendChild(bar);
+            }
+            bar.hidden = false;
+            tick();
+            timer = setInterval(tick, 1000);
+            try {
+                history.replaceState(null, '', window.location.pathname + window.location.search + '#kiosk');
+            } catch (e) { }
+            if (fs && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+                document.documentElement.requestFullscreen().then(function () {
+                    ownFs = true;
+                }).catch(function () { });
+            }
+            wake();
+            reload = setTimeout(function () {
+                window.location.reload();
+            }, 6 * 3600000);
+            gridResize(null);
+            window.dispatchEvent(new Event('resize'));
+        }
+        function exit() {
+            if (!html.classList.contains('jb-kiosk')) {
+                return;
+            }
+            html.classList.remove('jb-kiosk');
+            if (bar) {
+                bar.hidden = true;
+            }
+            clearInterval(timer);
+            clearTimeout(reload);
+            if (lock) {
+                lock.release().catch(function () { });
+                lock = null;
+            }
+            try {
+                history.replaceState(null, '', window.location.pathname + window.location.search);
+            } catch (e) { }
+            if (ownFs && document.fullscreenElement && document.exitFullscreen) {
+                document.exitFullscreen().catch(function () { });
+            }
+            ownFs = false;
+            gridResize(null);
+            window.dispatchEvent(new Event('resize'));
+        }
+        document.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Escape' && html.classList.contains('jb-kiosk') && !document.querySelector('.modal.in')) {
+                exit();
+            }
+        });
+        document.addEventListener('fullscreenchange', function () {
+            if (ownFs && !document.fullscreenElement) {
+                ownFs = false;
+                exit();
+            }
+        });
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden && !lock) {
+                wake();
+            }
+        });
+        function addButton() {
+            if (document.getElementById('jb-kiosk-btn')) {
+                return true;
+            }
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.id = 'jb-kiosk-btn';
+            b.className = 'btn btn-default jb-kiosk-btn';
+            b.title = 'Wall mode: full screen, no menu, stays awake';
+            b.setAttribute('aria-label', b.title);
+            b.innerHTML = KIOSK_SVG + '<span>Wall mode</span>';
+            b.addEventListener('click', function () {
+                enter(true);
+            });
+            var edit = document.getElementById('edit-grid');
+            if (edit && edit.parentNode) {
+                edit.parentNode.parentNode.insertBefore(b, edit.parentNode);
+                return true;
+            }
+            var list = document.querySelector('.page-content-head .list-inline');
+            if (list) {
+                var li = document.createElement('li');
+                li.className = 'jb-kiosk-li';
+                li.appendChild(b);
+                list.appendChild(li);
+                return true;
+            }
+            return false;
+        }
+        var tries = 0;
+        (function wait() {
+            if (document.getElementById('edit-grid') || tries > 20) {
+                addButton();
+                return;
+            }
+            tries++;
+            setTimeout(wait, 150);
+        })();
+        if (window.location.hash === '#kiosk') {
+            enter(false);
+        }
+    }
+
+    var tiles = null;
+    var TILE_DEF = [
+        ['cpu', 'CPU', 'cpu'], ['mem', 'Memory', 'memory'], ['wan', 'WAN', 'traffic'], ['gw', 'Gateways', 'gateways'],
+        ['disk', 'Disk', 'disk'], ['up', 'Uptime', 'system'], ['states', 'States', 'firewallstates']
+    ];
+    function tileUpdate(key, text, level, widget) {
+        if (!tiles) {
+            return;
+        }
+        var map = { cpu: 'cpu', memory: 'mem', disk: 'disk', firewallstates: 'states', states: 'states' };
+        var type = widget ? String(widget.getAttribute('data-widget-type') || '').toLowerCase() : '';
+        var k = map[type] || (key === 'cpu' ? 'cpu' : null);
+        if (!k) {
+            return;
+        }
+        var t = tiles.querySelector('[data-tile="' + k + '"]');
+        if (!t) {
+            return;
+        }
+        t.hidden = false;
+        t.className = 'jb-tile jb-lvl-' + (level || 'ok');
+        setNumText(t.querySelector('.jb-tile-v'), text);
+        if (widget) {
+            t.$jbTarget = widget;
+        }
+    }
+    function initTiles(grid) {
+        if (!feat('kpi') || tiles) {
+            return;
+        }
+        tiles = document.createElement('div');
+        tiles.className = 'jb-tiles';
+        tiles.setAttribute('aria-label', 'Overview');
+        TILE_DEF.forEach(function (d) {
+            var t = document.createElement('button');
+            t.type = 'button';
+            t.className = 'jb-tile';
+            t.setAttribute('data-tile', d[0]);
+            t.setAttribute('data-widget', d[2]);
+            t.hidden = true;
+            t.innerHTML = '<span class="jb-tile-k"></span><span class="jb-tile-v">–</span><span class="jb-tile-s"></span>';
+            t.querySelector('.jb-tile-k').textContent = d[1];
+            t.addEventListener('click', function () {
+                var w = t.$jbTarget || grid.querySelector('.widget[data-widget-type="' + d[2] + '"]');
+                if (w) {
+                    w.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'start' });
+                }
+            });
+            tiles.appendChild(t);
+        });
+        grid.parentNode.insertBefore(tiles, grid);
+        Array.prototype.forEach.call(grid.querySelectorAll('.widget .jb-kpi'), function (chip) {
+            var w = chip.closest('.widget');
+            var lvl = (/jb-lvl-(\w+)/.exec(chip.className) || [])[1];
+            tileUpdate('', chip.querySelector('b').getAttribute('data-jb-num') || chip.querySelector('b').textContent, lvl, w);
+        });
+        var mq = window.matchMedia ? window.matchMedia('(max-width: 767px)') : null;
+        var wan = { last: null };
+        var timer = null;
+        function setTile(k, v, sub, level) {
+            var t = tiles.querySelector('[data-tile="' + k + '"]');
+            t.hidden = false;
+            t.className = 'jb-tile jb-lvl-' + (level || 'ok');
+            setNumText(t.querySelector('.jb-tile-v'), v);
+            t.querySelector('.jb-tile-s').textContent = sub || '';
+        }
+        function poll() {
+            if (document.hidden || (mq && !mq.matches)) {
+                return;
+            }
+            getJSON('/api/diagnostics/traffic/interface').then(function (d) {
+                var ifs = d && d.interfaces;
+                var w = ifs && (ifs.wan || ifs[Object.keys(ifs)[0]]);
+                if (!w || d.time === undefined) {
+                    return;
+                }
+                var now = { t: parseFloat(d.time), rx: parseFloat(w.inbytes), tx: parseFloat(w.outbytes) };
+                var l = wan.last;
+                wan.last = now;
+                if (l && now.t > l.t && now.rx >= l.rx && now.tx >= l.tx) {
+                    var dt = now.t - l.t;
+                    setTile('wan', '▼ ' + fmtRate((now.rx - l.rx) * 8 / dt), '▲ ' + fmtRate((now.tx - l.tx) * 8 / dt), 'ok');
+                }
+            }).catch(function () { });
+            if (!poll.n || poll.n % 3 === 0) {
+                getJSON('/api/diagnostics/system/system_time').then(function (d) {
+                    if (d && d.uptime) {
+                        var up = String(d.uptime).replace(/\s+\d{1,2}:\d{2}:\d{2}$/, '').trim() || String(d.uptime);
+                        setTile('up', up, d.loadavg ? 'Load ' + String(d.loadavg).split(',')[0].trim() : '', 'ok');
+                    }
+                }).catch(function () { });
+            }
+            poll.n = (poll.n || 0) + 1;
+            var gw = badgeState.gw;
+            if (gw && gw.total) {
+                setTile('gw', gw.online + '/' + gw.total, 'online', gw.level === 'crit' ? 'crit' : (gw.level === 'warn' ? 'warn' : 'ok'));
+            }
+        }
+        function start() {
+            if (!timer) {
+                poll();
+                timer = setInterval(poll, 10000);
+            }
+        }
+        function stop() {
+            clearInterval(timer);
+            timer = null;
+        }
+        function sync() {
+            if (mq && !mq.matches) {
+                stop();
+            } else if (!document.hidden) {
+                start();
+            }
+        }
+        if (mq && mq.addEventListener) {
+            mq.addEventListener('change', sync);
+        }
+        document.addEventListener('visibilitychange', function () {
+            if (document.hidden) {
+                stop();
+            } else {
+                sync();
+            }
+        });
+        sync();
+    }
+    function initDashboard() {
+        var grid = document.querySelector('.page-content-main .grid-stack');
+        if (!grid || document.body.classList.contains('page-login')) {
+            return;
+        }
+        document.documentElement.classList.add('jb-dash');
+        initCollapse(grid);
+        initKiosk();
+        initTiles(grid);
+    }
+
     var PEND_KEY = 'jb-pending';
     var PEND_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" ' +
         'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5l3 2"/><circle cx="12" cy="12" r="8.5"/></svg>';
@@ -1986,6 +2454,7 @@
             return;
         }
         var here = window.location.pathname + window.location.search;
+        var skipHere = /^\/ui\/jimmybones(\/|$)/i.test(window.location.pathname);
         var list = [];
         try {
             list = JSON.parse(window.localStorage.getItem(PEND_KEY) || '[]') || [];
@@ -2008,6 +2477,9 @@
             return t.slice(0, 120) || here;
         }
         function add(kind) {
+            if (skipHere) {
+                return;
+            }
             var e = list.filter(function (p) { return p.u === here; })[0];
             if (e) {
                 e.ts = Date.now();
@@ -2099,7 +2571,7 @@
             if (!n) {
                 panel.hidden = true;
             }
-            var html = '<div class="jb-pend-h">Not applied yet<small>Saved, but not active until you press Apply on the page.</small></div>';
+            var html = '<div class="jb-pend-h">Not applied yet<small>Changes on these pages are not active until you press Apply there.</small></div>';
             list.slice().sort(function (a, c) { return c.ts - a.ts; }).forEach(function (p) {
                 var a = document.createElement('a');
                 a.className = 'jb-pend-link';
@@ -2198,6 +2670,7 @@
         initCpuKpi();
         initBadges();
         initPending();
+        initDashboard();
         tagSeverity(document.body);
         refreshSettings();
     }

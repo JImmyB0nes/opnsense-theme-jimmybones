@@ -18,6 +18,8 @@ function jb_settings()
         'kpi' => '1', 'tabletools' => '1', 'mono' => '1', 'loglevels' => '1', 'shortcuts' => '1',
         'rulesmenu' => '1', 'loginstatus' => '0', 'pwa' => '1', 'appname' => '',
         'logo' => '', 'logolight' => '', 'icon' => '',
+        'ls_gateways' => '1', 'ls_update' => '1', 'ls_temp' => '1', 'ls_load' => '1', 'ls_disk' => '1',
+        'ls_reboot' => '1', 'pending' => '1', 'favstatus' => '1', 'accent' => 'ember', 'accentcolor' => '',
     ];
     $out = [];
     foreach ($defaults as $key => $def) {
@@ -79,6 +81,7 @@ function jb_status()
         $result['boot'] = (int)$m[1];
     }
 
+    $gws = null;
     try {
         require_once 'interfaces.inc';
         require_once 'plugins.inc.d/dpinger.inc';
@@ -86,6 +89,14 @@ function jb_status()
         if (!empty($gw['name'])) {
             $result['gw'] = $gw['name'];
             $status = dpinger_status();
+            $online = 0;
+            foreach ($status as $st) {
+                $c = !empty($st['status']) ? strtolower($st['status']) : 'none';
+                if ($c !== 'down' && $c !== 'force_down') {
+                    $online++;
+                }
+            }
+            $gws = [$online, count($status)];
             $code = !empty($status[$gw['name']]['status']) ? strtolower($status[$gw['name']]['status']) : 'none';
             if ($code === 'none') {
                 $result['wan'] = 'up';
@@ -98,7 +109,101 @@ function jb_status()
     } catch (\Throwable $e) {
     }
 
+    if ($s['ls_gateways'] === '1' && $gws !== null && $gws[1] > 0) {
+        $result['gws'] = $gws;
+    }
+    if ($s['ls_update'] === '1') {
+        $result['upd'] = jb_update_available();
+    }
+    if ($s['ls_temp'] === '1') {
+        $result['temp'] = jb_temperature();
+    }
+    if ($s['ls_load'] === '1') {
+        $load = jb_sysctl('vm.loadavg');
+        if (preg_match('/([\d.]+)\s+([\d.]+)\s+([\d.]+)/', $load, $m)) {
+            $result['load'] = [(float)$m[1], max(1, (int)jb_sysctl('hw.ncpu'))];
+        }
+        $result['mem'] = jb_memory();
+    }
+    if ($s['ls_disk'] === '1') {
+        $total = @disk_total_space('/');
+        $free = @disk_free_space('/');
+        if ($total > 0 && $free !== false) {
+            $result['disk'] = round(($total - $free) / $total * 100);
+        }
+    }
+    if ($s['ls_reboot'] === '1') {
+        $k = trim((string)shell_exec('/bin/freebsd-version -k 2>/dev/null'));
+        $r = trim((string)shell_exec('/bin/freebsd-version -r 2>/dev/null'));
+        $result['reboot'] = ($k !== '' && $r !== '' && $k !== $r);
+    }
+
     jb_write($file, json_encode($result));
+}
+
+function jb_sysctl($name)
+{
+    return trim((string)shell_exec('/sbin/sysctl -n ' . escapeshellarg($name) . ' 2>/dev/null'));
+}
+
+function jb_update_available()
+{
+    $file = '/tmp/pkg_upgrade.json';
+    if (!is_file($file)) {
+        return null;
+    }
+    $data = json_decode((string)@file_get_contents($file), true);
+    if (!is_array($data)) {
+        return null;
+    }
+    foreach (['upgrade_packages', 'new_packages', 'reinstall_packages', 'downgrade_packages', 'remove_packages',
+        'upgrade_sets'] as $key) {
+        if (!empty($data[$key]) && is_array($data[$key])) {
+            return true;
+        }
+    }
+    return false;
+}
+
+function jb_temperature()
+{
+    $max = null;
+    $out = (string)shell_exec('/sbin/sysctl -a 2>/dev/null | /usr/bin/grep -E "^(dev\.cpu\.[0-9]+\.temperature|hw\.acpi\.thermal\.tz[0-9]+\.temperature):"');
+    foreach (explode("\n", $out) as $line) {
+        if (preg_match('/:\s*(-?[\d.]+)C/', $line, $m)) {
+            $t = (float)$m[1];
+            if ($t > 0 && $t < 150 && ($max === null || $t > $max)) {
+                $max = $t;
+            }
+        }
+    }
+    return $max === null ? null : round($max);
+}
+
+function jb_memory()
+{
+    $phys = (float)jb_sysctl('hw.physmem');
+    $page = (float)jb_sysctl('hw.pagesize');
+    if ($phys <= 0 || $page <= 0) {
+        return null;
+    }
+    $free = ((float)jb_sysctl('vm.stats.vm.v_free_count') + (float)jb_sysctl('vm.stats.vm.v_inactive_count') +
+        (float)jb_sysctl('vm.stats.vm.v_cache_count')) * $page;
+    $arc = (float)jb_sysctl('kstat.zfs.misc.arcstats.size');
+    $used = max(0, $phys - $free - $arc);
+    return (int)round(min(100, $used / $phys * 100));
+}
+
+function jb_accent($s)
+{
+    $presets = ['ocean', 'emerald', 'violet', 'crimson', 'teal', 'amber'];
+    if (in_array($s['accent'], $presets, true)) {
+        return ['name' => $s['accent']];
+    }
+    if ($s['accent'] === 'custom' && preg_match('/^#[0-9a-fA-F]{6}$/', $s['accentcolor'])) {
+        return ['name' => 'custom', 'color' => strtolower($s['accentcolor'])];
+    }
+    return null;
 }
 
 function jb_apply()
@@ -109,7 +214,7 @@ function jb_apply()
     $s = jb_settings();
     $features = [];
     foreach (['livebar', 'badges', 'toasts', 'transitions', 'animations', 'kpi', 'tabletools', 'mono',
-        'loglevels', 'shortcuts', 'loginstatus', 'pwa'] as $key) {
+        'loglevels', 'shortcuts', 'loginstatus', 'pwa', 'pending', 'favstatus'] as $key) {
         $features[$key] = $s[$key] === '1';
     }
     $images = [];
@@ -125,6 +230,7 @@ function jb_apply()
         'logoLight' => $images['logolight'],
         'icon' => $images['icon'],
         'appName' => $appname,
+        'accent' => jb_accent($s),
     ];
     $out['hash'] = substr(sha1(json_encode($out)), 0, 12);
     jb_write(JB_DIR . '/settings.json', json_encode($out, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));

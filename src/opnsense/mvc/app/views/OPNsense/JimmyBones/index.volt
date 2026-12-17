@@ -15,6 +15,14 @@
     .jb-mode-pick { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px; align-items: center; }
     .jb-mode-pick .btn.active { background: var(--jb-accent, #f0571d); border-color: var(--jb-accent, #f0571d); color: #fff; }
     .jb-mode-pick small { flex: 1 1 100%; opacity: .75; }
+    .jb-swatches { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .jb-swatch { width: 30px; height: 30px; border-radius: 50%; border: 2px solid transparent; padding: 0; cursor: pointer;
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15); }
+    .jb-swatch.active { border-color: var(--jb-text, #222); box-shadow: 0 0 0 2px var(--jb-surface, #fff) inset; }
+    .jb-swatch-custom { background: conic-gradient(#f43f5e, #f59e0b, #22c55e, #14b8a6, #3b9eff, #a855f7, #f43f5e); }
+    #frm_jimmybones .jb-color-input { display: inline-block; width: 46px !important; min-width: 0; height: 36px; padding: 2px 3px;
+        margin: 0 0 0 8px; vertical-align: middle; border-radius: 8px; cursor: pointer; }
+    #frm_jimmybones #jimmybones\.accentcolor { display: inline-block; width: calc(100% - 60px) !important; max-width: 290px; vertical-align: middle; }
 </style>
 
 <script>
@@ -90,9 +98,59 @@
             }
         });
 
+        const SWATCH = (window.jbAccent && window.jbAccent.presets) || {};
+        function accentRows() {
+            const $sel = $('#jimmybones\\.accent');
+            const val = $sel.val();
+            $('#row_jimmybones\\.accentcolor').toggle(val === 'custom');
+            $('.jb-swatch').removeClass('active').filter('[data-accent="' + val + '"]').addClass('active');
+            const hex = $('#jimmybones\\.accentcolor').val();
+            if (/^#[0-9a-fA-F]{6}$/.test(hex)) {
+                $('.jb-color-input').val(hex.toLowerCase());
+            }
+            if (window.jbAccent) {
+                window.jbAccent.preview(val === 'custom' ? { name: 'custom', color: hex } : (val === 'ember' ? null : { name: val }));
+            }
+        }
+        function buildSwatches() {
+            const $sel = $('#jimmybones\\.accent');
+            if (!$sel.length || $('.jb-swatches').length) {
+                return;
+            }
+            const $box = $('<div class="jb-swatches"></div>');
+            $sel.find('option').each(function () {
+                const v = $(this).val();
+                const $b = $('<button type="button" class="jb-swatch"></button>').attr({ 'data-accent': v, title: $(this).text() });
+                if (v === 'custom') {
+                    $b.addClass('jb-swatch-custom');
+                } else if (SWATCH[v]) {
+                    $b.css('background', SWATCH[v][0]);
+                }
+                $box.append($b);
+            });
+            $sel.closest('td').append($box);
+            $box.on('click', '.jb-swatch', function () {
+                $sel.val($(this).data('accent'));
+                if ($sel.selectpicker) {
+                    $sel.selectpicker('refresh');
+                }
+                $sel.trigger('change');
+            });
+            const $hex = $('#jimmybones\\.accentcolor');
+            const $pick = $('<input type="color" class="jb-color-input" value="#3b9eff">').attr('aria-label', '{{ lang._('Pick colour') }}');
+            $hex.after($pick);
+            $pick.on('input change', function () {
+                $hex.val(this.value).trigger('change');
+            });
+            $sel.on('change', accentRows);
+            $hex.on('input change', accentRows);
+        }
+
         mapDataToFormUI({'frm_jimmybones': '/api/jimmybones/settings/get'}).done(function () {
+            buildSwatches();
+            accentRows();
             renderAll();
-            $('#frm_jimmybones').on('change', 'input', function () {
+            $('#frm_jimmybones').on('change', 'input, select', function () {
                 $(document).trigger('settings-changed');
             });
         });

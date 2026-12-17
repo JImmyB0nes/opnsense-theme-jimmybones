@@ -1,6 +1,6 @@
 <model>
     <mount>//OPNsense/JimmyBones</mount>
-    <version>1.0.0</version>
+    <version>1.1.0</version>
     <description>JimmyBones theme settings</description>
     <items>
         <livebar type="BooleanField"><Default>1</Default><Required>Y</Required></livebar>
@@ -15,6 +15,32 @@
         <shortcuts type="BooleanField"><Default>1</Default><Required>Y</Required></shortcuts>
         <rulesmenu type="BooleanField"><Default>1</Default><Required>Y</Required></rulesmenu>
         <loginstatus type="BooleanField"><Default>0</Default><Required>Y</Required></loginstatus>
+        <ls_gateways type="BooleanField"><Default>1</Default><Required>Y</Required></ls_gateways>
+        <ls_update type="BooleanField"><Default>1</Default><Required>Y</Required></ls_update>
+        <ls_temp type="BooleanField"><Default>1</Default><Required>Y</Required></ls_temp>
+        <ls_load type="BooleanField"><Default>1</Default><Required>Y</Required></ls_load>
+        <ls_disk type="BooleanField"><Default>1</Default><Required>Y</Required></ls_disk>
+        <ls_reboot type="BooleanField"><Default>1</Default><Required>Y</Required></ls_reboot>
+        <pending type="BooleanField"><Default>1</Default><Required>Y</Required></pending>
+        <favstatus type="BooleanField"><Default>1</Default><Required>Y</Required></favstatus>
+        <accent type="OptionField">
+            <Default>ember</Default>
+            <Required>Y</Required>
+            <OptionValues>
+                <ember>Ember (orange)</ember>
+                <ocean>Ocean (blue)</ocean>
+                <emerald>Emerald (green)</emerald>
+                <violet>Violet</violet>
+                <crimson>Crimson (red)</crimson>
+                <teal>Teal</teal>
+                <amber>Amber (yellow)</amber>
+                <custom>Custom colour</custom>
+            </OptionValues>
+        </accent>
+        <accentcolor type="TextField">
+            <Mask>/^(#[0-9a-fA-F]{6})?$/</Mask>
+            <ValidationMessage>Please enter a colour as #RRGGBB, for example #3b9eff.</ValidationMessage>
+        </accentcolor>
         <pwa type="BooleanField"><Default>1</Default><Required>Y</Required></pwa>
         <appname type="TextField">
             <Mask>/^[^&lt;&gt;"\\]{0,40}$/u</Mask>

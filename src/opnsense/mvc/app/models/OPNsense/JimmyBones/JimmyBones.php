@@ -38,6 +38,10 @@ class JimmyBones extends BaseModel
     public function performValidation($validateFullModel = false)
     {
         $messages = parent::performValidation($validateFullModel);
+        if ((string)$this->accent === 'custom' && (string)$this->accentcolor === '' &&
+                ($validateFullModel || $this->accent->isFieldChanged() || $this->accentcolor->isFieldChanged())) {
+            $messages->appendMessage(new Message(gettext('Please choose a custom colour.'), $this->accentcolor->__reference));
+        }
         foreach (['logo', 'logolight', 'icon'] as $field) {
             $node = $this->$field;
             if (!$validateFullModel && !$node->isFieldChanged()) {

@@ -883,3 +883,12 @@ html:not(.jb-no-animations) .jb-ls.is-down .jb-ls-dot, html:not(.jb-no-animation
   .jb-ls-wrap, .jb-ls-chev { transition: none; }
   .jb-ls-dot { animation: none !important; }
 }
+
+html body .grid-stack-item-content:has(> .widget > .widget-content > .widget-header.title-invisible[style*="none"]) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  justify-content: safe center;
+}
+html body .widget-content:has(> .widget-header.title-invisible[style*="none"]) { padding-top: 16px; padding-bottom: 16px; }
+html body #picture-container img { border-radius: 10px; }

@@ -40,7 +40,10 @@ if [ -n "$1" ]; then
   compile "$1" "${2:-$THEME/build/css}"
 else
   compile light "$THEMES/JimmyBonesLight/build/css"
+  compile ember "$THEME/build/css"
+  bid=$(cat "$THEMES/JimmyBonesLight/build/css/"*.css "$THEME/build/css/"*.css | cksum | cut -d' ' -f1)
+  sed -i.bak "s/var BUILD_ID = '[^']*';/var BUILD_ID = '$bid';/" "$THEME/build/js/theme.js" && rm -f "$THEME/build/js/theme.js.bak"
   mkdir -p "$THEMES/JimmyBonesLight/build/js"
   cp "$THEME/build/js/theme.js" "$THEMES/JimmyBonesLight/build/js/theme.js"
-  compile ember "$THEME/build/css"
+  echo "build id $bid"
 fi

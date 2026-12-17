@@ -389,6 +389,10 @@ html body .page-head .navbar-right > li.jb-mode-item > a {
     &::-webkit-scrollbar { display: none; }
     > li { float: none; flex: 0 0 auto; }
   }
+  html body .nav-tabs:has(> li.dropdown) {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
   #{$jb-form} {
     display: block;
     width: 100% !important;

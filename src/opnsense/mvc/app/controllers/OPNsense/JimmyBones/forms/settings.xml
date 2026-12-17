@@ -104,7 +104,13 @@
         <id>jimmybones.loginstatus</id>
         <label>Status on login page</label>
         <type>checkbox</type>
-        <help>Shows whether the WAN is online, the uptime and the details selected below before login. Note: anyone who can open the login page can see this. Updated every minute.</help>
+        <help>Shows whether the WAN is online, the uptime and the details selected below before login. Updated every minute.</help>
+    </field>
+    <field>
+        <id>jimmybones.ls_lanonly</id>
+        <label>Login status: internal networks only</label>
+        <type>checkbox</type>
+        <help>Only clients from your internal networks see the status. Internal means the subnets of enabled interfaces that have no gateway and no DHCP/PPPoE uplink, plus localhost. Everyone else sees a plain login page. Turn this off only if you also want to see the status over VPN tunnels that are not assigned as interfaces.</help>
     </field>
     <field>
         <id>jimmybones.ls_gateways</id>
@@ -140,6 +146,12 @@
         <label>Login status: reboot required</label>
         <type>checkbox</type>
         <help>Shown when a new kernel was installed but the system has not been rebooted yet.</help>
+    </field>
+    <field>
+        <id>jimmybones.loginmood</id>
+        <label>Login page: time-of-day mood</label>
+        <type>checkbox</type>
+        <help>The background of the login page slowly changes its colour with the time of day: warm in the morning, light blue during the day, rose in the evening and deep blue at night.</help>
     </field>
     <field>
         <id>jimmybones.pwa</id>

@@ -726,6 +726,7 @@ html body .tabulator .tabulator-cell:has(> .btn-xs) {
   padding-left: 6px;
   padding-right: 6px;
   text-overflow: clip;
+  white-space: nowrap;
 }
 html body .tabulator .tabulator-cell > .btn-xs,
 html body table.table td > .btn-xs {

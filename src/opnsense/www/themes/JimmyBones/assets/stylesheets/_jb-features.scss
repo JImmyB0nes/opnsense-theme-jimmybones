@@ -370,12 +370,6 @@ html body .tabulator .tabulator-row:not(.tabulator-group):hover {
   &:hover { color: var(--jb-accent); border-color: var(--jb-accent-ring); transform: scale(1.06); }
   &.is-done { color: var(--jb-success); border-color: rgba(95, 208, 122, 0.5); }
 }
-html body .login-modal-container .jb-login-status {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 12px 0 0;
-}
 .jb-login-chip {
   display: inline-flex;
   align-items: center;
@@ -713,3 +707,179 @@ html.jb-kiosk {
 .jb-tile.jb-lvl-warn { border-color: rgba(map-get($jb, warning), .5); .jb-tile-v { color: if($jb-light, #9a5800, map-get($jb, warning)); } }
 .jb-tile.jb-lvl-crit { border-color: rgba(map-get($jb, danger), .55); .jb-tile-v { color: var(--jb-danger); } }
 .jb-tile[data-tile="wan"] .jb-tile-v { font-size: 17px; }
+
+html.jb-mood body.page-login {
+  background:
+    radial-gradient(1100px 780px at 6% 104%, rgba(var(--jb-mood-rgb), calc(var(--jb-mood-a) * #{if($jb-light, 1.1, 1.6)})), transparent 62%),
+    radial-gradient(900px 600px at 85% 5%, rgba(255, 106, 51, 0.16), transparent 60%),
+    radial-gradient(1000px 520px at 50% -8%, rgba(var(--jb-mood-rgb), calc(var(--jb-mood-a) * #{if($jb-light, .55, .7)})), transparent 65%),
+    var(--jb-bg) !important;
+}
+
+html body .login-modal-container .jb-ls {
+  position: relative;
+  border-top: 1px solid var(--jb-border);
+  background: rgba($jb-ink, if($jb-light, .025, .02));
+}
+html body .login-modal-container .jb-ls-sum {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 15px 28px;
+  border: 0;
+  background: transparent;
+  color: var(--jb-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color .15s ease;
+  &:hover { background: rgba($jb-ink, .035); }
+  &:focus-visible { outline: 2px solid var(--jb-accent-ring); outline-offset: -2px; }
+}
+.jb-ls-dot {
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--jb-success);
+  box-shadow: 0 0 0 4px rgba(map-get($jb, success), .16);
+}
+.jb-ls.is-warn .jb-ls-dot { background: var(--jb-warning); box-shadow: 0 0 0 4px rgba(map-get($jb, warning), .18); }
+.jb-ls.is-down .jb-ls-dot { background: var(--jb-danger); box-shadow: 0 0 0 4px rgba(map-get($jb, danger), .2); }
+.jb-ls.is-info .jb-ls-dot { background: var(--jb-info); box-shadow: 0 0 0 4px rgba(map-get($jb, info), .18); }
+html:not(.jb-no-animations) .jb-ls.is-down .jb-ls-dot, html:not(.jb-no-animations) .jb-ls.is-warn .jb-ls-dot { animation: jb-ls-pulse 2.4s ease-in-out infinite; }
+@keyframes jb-ls-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .55; }
+}
+.jb-ls-txt {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  b { font-size: 13px; font-weight: 600; line-height: 1.3; }
+  small {
+    overflow: hidden;
+    color: var(--jb-text-muted);
+    font-size: 12px;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+.jb-ls-count {
+  flex: 0 0 auto;
+  color: var(--jb-text-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.jb-ls-chev {
+  flex: 0 0 auto;
+  color: var(--jb-text-muted);
+  transition: transform .25s ease;
+}
+.jb-ls.is-open .jb-ls-chev { transform: rotate(180deg); }
+.jb-ls-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows .3s ease;
+}
+.jb-ls.is-open .jb-ls-wrap { grid-template-rows: 1fr; }
+.jb-ls-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 28px;
+  &::after { content: ""; grid-column: 1 / -1; height: 12px; }
+}
+.jb-ls-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--jb-border);
+  border-radius: 12px;
+  background: rgba($jb-ink, .035);
+  &.is-warn { border-color: rgba(map-get($jb, warning), .45); }
+  &.is-down { border-color: rgba(map-get($jb, danger), .5); background: rgba(map-get($jb, danger), .06); }
+}
+.jb-ls-k {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--jb-text-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .07em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  .jb-ls-tile.is-ok &::before, .jb-ls-tile.is-warn &::before, .jb-ls-tile.is-down &::before, .jb-ls-tile.is-info &::before {
+    content: "";
+    flex: 0 0 auto;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--jb-success);
+  }
+  .jb-ls-tile.is-warn &::before { background: var(--jb-warning); }
+  .jb-ls-tile.is-down &::before { background: var(--jb-danger); }
+  .jb-ls-tile.is-info &::before { background: var(--jb-info); }
+}
+.jb-ls-v {
+  color: var(--jb-text);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.jb-ls-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba($jb-ink, .06);
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: var(--p, 0%);
+    border-radius: 0 2px 2px 0;
+    background: var(--jb-accent);
+  }
+  .jb-ls-tile.is-warn &::after { background: var(--jb-warning); }
+  .jb-ls-tile.is-down &::after { background: var(--jb-danger); }
+}
+@media (min-width: 381px) {
+  .jb-ls-tile:last-child:nth-child(3n + 2) { grid-column: span 2; }
+  .jb-ls-tile:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
+}
+@media (max-width: 767px) {
+  html body .login-modal-container .jb-ls-sum { padding: 14px 20px; }
+  .jb-ls-grid { padding: 0 20px; }
+}
+@media (max-width: 480px) {
+  .jb-ls-count { display: none; }
+}
+@media (max-width: 380px) {
+  .jb-ls-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .jb-ls-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jb-ls-wrap, .jb-ls-chev { transition: none; }
+  .jb-ls-dot { animation: none !important; }
+}

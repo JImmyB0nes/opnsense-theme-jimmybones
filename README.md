@@ -37,10 +37,14 @@ Built for OPNsense 26.x.
 - Colour-coded firewall rules: pass, block, reject and match, with disabled rules dashed
 - Phone and tablet layout with a menu drawer, larger tap targets and swipeable tabs
 - Respects "reduce motion" in the operating system
+- **Accent colour:** Ember (orange), Ocean, Emerald, Violet, Crimson, Teal, Amber or any custom colour. In light
+  mode the colour is darkened automatically to keep text readable.
 
 **Productivity**
 - **Live bar** in the header showing load, memory and WAN throughput with a sparkline. Hover for details: load
-  1/5/15 min, uptime, ARC, and the current, average and peak WAN throughput.
+  1/5/15 min, uptime, ARC, the current, average and peak WAN throughput, and a sparkline for every interface.
+- **Pending changes:** pages with saved but not yet applied changes are listed in the header until you apply them
+- **Status in the browser tab:** the tab icon gets a red dot when a gateway is offline, a yellow one when degraded
 - **Widget KPIs:** CPU, memory, disk, swap, mbuf, states, traffic and gateways show their value, a ▲/▼ trend
   and a status colour in the widget header
 - **Status dots in the menu** for available firmware updates and for gateways that are degraded or offline
@@ -55,7 +59,10 @@ Built for OPNsense 26.x.
 **Branding and app**
 - **Custom logo:** upload your own logo (dark mode, optionally light mode) and icon. JimmyBones stays the default.
 - **Installable as an app (PWA)** with a configurable app name
-- **Login status** (optional, off by default): shows "WAN online" and the uptime on the login page
+- **Login page:** show/hide password, Caps Lock warning, loading state on the login button, a short shake after a
+  wrong password and a greeting by time of day
+- **Login status** (optional, off by default): WAN state and uptime, plus selectable chips for gateways online,
+  available updates, reboot required, CPU temperature, load and memory, and disk usage
 
 ## Installation
 

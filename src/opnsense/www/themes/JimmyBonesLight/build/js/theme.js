@@ -78,7 +78,8 @@
     var SET_KEY = 'jimmybones-settings';
     var FEAT_DEFAULT = {
         livebar: true, badges: true, toasts: true, transitions: true, animations: true, kpi: true,
-        tabletools: true, mono: true, loglevels: true, shortcuts: true, loginstatus: false, pwa: true
+        tabletools: true, mono: true, loglevels: true, shortcuts: true, loginstatus: false, pwa: true,
+        pending: true, favstatus: true
     };
     var SETTINGS = null;
     try {
@@ -221,14 +222,108 @@
                 if ((SETTINGS ? SETTINGS.hash : null) !== before) {
                     applyFeatureClasses();
                     applyBrandStyle();
+                    applyAccent(SETTINGS && SETTINGS.accent);
                     applyBrandImgs();
                     addHeadTags();
                 }
             })
             .catch(function () { });
     }
+    var ACCENTS = {
+        ember: ['#ff6a33', '#ffb800'], ocean: ['#3b9eff', '#22d3ee'], emerald: ['#22c55e', '#a3e635'],
+        violet: ['#a855f7', '#ec4899'], crimson: ['#f43f5e', '#fb923c'], teal: ['#14b8a6', '#38bdf8'],
+        amber: ['#f59e0b', '#fde047']
+    };
+    var CUR_ACC = null;
+    function hexRgb(h) {
+        return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+    }
+    function toHsl(hex) {
+        var c = hexRgb(hex).map(function (v) { return v / 255; });
+        var max = Math.max(c[0], c[1], c[2]);
+        var min = Math.min(c[0], c[1], c[2]);
+        var l = (max + min) / 2;
+        var h = 0;
+        var sat = 0;
+        if (max !== min) {
+            var d = max - min;
+            sat = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+            h = max === c[0] ? (c[1] - c[2]) / d + (c[1] < c[2] ? 6 : 0) : (max === c[1] ? (c[2] - c[0]) / d + 2 : (c[0] - c[1]) / d + 4);
+            h *= 60;
+        }
+        return [h, sat, l];
+    }
+    function fromHsl(h, sat, l) {
+        h = ((h % 360) + 360) % 360;
+        l = Math.max(0, Math.min(1, l));
+        var k = function (n) { return (n + h / 30) % 12; };
+        var a = sat * Math.min(l, 1 - l);
+        var f = function (n) {
+            var v = l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+            return ('0' + Math.round(v * 255).toString(16)).slice(-2);
+        };
+        return '#' + f(0) + f(8) + f(4);
+    }
+    function contrastWhite(hex) {
+        var lum = hexRgb(hex).map(function (v) {
+            v /= 255;
+            return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+        });
+        return 1.05 / (0.2126 * lum[0] + 0.7152 * lum[1] + 0.0722 * lum[2] + 0.05);
+    }
+    function accentSet(a) {
+        if (!a || typeof a !== 'object') {
+            return null;
+        }
+        var custom = a.name === 'custom';
+        var base = custom ? a.color : (ACCENTS[a.name] || [])[0];
+        if (!/^#[0-9a-fA-F]{6}$/.test(base || '') || a.name === 'ember') {
+            return null;
+        }
+        base = base.toLowerCase();
+        var h = toHsl(base);
+        var two = custom ? fromHsl(h[0] + 38, Math.max(h[1], 0.6), Math.min(Math.max(h[2], 0.5), 0.62)) : ACCENTS[a.name][1];
+        var ac = base;
+        if (MODE === 'light') {
+            var l = Math.min(h[2], 0.54);
+            ac = fromHsl(h[0], h[1], l);
+            while (contrastWhite(ac) < 3.2 && l > 0.2) {
+                l -= 0.02;
+                ac = fromHsl(h[0], h[1], l);
+            }
+        }
+        var hl = toHsl(ac);
+        return {
+            ac: ac,
+            ac2: two,
+            s: fromHsl(hl[0], hl[1], Math.min(hl[2], 0.5) * 0.72),
+            h: fromHsl(hl[0], hl[1], Math.min(0.8, hl[2] + 0.1))
+        };
+    }
+    function applyAccent(a) {
+        CUR_ACC = accentSet(a);
+        syncChartAccent();
+        var el = document.getElementById('jb-accent-style');
+        if (!CUR_ACC) {
+            if (el) {
+                el.parentNode.removeChild(el);
+            }
+            return;
+        }
+        if (!el) {
+            el = document.createElement('style');
+            el.id = 'jb-accent-style';
+            (document.head || document.documentElement).appendChild(el);
+        }
+        var v = CUR_ACC;
+        el.textContent = ':root{--jb-ac:' + v.ac + ';--jb-ac-rgb:' + hexRgb(v.ac).join(',') + ';--jb-ac2:' + v.ac2 +
+            ';--jb-ac2-rgb:' + hexRgb(v.ac2).join(',') + ';--jb-ac-s:' + v.s + ';--jb-ac-h:' + v.h + '}';
+    }
+    window.jbAccent = { presets: ACCENTS, preview: applyAccent };
+
     applyFeatureClasses();
     applyBrandStyle();
+    applyAccent(SETTINGS && SETTINGS.accent);
     addHeadTags();
     if (!REDUCED) {
         document.documentElement.classList.add('jb-motion');
@@ -312,6 +407,17 @@
         '#a8c49b': '#ffb800'
     };
     var ACCENT = '#ff6a33';
+    function syncChartAccent() {
+        if (!PALETTE || !COLOR_MAP) {
+            return;
+        }
+        ACCENT = CUR_ACC ? CUR_ACC.ac : '#ff6a33';
+        PALETTE[0] = ACCENT;
+        PALETTE[2] = CUR_ACC ? CUR_ACC.ac2 : '#ffb800';
+        COLOR_MAP['#d94f00'] = ACCENT;
+        COLOR_MAP['#a8c49b'] = PALETTE[2];
+    }
+    syncChartAccent();
     var WARN = '#ffb347';
     var CRIT = '#ff5a4f';
 
@@ -640,15 +746,19 @@
         var lang = document.documentElement.lang || navigator.language || 'en';
         var info = document.createElement('div');
         info.className = 'jb-login-info';
-        info.innerHTML = '<div><div class="jb-login-clock"></div><div class="jb-login-date"></div></div>' +
+        info.innerHTML = '<div><div class="jb-login-greet"></div><div class="jb-login-clock"></div><div class="jb-login-date"></div></div>' +
             '<div class="jb-login-host"></div>';
         info.querySelector('.jb-login-host').textContent = window.location.hostname || '';
         info.querySelector('.jb-login-host').title = window.location.host || '';
         content.insertBefore(info, content.firstChild);
         var clock = info.querySelector('.jb-login-clock');
         var date = info.querySelector('.jb-login-date');
+        var greet = info.querySelector('.jb-login-greet');
         function tick() {
             var now = new Date();
+            var hr = now.getHours();
+            greet.textContent = hr >= 5 && hr < 12 ? 'Good morning' : (hr >= 12 && hr < 18 ? 'Good afternoon' :
+                (hr >= 18 && hr < 23 ? 'Good evening' : 'Good night'));
             try {
                 var parts = new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit' }).formatToParts(now);
                 var main = '', ampm = '';
@@ -679,9 +789,122 @@
         tick();
         setInterval(tick, 1000);
         var errBox = document.getElementById('inputerrors');
+        var user = document.getElementById('usernamefld');
+        var pwd = document.getElementById('passwordfld');
+        var form = document.getElementById('iform');
         if (errBox && errBox.textContent.replace(/\u00a0/g, ' ').trim()) {
             errBox.classList.add('jb-has-error');
             errBox.setAttribute('role', 'alert');
+            if (!REDUCED) {
+                box.classList.add('jb-shake');
+                box.addEventListener('animationend', function () {
+                    box.classList.remove('jb-shake');
+                }, { once: true });
+            }
+            var target = user && !user.value ? user : pwd;
+            if (target) {
+                setTimeout(function () {
+                    target.focus();
+                }, 0);
+            }
+        }
+        var hidePwd = function () {
+            if (pwd) {
+                pwd.type = 'password';
+            }
+        };
+        if (pwd && !pwd.parentNode.classList.contains('jb-pwd-wrap')) {
+            var wrap = document.createElement('div');
+            wrap.className = 'jb-pwd-wrap';
+            pwd.parentNode.insertBefore(wrap, pwd);
+            wrap.appendChild(pwd);
+            var eye = document.createElement('button');
+            eye.type = 'button';
+            eye.className = 'jb-pwd-eye';
+            eye.tabIndex = -1;
+            var EYE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" ' +
+                'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/>' +
+                '<circle cx="12" cy="12" r="3"/></svg>';
+            var EYE_OFF = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" ' +
+                'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/>' +
+                '<path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/>' +
+                '<path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+            var setEye = function (shown) {
+                pwd.type = shown ? 'text' : 'password';
+                eye.innerHTML = shown ? EYE_OFF : EYE;
+                eye.title = shown ? 'Hide password' : 'Show password';
+                eye.setAttribute('aria-label', eye.title);
+                eye.setAttribute('aria-pressed', shown ? 'true' : 'false');
+            };
+            setEye(false);
+            hidePwd = function () {
+                setEye(false);
+            };
+            eye.addEventListener('click', function () {
+                var pos = pwd.selectionStart;
+                setEye(pwd.type === 'password');
+                pwd.focus();
+                try {
+                    pwd.setSelectionRange(pos, pos);
+                } catch (e) { }
+            });
+            wrap.appendChild(eye);
+            var caps = document.createElement('div');
+            caps.className = 'jb-caps';
+            caps.setAttribute('role', 'status');
+            caps.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" ' +
+                'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l8 8h-4v4H8v-4H4z"/><path d="M8 20h8"/></svg>' +
+                '<span>Caps Lock is on</span>';
+            caps.hidden = true;
+            wrap.parentNode.insertBefore(caps, wrap.nextSibling);
+            var capsCheck = function (ev) {
+                if (ev && typeof ev.getModifierState === 'function') {
+                    caps.hidden = !ev.getModifierState('CapsLock');
+                }
+            };
+            [pwd, user].forEach(function (f) {
+                if (f) {
+                    f.addEventListener('keydown', capsCheck);
+                    f.addEventListener('keyup', capsCheck);
+                    f.addEventListener('mousedown', capsCheck);
+                }
+            });
+            pwd.addEventListener('blur', function () {
+                caps.hidden = true;
+            });
+        }
+        if (form) {
+            var sending = false;
+            form.addEventListener('submit', function (ev) {
+                if (sending) {
+                    ev.preventDefault();
+                    return;
+                }
+                sending = true;
+                hidePwd();
+                var btn = form.querySelector('button[type="submit"], input[type="submit"]');
+                if (btn) {
+                    btn.classList.add('jb-loading');
+                    btn.setAttribute('aria-busy', 'true');
+                }
+                setTimeout(function () {
+                    sending = false;
+                    if (btn) {
+                        btn.classList.remove('jb-loading');
+                        btn.removeAttribute('aria-busy');
+                    }
+                }, 15000);
+            });
+            window.addEventListener('pageshow', function (ev) {
+                if (ev.persisted) {
+                    sending = false;
+                    var btn = form.querySelector('.jb-loading');
+                    if (btn) {
+                        btn.classList.remove('jb-loading');
+                        btn.removeAttribute('aria-busy');
+                    }
+                }
+            });
         }
 
         box.appendChild(makeModeButton('jb-login-mode'));
@@ -839,7 +1062,7 @@
             '<span class="jb-pop-grid"><span></span><em>now</em><em>avg</em><em>peak</em>' +
             '<span class="jb-down">▼ Download</span><b class="jb-n-rx-now">–</b><b class="jb-n-rx-avg">–</b><b class="jb-n-rx-max">–</b>' +
             '<span class="jb-up">▲ Upload</span><b class="jb-n-tx-now">–</b><b class="jb-n-tx-avg">–</b><b class="jb-n-tx-max">–</b>' +
-            '</span></span></a>';
+            '</span><span class="jb-pop-ifs"></span></span></a>';
         li.style.display = 'none';
         var first = nav.querySelector('#menu_messages') || nav.firstChild;
         nav.insertBefore(li, first);
@@ -849,11 +1072,14 @@
         var timer = null;
         var tickNo = 0;
         var NET_KEY = 'jb-net';
-        var net = { last: null, s: [] };
+        var net = { last: null, s: [], ifs: {} };
         try {
             var saved = JSON.parse(window.sessionStorage.getItem(NET_KEY) || 'null');
             if (saved && Array.isArray(saved.s)) {
                 net = saved;
+                if (!net.ifs || typeof net.ifs !== 'object') {
+                    net.ifs = {};
+                }
             }
         } catch (e) { }
 
@@ -927,11 +1153,67 @@
             q('.jb-n-tx-max').textContent = fmtRate(Math.max.apply(null, tx));
             q('.jb-spark-box').innerHTML = sparkSvg([rx.slice(-18), tx.slice(-18)], 40, 16, 'jb-spark');
             q('.jb-pop-chart').innerHTML = sparkSvg([rx, tx], 248, 64, 'jb-spark-big');
+            drawIfs();
             show();
             var tw = widgetOf('traffic');
             if (tw) {
                 setKpi(tw, 'net-rx', cur[1] / 1e6, '▼ ' + fmtRate(cur[1]), 'ok', 1, ' Mbit/s');
             }
+        }
+        function drawIfs() {
+            var box = q('.jb-pop-ifs');
+            var keys = Object.keys(net.ifs).filter(function (k) {
+                return net.ifs[k].s && net.ifs[k].s.length;
+            });
+            if (keys.length < 2) {
+                box.innerHTML = '';
+                box.style.display = 'none';
+                return;
+            }
+            keys.sort(function (x, y) {
+                var o = function (k) { return k === 'wan' ? 0 : (k === 'lan' ? 1 : 2); };
+                return o(x) - o(y) || String(net.ifs[x].n).localeCompare(String(net.ifs[y].n));
+            });
+            var html = '<span class="jb-pop-ifs-t">Interfaces</span>';
+            keys.slice(0, 10).forEach(function (k) {
+                var it = net.ifs[k];
+                var last = it.s[it.s.length - 1];
+                var span = document.createElement('span');
+                span.textContent = it.n || k;
+                html += '<span class="jb-if-row"><span class="jb-if-n" title="' + span.innerHTML.replace(/"/g, '&quot;') + '">' +
+                    span.innerHTML + '</span>' +
+                    sparkSvg([it.s.map(function (x) { return x[1]; }), it.s.map(function (x) { return x[2]; })], 64, 18, 'jb-spark-if') +
+                    '<b class="jb-down">▼ ' + fmtRate(last[1]) + '</b><b class="jb-up">▲ ' + fmtRate(last[2]) + '</b></span>';
+            });
+            box.innerHTML = html;
+            box.style.display = '';
+        }
+        function trackIfs(ifs, t) {
+            Object.keys(ifs).forEach(function (k) {
+                var d = ifs[k];
+                if (!d || d.inbytes === undefined) {
+                    return;
+                }
+                var it = net.ifs[k] || (net.ifs[k] = { n: d.name || k, last: null, s: [] });
+                it.n = d.name || k;
+                var now = { t: t, rx: parseFloat(d.inbytes), tx: parseFloat(d.outbytes) };
+                var last = it.last;
+                if (last && now.t > last.t && now.t - last.t < 60 && now.rx >= last.rx && now.tx >= last.tx) {
+                    var dt = now.t - last.t;
+                    it.s.push([Math.round(now.t), Math.round((now.rx - last.rx) * 8 / dt), Math.round((now.tx - last.tx) * 8 / dt)]);
+                    while (it.s.length && now.t - it.s[0][0] > 180) {
+                        it.s.shift();
+                    }
+                } else if (last && now.t - last.t >= 60) {
+                    it.s = [];
+                }
+                it.last = now;
+            });
+            Object.keys(net.ifs).forEach(function (k) {
+                if (!ifs[k]) {
+                    delete net.ifs[k];
+                }
+            });
         }
         function pollNet() {
             getJSON('/api/diagnostics/traffic/interface').then(function (d) {
@@ -952,6 +1234,7 @@
                     net.s = [];
                 }
                 net.last = now;
+                trackIfs(ifs, now.t);
                 q('.jb-n-name').textContent = (wan.name || 'WAN');
                 try {
                     window.sessionStorage.setItem(NET_KEY, JSON.stringify(net));
@@ -1043,6 +1326,41 @@
                     u.className = 'jb-login-chip';
                     u.textContent = 'Uptime ' + fmtUptime(s.ts - s.boot);
                     row.appendChild(u);
+                }
+                function chip(text, level, title) {
+                    var c = document.createElement('span');
+                    c.className = 'jb-login-chip' + (level ? ' is-' + level : '');
+                    c.textContent = text;
+                    if (title) {
+                        c.title = title;
+                    }
+                    row.appendChild(c);
+                }
+                function num(v) {
+                    return typeof v === 'number' && isFinite(v);
+                }
+                if (Array.isArray(s.gws) && num(s.gws[0]) && num(s.gws[1]) && s.gws[1] > 0) {
+                    chip('Gateways ' + s.gws[0] + '/' + s.gws[1], s.gws[0] >= s.gws[1] ? 'up' : (s.gws[0] > 0 ? 'warn' : 'down'));
+                }
+                if (s.upd === true) {
+                    chip('Update available', 'info', 'The last firmware check found updates.');
+                }
+                if (s.reboot === true) {
+                    chip('Reboot required', 'warn', 'A new kernel is installed but not running yet.');
+                }
+                if (num(s.temp)) {
+                    chip('CPU ' + Math.round(s.temp) + ' °C', s.temp >= 85 ? 'down' : (s.temp >= 70 ? 'warn' : ''));
+                }
+                if (Array.isArray(s.load) && num(s.load[0])) {
+                    var per = s.load[0] / Math.max(1, s.load[1] || 1);
+                    chip('Load ' + s.load[0].toFixed(2), per >= 1.5 ? 'down' : (per >= 1 ? 'warn' : ''),
+                        (s.load[1] || 1) + ' CPU cores');
+                }
+                if (num(s.mem)) {
+                    chip('RAM ' + Math.round(s.mem) + ' %', s.mem >= 90 ? 'down' : (s.mem >= 80 ? 'warn' : ''));
+                }
+                if (num(s.disk)) {
+                    chip('Disk ' + Math.round(s.disk) + ' %', s.disk >= 95 ? 'down' : (s.disk >= 85 ? 'warn' : ''));
                 }
                 if (row.children.length) {
                     info.parentNode.insertBefore(row, info.nextSibling);
@@ -1464,8 +1782,8 @@
 
     var badgeState = { fw: null, gw: null };
     function initBadges() {
-        var menu = document.getElementById('mainmenu');
-        if (!feat('badges') || !window.fetch || document.body.classList.contains('page-login')) {
+        var menu = feat('badges') ? document.getElementById('mainmenu') : null;
+        if ((!feat('badges') && !feat('favstatus')) || !window.fetch || document.body.classList.contains('page-login')) {
             return;
         }
         var cache = {};
@@ -1484,6 +1802,9 @@
             badgeState.fw = cache.fw || null;
             badgeState.gw = cache.gw || null;
             gwKpi();
+            if (feat('favstatus')) {
+                favStatus(cache.gw ? cache.gw.level : null);
+            }
             if (!menu) {
                 return;
             }
@@ -1536,6 +1857,9 @@
             });
         }
         function pollFw() {
+            if (!feat('badges')) {
+                return Promise.resolve();
+            }
             if (cache.fw && Date.now() - cache.fw.t < 15 * 60000) {
                 return Promise.resolve();
             }
@@ -1591,6 +1915,55 @@
             }
         });
     }
+    var favLevel = null;
+    function favStatus(level) {
+        level = level === 'crit' || level === 'warn' ? level : null;
+        if (level === favLevel) {
+            return;
+        }
+        favLevel = level;
+        var links = document.querySelectorAll('link[rel~="icon"]');
+        if (!links.length) {
+            return;
+        }
+        Array.prototype.forEach.call(links, function (l) {
+            if (!l.getAttribute('data-jb-orig')) {
+                l.setAttribute('data-jb-orig', l.getAttribute('href'));
+            }
+        });
+        var orig = links[0].getAttribute('data-jb-orig');
+        var setAll = function (href) {
+            Array.prototype.forEach.call(links, function (l) {
+                l.setAttribute('href', href || l.getAttribute('data-jb-orig'));
+            });
+        };
+        if (!level) {
+            setAll(null);
+            return;
+        }
+        var img = new Image();
+        img.onload = function () {
+            if (favLevel !== level) {
+                return;
+            }
+            try {
+                var c = document.createElement('canvas');
+                c.width = c.height = 64;
+                var x = c.getContext('2d');
+                x.drawImage(img, 0, 0, 64, 64);
+                x.beginPath();
+                x.arc(47, 47, 15, 0, Math.PI * 2);
+                x.fillStyle = MODE === 'light' ? '#ffffff' : '#121214';
+                x.fill();
+                x.beginPath();
+                x.arc(47, 47, 11, 0, Math.PI * 2);
+                x.fillStyle = level === 'crit' ? '#ff3b30' : '#ffb020';
+                x.fill();
+                setAll(c.toDataURL('image/png'));
+            } catch (e) { }
+        };
+        img.src = orig;
+    }
     function gwKpi() {
         var gw = badgeState.gw;
         var w = widgetOf('gateways');
@@ -1603,6 +1976,210 @@
         if (chip && gw.text) {
             chip.title = gw.text;
         }
+    }
+
+    var PEND_KEY = 'jb-pending';
+    var PEND_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" ' +
+        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5l3 2"/><circle cx="12" cy="12" r="8.5"/></svg>';
+    function initPending() {
+        if (!feat('pending') || document.body.classList.contains('page-login') || !document.querySelector('.page-head')) {
+            return;
+        }
+        var here = window.location.pathname + window.location.search;
+        var list = [];
+        try {
+            list = JSON.parse(window.localStorage.getItem(PEND_KEY) || '[]') || [];
+        } catch (e) {
+            list = [];
+        }
+        list = Array.isArray(list) ? list.filter(function (p) {
+            return p && typeof p.u === 'string' && p.u.charAt(0) === '/' && p.u.charAt(1) !== '/' &&
+                Date.now() - (p.ts || 0) < 24 * 3600000;
+        }) : [];
+        function save() {
+            try {
+                window.localStorage.setItem(PEND_KEY, JSON.stringify(list));
+            } catch (e) { }
+            render();
+        }
+        function pageTitle() {
+            var h = document.querySelector('.page-content-head h1, .page-content-head h2');
+            var t = (h ? h.textContent : document.title || '').replace(/\s+/g, ' ').trim();
+            return t.slice(0, 120) || here;
+        }
+        function add(kind) {
+            var e = list.filter(function (p) { return p.u === here; })[0];
+            if (e) {
+                e.ts = Date.now();
+                e.k = kind;
+                e.t = pageTitle();
+            } else {
+                list.push({ u: here, t: pageTitle(), ts: Date.now(), k: kind });
+            }
+            save();
+        }
+        function remove(u) {
+            var n = list.length;
+            list = list.filter(function (p) { return p.u !== u; });
+            if (list.length !== n) {
+                save();
+            }
+        }
+
+        var nav = document.querySelector('.page-head .navbar-right');
+        var header = document.querySelector('.page-head .navbar-header');
+        var panel = document.createElement('div');
+        panel.className = 'jb-pend-panel';
+        panel.setAttribute('role', 'dialog');
+        panel.hidden = true;
+        document.body.appendChild(panel);
+        var buttons = [];
+        function makeBtn(cls) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'jb-pend-btn ' + cls;
+            b.setAttribute('aria-haspopup', 'dialog');
+            b.addEventListener('click', function (ev) {
+                ev.preventDefault();
+                ev.stopPropagation();
+                if (!panel.hidden) {
+                    panel.hidden = true;
+                    return;
+                }
+                var r = b.getBoundingClientRect();
+                panel.hidden = false;
+                panel.style.top = Math.round(r.bottom + 8) + 'px';
+                var w = panel.offsetWidth;
+                var left = r.right - w < 8 ? r.left : r.right - w;
+                panel.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, Math.round(left))) + 'px';
+            });
+            buttons.push(b);
+            return b;
+        }
+        if (nav) {
+            var li = document.createElement('li');
+            li.className = 'jb-pend-item';
+            li.appendChild(makeBtn('jb-pend-desk'));
+            nav.insertBefore(li, nav.querySelector('.jb-stats') || nav.firstChild);
+        }
+        if (header) {
+            var mb = makeBtn('jb-pend-mobile');
+            var ref = header.querySelector('.jb-mode-mobile') || header.querySelector('.navbar-toggle');
+            header.insertBefore(mb, ref ? ref.nextSibling : null);
+        }
+        document.addEventListener('click', function (ev) {
+            if (!panel.hidden && !panel.contains(ev.target)) {
+                panel.hidden = true;
+            }
+        });
+        document.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Escape') {
+                panel.hidden = true;
+            }
+        });
+        panel.addEventListener('click', function (ev) {
+            var x = ev.target.closest('.jb-pend-x');
+            if (x) {
+                ev.preventDefault();
+                remove(x.getAttribute('data-u'));
+            }
+        });
+        function ago(ts) {
+            var m = Math.round((Date.now() - ts) / 60000);
+            return m < 1 ? 'just now' : (m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago');
+        }
+        function render() {
+            var n = list.length;
+            buttons.forEach(function (b) {
+                b.style.display = n ? '' : 'none';
+                b.innerHTML = PEND_SVG + '<span class="jb-pend-n">' + n + '</span><span class="jb-pend-l"> not applied</span>';
+                b.title = n + (n === 1 ? ' page with changes that are not applied yet' : ' pages with changes that are not applied yet');
+                b.setAttribute('aria-label', b.title);
+            });
+            if (!n) {
+                panel.hidden = true;
+            }
+            var html = '<div class="jb-pend-h">Not applied yet<small>Saved, but not active until you press Apply on the page.</small></div>';
+            list.slice().sort(function (a, c) { return c.ts - a.ts; }).forEach(function (p) {
+                var a = document.createElement('a');
+                a.className = 'jb-pend-link';
+                a.href = p.u;
+                a.textContent = p.t || p.u;
+                var meta = document.createElement('small');
+                meta.textContent = ago(p.ts) + (p.u === here ? ' · this page' : '');
+                a.appendChild(meta);
+                var x = document.createElement('button');
+                x.type = 'button';
+                x.className = 'jb-pend-x';
+                x.title = 'Remove from list';
+                x.setAttribute('aria-label', 'Remove from list');
+                x.setAttribute('data-u', p.u);
+                x.textContent = '×';
+                var row = document.createElement('div');
+                row.className = 'jb-pend-row';
+                row.appendChild(a);
+                row.appendChild(x);
+                html += row.outerHTML;
+            });
+            panel.innerHTML = html;
+        }
+
+        var msg = document.getElementById('change_message_base_form');
+        if (msg) {
+            var visible = function () {
+                return msg.style.display !== 'none' && getComputedStyle(msg).display !== 'none' && msg.offsetParent !== null;
+            };
+            var was = visible();
+            if (was) {
+                add('mvc');
+            }
+            new MutationObserver(function () {
+                var now = visible();
+                if (now && !was) {
+                    add('mvc');
+                } else if (!now && was) {
+                    remove(here);
+                }
+                was = now;
+            }).observe(msg, { attributes: true, attributeFilter: ['style', 'class'] });
+        }
+        var endpoints = Array.prototype.map.call(document.querySelectorAll('[data-endpoint]'), function (b) {
+            return b.getAttribute('data-endpoint');
+        }).filter(function (u) { return /^\/api\//.test(u || ''); });
+        if (endpoints.length && window.jQuery) {
+            window.jQuery(document).ajaxSuccess(function (e, xhr, opts) {
+                var u = String(opts && opts.url || '').split('?')[0];
+                if (endpoints.indexOf(u) === -1) {
+                    return;
+                }
+                var d = xhr && xhr.responseJSON;
+                if (!d || d.status === undefined || String(d.status).toLowerCase().trim() === 'ok') {
+                    remove(here);
+                }
+            });
+        }
+        var legacy = document.querySelector('.page-content-main .alert-info form button[name="apply"], ' +
+            '.page-content-main .alert-info form input[name="apply"]');
+        if (legacy) {
+            add('legacy');
+        } else {
+            list.forEach(function (p) {
+                if (p.u === here && p.k === 'legacy') {
+                    remove(here);
+                }
+            });
+        }
+        render();
+        window.addEventListener('storage', function (ev) {
+            if (ev.key === PEND_KEY) {
+                try {
+                    list = JSON.parse(ev.newValue || '[]') || [];
+                } catch (e) {
+                    list = [];
+                }
+                render();
+            }
+        });
     }
 
     function onReady() {
@@ -1620,6 +2197,7 @@
         initCopy();
         initCpuKpi();
         initBadges();
+        initPending();
         tagSeverity(document.body);
         refreshSettings();
     }

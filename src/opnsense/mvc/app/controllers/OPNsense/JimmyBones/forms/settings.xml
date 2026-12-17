@@ -1,6 +1,23 @@
 <form>
     <field>
         <type>header</type>
+        <label>Colours</label>
+    </field>
+    <field>
+        <id>jimmybones.accent</id>
+        <label>Accent colour</label>
+        <type>dropdown</type>
+        <help>Colour of buttons, links, highlights and charts. Applies to all users, in dark and light mode.</help>
+    </field>
+    <field>
+        <id>jimmybones.accentcolor</id>
+        <label>Custom colour</label>
+        <type>text</type>
+        <hint>#3b9eff</hint>
+        <help>Used when "Custom colour" is selected. Format #RRGGBB.</help>
+    </field>
+    <field>
+        <type>header</type>
         <label>Features</label>
     </field>
     <field>
@@ -62,6 +79,18 @@
         <help>Ctrl+K or / jumps to the menu search.</help>
     </field>
     <field>
+        <id>jimmybones.pending</id>
+        <label>Pending changes in header</label>
+        <type>checkbox</type>
+        <help>Remembers pages with changes that were saved but not applied yet and lists them in the header until they are applied.</help>
+    </field>
+    <field>
+        <id>jimmybones.favstatus</id>
+        <label>Status in browser tab</label>
+        <type>checkbox</type>
+        <help>The tab icon gets a red dot when a gateway is offline and a yellow dot when one is degraded.</help>
+    </field>
+    <field>
         <id>jimmybones.rulesmenu</id>
         <label>Rules submenu</label>
         <type>checkbox</type>
@@ -75,7 +104,42 @@
         <id>jimmybones.loginstatus</id>
         <label>Status on login page</label>
         <type>checkbox</type>
-        <help>Shows whether the WAN is online and the uptime before login. Note: anyone who can open the login page can see this. Updated every minute.</help>
+        <help>Shows whether the WAN is online, the uptime and the details selected below before login. Note: anyone who can open the login page can see this. Updated every minute.</help>
+    </field>
+    <field>
+        <id>jimmybones.ls_gateways</id>
+        <label>Login status: gateways</label>
+        <type>checkbox</type>
+        <help>How many gateways are online, for example "Gateways 2/2".</help>
+    </field>
+    <field>
+        <id>jimmybones.ls_update</id>
+        <label>Login status: updates</label>
+        <type>checkbox</type>
+        <help>Shows "Update available" when the last firmware check found updates.</help>
+    </field>
+    <field>
+        <id>jimmybones.ls_temp</id>
+        <label>Login status: CPU temperature</label>
+        <type>checkbox</type>
+        <help>Only shown if the hardware reports a temperature. Yellow from 70 °C, red from 85 °C.</help>
+    </field>
+    <field>
+        <id>jimmybones.ls_load</id>
+        <label>Login status: load and memory</label>
+        <type>checkbox</type>
+    </field>
+    <field>
+        <id>jimmybones.ls_disk</id>
+        <label>Login status: disk usage</label>
+        <type>checkbox</type>
+        <help>Yellow from 85 %, red from 95 %.</help>
+    </field>
+    <field>
+        <id>jimmybones.ls_reboot</id>
+        <label>Login status: reboot required</label>
+        <type>checkbox</type>
+        <help>Shown when a new kernel was installed but the system has not been rebooted yet.</help>
     </field>
     <field>
         <id>jimmybones.pwa</id>

@@ -650,7 +650,26 @@
         function tick() {
             var now = new Date();
             try {
-                clock.textContent = now.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' });
+                var parts = new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit' }).formatToParts(now);
+                var main = '', ampm = '';
+                parts.forEach(function (pt) {
+                    if (pt.type === 'dayPeriod') {
+                        ampm += pt.value;
+                    } else {
+                        main += pt.value;
+                    }
+                });
+                main = main.trim();
+                if (clock.getAttribute('data-t') !== main + ampm) {
+                    clock.setAttribute('data-t', main + ampm);
+                    clock.textContent = main;
+                    if (ampm) {
+                        var sp = document.createElement('span');
+                        sp.className = 'jb-ampm';
+                        sp.textContent = ampm;
+                        clock.appendChild(sp);
+                    }
+                }
                 date.textContent = now.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
             } catch (e) {
                 clock.textContent = now.toTimeString().slice(0, 5);
@@ -659,6 +678,11 @@
         }
         tick();
         setInterval(tick, 1000);
+        var errBox = document.getElementById('inputerrors');
+        if (errBox && errBox.textContent.replace(/\u00a0/g, ' ').trim()) {
+            errBox.classList.add('jb-has-error');
+            errBox.setAttribute('role', 'alert');
+        }
 
         box.appendChild(makeModeButton('jb-login-mode'));
         loginStatus(content, info);

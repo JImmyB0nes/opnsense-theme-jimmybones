@@ -1117,7 +1117,8 @@ html body .login-modal-head {
     height: auto;
     padding: 0 !important;
     margin: 0 !important;
-    img { height: 64px !important; width: auto; }
+    max-width: 100%;
+    img { height: auto !important; max-height: 64px; width: auto; max-width: 100%; object-fit: contain; }
     &:hover img { transform: none; }
   }
 }
@@ -1126,7 +1127,17 @@ html body .login-modal-content {
   background: transparent !important;
   padding: 4px 28px 28px;
   form.clearfix { margin-right: 0; }
-  #inputerrors { min-height: 18px; text-align: center; font-size: 13px; }
+  #inputerrors { min-height: 18px; text-align: center; font-size: 13px; overflow-wrap: anywhere; }
+  #inputerrors.jb-has-error {
+    margin: 14px 0 4px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(map-get($jb, danger), if($jb-light, 0.35, 0.45));
+    background: rgba(map-get($jb, danger), if($jb-light, 0.08, 0.12));
+    color: if($jb-light, #9b1c14, #ffb3ad) !important;
+    font-weight: 500;
+  }
+  > span.text-danger { display: block; color: if($jb-light, #9b1c14, #ffb3ad) !important; font-size: 13px; }
   #inputerrors + br { display: none; }
   .form-group { margin-bottom: 16px; }
   label {
@@ -1155,7 +1166,13 @@ html body .login-modal-content {
     font-weight: 600;
     letter-spacing: 0.02em;
   }
-  .login-sso-link-container { margin-top: 14px; text-align: center; }
+  .login-sso-link-container {
+    margin-top: 14px;
+    text-align: center;
+    overflow-wrap: anywhere;
+    a, .btn { max-width: 100%; white-space: normal; }
+    .btn { display: block; width: 100%; min-height: 46px; padding: 11px 14px; border-radius: 12px; }
+  }
 }
 
 html body .login-foot {

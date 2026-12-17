@@ -4,6 +4,7 @@
     var DARK_DIR = '/themes/JimmyBones/';
     var LIGHT_DIR = '/themes/JimmyBonesLight/';
     var STORE_KEY = 'jimmybones-mode';
+    var BUILD_ID = '2153700905';
 
     function themedNodes() {
         return Array.prototype.slice.call(
@@ -66,12 +67,26 @@
             var a = attrOf(el);
             var v = el.getAttribute(a) || '';
             if (v.indexOf(from) !== -1) {
+                var next = v.replace(from, to);
                 if (el.tagName === 'LINK' && /stylesheet/i.test(el.rel || '')) {
                     el.addEventListener('load', cssSwapped, { once: true });
+                    next = freshCss(next);
                 }
-                el.setAttribute(a, v.replace(from, to));
+                el.setAttribute(a, next);
             }
         });
+    }
+    function freshCss(url) {
+        return url.indexOf('?') === -1 ? url + '?jb=' + BUILD_ID : url;
+    }
+    function bustCss() {
+        var links = document.querySelectorAll('link[rel~="stylesheet"][href*="/themes/JimmyBones"]');
+        for (var i = 0; i < links.length; i++) {
+            var v = links[i].getAttribute('href') || '';
+            if (v.indexOf('?') === -1) {
+                links[i].setAttribute('href', freshCss(v));
+            }
+        }
     }
     var cssTimer = null;
     function cssSwapped() {
@@ -84,6 +99,7 @@
         }, 60);
     }
     swapNodes(null);
+    bustCss();
     document.documentElement.classList.add(MODE === 'light' ? 'jb-light' : 'jb-dark');
 
     var CUSTOM = '/ui/themes/JimmyBones/build/custom/';
@@ -1162,7 +1178,7 @@
                     throw new Error('n/a');
                 }
                 var arc = m.arc_frmt ? parseInt(m.arc_frmt, 10) : 0;
-                var used = parseInt(m.used_frmt, 10) - arc;
+                var used = parseInt(m.used_frmt, 10);
                 var pct = Math.max(0, Math.min(100, used / parseInt(m.total_frmt, 10) * 100));
                 setNumText(q('.jb-stat-mem > .jb-stat-v'), Math.round(pct) + ' %');
                 q('.jb-stat-mem .jb-bar > i').style.width = pct.toFixed(1) + '%';

@@ -218,16 +218,13 @@ function jb_temperature()
 
 function jb_memory()
 {
-    $phys = (float)jb_sysctl('hw.physmem');
-    $page = (float)jb_sysctl('hw.pagesize');
-    if ($phys <= 0 || $page <= 0) {
+    $pc = (float)jb_sysctl('vm.stats.vm.v_page_count');
+    if ($pc <= 0) {
         return null;
     }
-    $free = ((float)jb_sysctl('vm.stats.vm.v_free_count') + (float)jb_sysctl('vm.stats.vm.v_inactive_count') +
-        (float)jb_sysctl('vm.stats.vm.v_cache_count')) * $page;
-    $arc = (float)jb_sysctl('kstat.zfs.misc.arcstats.size');
-    $used = max(0, $phys - $free - $arc);
-    return (int)round(min(100, $used / $phys * 100));
+    $free = (float)jb_sysctl('vm.stats.vm.v_inactive_count') + (float)jb_sysctl('vm.stats.vm.v_cache_count') +
+        (float)jb_sysctl('vm.stats.vm.v_laundry_count') + (float)jb_sysctl('vm.stats.vm.v_free_count');
+    return (int)round(min(100, max(0, ($pc - $free) / $pc * 100)));
 }
 
 function jb_accent($s)

@@ -92,7 +92,7 @@
     var FEAT_DEFAULT = {
         livebar: true, badges: true, toasts: true, transitions: true, animations: true, kpi: true,
         tabletools: true, mono: true, loglevels: true, shortcuts: true, loginstatus: false, pwa: true,
-        pending: true, favstatus: true
+        pending: true, favstatus: true, loginmood: true
     };
     var SETTINGS = null;
     try {
@@ -236,6 +236,9 @@
                     applyFeatureClasses();
                     applyBrandStyle();
                     applyAccent(SETTINGS && SETTINGS.accent);
+                    if (document.body && document.body.classList.contains('page-login')) {
+                        loginMood();
+                    }
                     applyBrandImgs();
                     addHeadTags();
                 }
@@ -929,6 +932,8 @@
 
         box.appendChild(makeModeButton('jb-login-mode'));
         loginStatus(content, info);
+        loginMood();
+        setInterval(loginMood, 60000);
     }
 
     function initShortcuts() {
@@ -1357,74 +1362,181 @@
         if (!window.fetch || (SETTINGS && !feat('loginstatus'))) {
             return;
         }
-        fetch(CUSTOM + 'status.json', { cache: 'no-store', credentials: 'same-origin' })
-            .then(function (r) {
+        function grab(url) {
+            return fetch(url, { cache: 'no-store', credentials: 'same-origin' }).then(function (r) {
                 var srv = Date.parse(r.headers.get('Date') || '');
                 serverNow = isNaN(srv) ? Date.now() : srv;
-                return r.ok ? r.json() : null;
-            })
+                if (r.status === 404 && url.indexOf('status.json') < 0) {
+                    return grab(CUSTOM + 'status.json');
+                }
+                return r.status === 200 ? r.json() : null;
+            });
+        }
+        grab('/jimmybones-status.php')
             .then(function (s) {
-                if (!s || !s.ts || serverNow / 1000 - s.ts > 900 || content.querySelector('.jb-login-status')) {
+                var box = content.parentNode;
+                if (!s || !s.ts || serverNow / 1000 - s.ts > 900 || !box || box.querySelector('.jb-ls')) {
                     return;
                 }
-                var row = document.createElement('div');
-                row.className = 'jb-login-status';
-                var WAN = { up: ['is-up', 'WAN online'], warn: ['is-warn', 'WAN degraded'], down: ['is-down', 'WAN offline'] };
-                if (WAN[s.wan]) {
-                    var c = document.createElement('span');
-                    c.className = 'jb-login-chip ' + WAN[s.wan][0];
-                    c.textContent = WAN[s.wan][1];
-                    if (s.gw) {
-                        c.title = 'Gateway: ' + s.gw;
-                    }
-                    row.appendChild(c);
-                }
-                if (s.boot && s.ts > s.boot) {
-                    var u = document.createElement('span');
-                    u.className = 'jb-login-chip';
-                    u.textContent = 'Uptime ' + fmtUptime(s.ts - s.boot);
-                    row.appendChild(u);
-                }
-                function chip(text, level, title) {
-                    var el = document.createElement('span');
-                    el.className = 'jb-login-chip' + (level ? ' is-' + level : '');
-                    el.textContent = text;
-                    if (title) {
-                        el.title = title;
-                    }
-                    row.appendChild(el);
-                }
+                var tiles = [];
                 function num(v) {
                     return typeof v === 'number' && isFinite(v);
                 }
-                if (Array.isArray(s.gws) && num(s.gws[0]) && num(s.gws[1]) && s.gws[1] > 0) {
-                    chip('Gateways ' + s.gws[0] + '/' + s.gws[1], s.gws[0] >= s.gws[1] ? 'up' : (s.gws[0] > 0 ? 'warn' : 'down'));
+                function tile(key, label, value, level, title, pct) {
+                    tiles.push({ k: key, l: label, v: value, lv: level || '', t: title || '', p: pct });
                 }
-                if (s.upd === true) {
-                    chip('Update available', 'info', 'The last firmware check found updates.');
+                var WAN = { up: ['ok', 'Online'], warn: ['warn', 'Degraded'], down: ['down', 'Offline'] };
+                if (WAN[s.wan]) {
+                    tile('wan', 'WAN', WAN[s.wan][1], WAN[s.wan][0], s.gw ? 'Gateway: ' + s.gw : '');
+                }
+                if (Array.isArray(s.gws) && num(s.gws[0]) && num(s.gws[1]) && s.gws[1] > 0) {
+                    tile('gw', 'Gateways', s.gws[0] + ' / ' + s.gws[1], s.gws[0] >= s.gws[1] ? 'ok' : (s.gws[0] > 0 ? 'warn' : 'down'));
+                }
+                if (s.boot && s.ts > s.boot) {
+                    tile('up', 'Uptime', fmtUptime(s.ts - s.boot), '');
+                }
+                if (s.upd === true || s.upd === false) {
+                    tile('upd', 'Firmware', s.upd ? 'Update available' : 'Up to date', s.upd ? 'info' : 'ok',
+                        s.upd ? 'The last firmware check found updates.' : '');
                 }
                 if (s.reboot === true) {
-                    chip('Reboot required', 'warn', 'A new kernel is installed but not running yet.');
+                    tile('reboot', 'Kernel', 'Reboot required', 'warn', 'A new kernel is installed but not running yet.');
                 }
                 if (num(s.temp)) {
-                    chip('CPU ' + Math.round(s.temp) + ' °C', s.temp >= 85 ? 'down' : (s.temp >= 70 ? 'warn' : ''));
+                    tile('temp', 'CPU temp', Math.round(s.temp) + ' °C', s.temp >= 85 ? 'down' : (s.temp >= 70 ? 'warn' : ''), '',
+                        Math.min(100, s.temp));
                 }
                 if (Array.isArray(s.load) && num(s.load[0])) {
                     var per = s.load[0] / Math.max(1, s.load[1] || 1);
-                    chip('Load ' + s.load[0].toFixed(2), per >= 1.5 ? 'down' : (per >= 1 ? 'warn' : ''),
-                        (s.load[1] || 1) + ' CPU cores');
+                    tile('load', 'Load', s.load[0].toFixed(2), per >= 1.5 ? 'down' : (per >= 1 ? 'warn' : ''),
+                        (s.load[1] || 1) + ' CPU cores', Math.min(100, per * 100));
                 }
                 if (num(s.mem)) {
-                    chip('RAM ' + Math.round(s.mem) + ' %', s.mem >= 90 ? 'down' : (s.mem >= 80 ? 'warn' : ''));
+                    tile('mem', 'RAM', Math.round(s.mem) + ' %', s.mem >= 90 ? 'down' : (s.mem >= 80 ? 'warn' : ''), '', s.mem);
                 }
                 if (num(s.disk)) {
-                    chip('Disk ' + Math.round(s.disk) + ' %', s.disk >= 95 ? 'down' : (s.disk >= 85 ? 'warn' : ''));
+                    tile('disk', 'Disk', Math.round(s.disk) + ' %', s.disk >= 95 ? 'down' : (s.disk >= 85 ? 'warn' : ''), '', s.disk);
                 }
-                if (row.children.length) {
-                    info.parentNode.insertBefore(row, info.nextSibling);
+                if (!tiles.length) {
+                    return;
                 }
+                var nWarn = tiles.filter(function (t) { return t.lv === 'warn'; }).length;
+                var nDown = tiles.filter(function (t) { return t.lv === 'down'; }).length;
+                var hasUpd = tiles.some(function (t) { return t.k === 'upd' && t.lv === 'info'; });
+                var level = nDown ? 'down' : (nWarn ? 'warn' : (hasUpd ? 'info' : 'ok'));
+                var title = nDown ? (nDown === 1 ? '1 problem' : nDown + ' problems') + (nWarn ? ', ' + nWarn + ' warning' + (nWarn > 1 ? 's' : '') : '') :
+                    (nWarn ? (nWarn === 1 ? '1 warning' : nWarn + ' warnings') : 'All systems normal');
+                var sub = [];
+                tiles.forEach(function (t) {
+                    if (t.k === 'wan') {
+                        sub.push('WAN ' + t.v.toLowerCase());
+                    } else if (t.k === 'up') {
+                        sub.push('up ' + t.v);
+                    }
+                });
+                if (hasUpd && !nDown && !nWarn) {
+                    sub.push('update available');
+                }
+                var KEY = 'jb-login-status-open';
+                var open = false;
+                try {
+                    open = window.localStorage.getItem(KEY) === '1';
+                } catch (e) { }
+                var panel = document.createElement('div');
+                panel.className = 'jb-ls is-' + level + (open ? ' is-open' : '');
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'jb-ls-sum';
+                btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+                btn.setAttribute('aria-controls', 'jb-ls-grid');
+                btn.innerHTML = '<span class="jb-ls-dot" aria-hidden="true"></span><span class="jb-ls-txt"><b></b><small></small></span>' +
+                    '<span class="jb-ls-count"></span>' +
+                    '<svg class="jb-ls-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" ' +
+                    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+                btn.querySelector('b').textContent = title;
+                btn.querySelector('small').textContent = sub.join(' · ');
+                btn.querySelector('.jb-ls-count').textContent = tiles.length + ' checks';
+                var wrap = document.createElement('div');
+                wrap.className = 'jb-ls-wrap';
+                var grid = document.createElement('div');
+                grid.className = 'jb-ls-grid';
+                grid.id = 'jb-ls-grid';
+                grid.setAttribute('role', 'list');
+                tiles.forEach(function (t) {
+                    var el = document.createElement('div');
+                    el.className = 'jb-ls-tile' + (t.lv ? ' is-' + t.lv : '');
+                    el.setAttribute('role', 'listitem');
+                    el.setAttribute('data-k', t.k);
+                    if (t.t) {
+                        el.title = t.t;
+                    }
+                    var k = document.createElement('span');
+                    k.className = 'jb-ls-k';
+                    k.textContent = t.l;
+                    var v = document.createElement('span');
+                    v.className = 'jb-ls-v';
+                    v.textContent = t.v;
+                    el.appendChild(k);
+                    el.appendChild(v);
+                    if (num(t.p)) {
+                        var bar = document.createElement('i');
+                        bar.className = 'jb-ls-bar';
+                        bar.style.setProperty('--p', Math.max(2, Math.round(t.p)) + '%');
+                        el.appendChild(bar);
+                    }
+                    grid.appendChild(el);
+                });
+                wrap.appendChild(grid);
+                if (!open) {
+                    wrap.setAttribute('inert', '');
+                }
+                panel.appendChild(btn);
+                panel.appendChild(wrap);
+                btn.addEventListener('click', function () {
+                    open = !panel.classList.contains('is-open');
+                    panel.classList.toggle('is-open', open);
+                    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+                    if (open) {
+                        wrap.removeAttribute('inert');
+                    } else {
+                        wrap.setAttribute('inert', '');
+                    }
+                    try {
+                        window.localStorage.setItem(KEY, open ? '1' : '0');
+                    } catch (e) { }
+                });
+                box.appendChild(panel);
             })
             .catch(function () { });
+    }
+
+    var MOOD = [
+        [0, [92, 96, 255], 0.16],
+        [6.5, [255, 150, 84], 0.15],
+        [12.5, [86, 176, 255], 0.10],
+        [18.5, [255, 84, 140], 0.14],
+        [24, [92, 96, 255], 0.16]
+    ];
+    function loginMood() {
+        if (!feat('loginmood')) {
+            document.documentElement.classList.remove('jb-mood');
+            return;
+        }
+        var now = new Date();
+        var h = now.getHours() + now.getMinutes() / 60;
+        var i = 0;
+        while (i < MOOD.length - 2 && h >= MOOD[i + 1][0]) {
+            i++;
+        }
+        var a = MOOD[i], b = MOOD[i + 1];
+        var f = (h - a[0]) / (b[0] - a[0]);
+        f = f * f * (3 - 2 * f);
+        var rgb = a[1].map(function (c, j) { return Math.round(c + (b[1][j] - c) * f); });
+        var al = a[2] + (b[2] - a[2]) * f;
+        var root = document.documentElement;
+        root.style.setProperty('--jb-mood-rgb', rgb.join(','));
+        root.style.setProperty('--jb-mood-a', al.toFixed(3));
+        root.classList.add('jb-mood');
     }
 
     var TOAST_ICONS = {
@@ -2703,6 +2815,112 @@
         });
     }
 
+    function initGridFit() {
+        var seen = typeof WeakSet === 'function' ? new WeakSet() : null;
+        if (!seen || !window.MutationObserver) {
+            return;
+        }
+        function cmdColumns(table) {
+            var cols = [];
+            try {
+                table.getColumns().forEach(function (col) {
+                    if (!col.isVisible()) {
+                        return;
+                    }
+                    var cells = col.getCells().slice(0, 40);
+                    var hit = cells.some(function (cell) {
+                        var el = cell.getElement();
+                        return el && el.querySelector(':scope > button.btn-xs[class*="command-"]');
+                    });
+                    if (hit) {
+                        cols.push([col, cells]);
+                    }
+                });
+            } catch (e) { }
+            return cols;
+        }
+        function fit(table) {
+            cmdColumns(table).forEach(function (pair) {
+                var need = 0;
+                pair[1].forEach(function (cell) {
+                    var el = cell.getElement();
+                    if (el && el.offsetParent !== null && el.scrollWidth > el.clientWidth) {
+                        need = Math.max(need, el.scrollWidth);
+                    }
+                });
+                var col = pair[0];
+                if (need > col.getWidth()) {
+                    need = Math.ceil(need) + 4;
+                    try {
+                        var inner = col._column;
+                        if (inner) {
+                            inner.maxWidth = need;
+                            inner.maxWidthStyled = need + 'px';
+                            inner.minWidth = need;
+                            if (inner.element) {
+                                inner.element.style.maxWidth = need + 'px';
+                                inner.element.style.minWidth = need + 'px';
+                            }
+                        }
+                        pair[1].forEach(function (cell) {
+                            var el = cell.getElement();
+                            if (el) {
+                                el.style.maxWidth = need + 'px';
+                                el.style.minWidth = need + 'px';
+                            }
+                        });
+                        col.setWidth(need);
+                    } catch (e) { }
+                }
+            });
+        }
+        function hook(el) {
+            if (seen.has(el)) {
+                return;
+            }
+            var T = window.Tabulator;
+            var table = T && typeof T.findTable === 'function' ? (T.findTable(el) || [])[0] : null;
+            if (!table || typeof table.on !== 'function') {
+                return;
+            }
+            seen.add(el);
+            var fitTimer = 0;
+            var later = function () {
+                clearTimeout(fitTimer);
+                fitTimer = setTimeout(function () {
+                    fit(table);
+                }, 60);
+            };
+            table.on('renderComplete', later);
+            table.on('dataProcessed', later);
+            later();
+        }
+        var queued = false;
+        function scan() {
+            queued = false;
+            var list = document.querySelectorAll('.tabulator');
+            for (var i = 0; i < list.length; i++) {
+                hook(list[i]);
+            }
+        }
+        function queue() {
+            if (!queued) {
+                queued = true;
+                setTimeout(scan, 120);
+            }
+        }
+        new MutationObserver(function (muts) {
+            for (var i = 0; i < muts.length; i++) {
+                var t = muts[i].target;
+                if (t.nodeType === 1 && (t.classList.contains('tabulator') || muts[i].type === 'childList')) {
+                    queue();
+                    return;
+                }
+            }
+        }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+        queue();
+    }
+
     function onReady() {
         initLogin();
         swapNodes(document);
@@ -2720,6 +2938,7 @@
         initBadges();
         initPending();
         initDashboard();
+        initGridFit();
         tagSeverity(document.body);
         refreshSettings();
     }

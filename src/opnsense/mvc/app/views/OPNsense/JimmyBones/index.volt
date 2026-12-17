@@ -12,6 +12,9 @@
     .jb-logo-card .jb-logo-state.is-custom { color: var(--jb-accent, #f0571d); opacity: 1; }
     .jb-logo-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .jb-logo-actions input[type=file] { display: none; }
+    .jb-mode-pick { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px; align-items: center; }
+    .jb-mode-pick .btn.active { background: var(--jb-accent, #f0571d); border-color: var(--jb-accent, #f0571d); color: #fff; }
+    .jb-mode-pick small { flex: 1 1 100%; opacity: .75; }
 </style>
 
 <script>
@@ -77,6 +80,16 @@
             $(this).closest('.jb-logo-card').find('input[type=file]').trigger('click');
         });
 
+        const jbm = window.jbMode;
+        $('.jb-mode-pick .btn').each(function () {
+            const v = $(this).data('mode');
+            $(this).toggleClass('active', !!jbm && (jbm.pref === v || (v === 'server' && jbm.pref === 'server')));
+        }).on('click', function () {
+            if (window.jbMode) {
+                window.jbMode.set($(this).data('mode'));
+            }
+        });
+
         mapDataToFormUI({'frm_jimmybones': '/api/jimmybones/settings/get'}).done(function () {
             renderAll();
             $('#frm_jimmybones').on('change', 'input', function () {
@@ -106,6 +119,29 @@
 
 <div class="content-box">
     {{ partial("layout_partials/base_form", ['fields': settings, 'id': 'frm_jimmybones']) }}
+</div>
+
+<div class="content-box">
+    <div class="table-responsive">
+        <table class="table table-striped opnsense_standard_table_form">
+            <thead>
+            <tr>
+                <th colspan="3">
+                    <div style="padding-bottom: 5px; padding-top: 5px; font-size: 16px;">
+                        <i class="fa fa-angle-down" aria-hidden="true"></i>&nbsp;<b>{{ lang._('Appearance in this browser') }}</b>
+                    </div>
+                </th>
+            </tr>
+            </thead>
+        </table>
+    </div>
+    <div class="jb-mode-pick">
+        <button type="button" class="btn btn-default" data-mode="dark"><i class="fa fa-moon-o fa-fw"></i> {{ lang._('Dark') }}</button>
+        <button type="button" class="btn btn-default" data-mode="light"><i class="fa fa-sun-o fa-fw"></i> {{ lang._('Light') }}</button>
+        <button type="button" class="btn btn-default" data-mode="auto"><i class="fa fa-adjust fa-fw"></i> {{ lang._('Automatic') }}</button>
+        <button type="button" class="btn btn-default" data-mode="server"><i class="fa fa-cog fa-fw"></i> {{ lang._('System theme') }}</button>
+        <small>{{ lang._('Stored in this browser only. Automatic follows the light/dark setting of your device. System theme uses the theme selected under System: Settings: General.') }}</small>
+    </div>
 </div>
 
 <div class="content-box">

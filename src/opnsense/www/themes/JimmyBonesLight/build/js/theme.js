@@ -239,21 +239,27 @@
         'l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></svg>';
     var MOON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" ' +
         'stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>';
-    var MODE_NAMES = { dark: 'Dark', light: 'Light', auto: 'Automatic (follow system)' };
     function nextPref() {
-        var cur = PREF === 'server' ? MODE : PREF;
-        return cur === 'dark' ? 'light' : (cur === 'light' ? 'auto' : 'dark');
+        return MODE === 'light' ? 'dark' : 'light';
     }
+    function setMode(pref) {
+        try {
+            if (pref === 'server') {
+                window.localStorage.removeItem(STORE_KEY);
+            } else {
+                window.localStorage.setItem(STORE_KEY, pref);
+            }
+        } catch (e) { }
+        window.location.reload();
+    }
+    window.jbMode = { pref: PREF, mode: MODE, set: setMode };
     function modeIcon() {
         return (MODE === 'light' ? SUN : MOON) +
             (PREF === 'auto' ? '<span class="jb-mode-auto-badge" aria-hidden="true">A</span>' : '');
     }
     function toggleMode(ev) {
         ev.preventDefault();
-        try {
-            window.localStorage.setItem(STORE_KEY, nextPref());
-        } catch (e) { }
-        window.location.reload();
+        setMode(nextPref());
     }
     function makeModeButton(className, id) {
         var a = document.createElement('a');
@@ -263,8 +269,8 @@
             a.id = id;
         }
         a.setAttribute('role', 'button');
-        var cur = PREF === 'auto' ? 'auto' : MODE;
-        a.title = 'Appearance: ' + MODE_NAMES[cur] + ' – click: ' + MODE_NAMES[nextPref()];
+        a.title = (nextPref() === 'light' ? 'Switch to light mode' : 'Switch to dark mode') +
+            (PREF === 'auto' ? ' (currently automatic)' : '');
         a.setAttribute('aria-label', a.title);
         a.innerHTML = modeIcon();
         a.addEventListener('click', toggleMode);
@@ -387,10 +393,26 @@
 
         patchPalette(C);
 
+        function fitLegend(chart, width) {
+            var type = chart.config && chart.config.type;
+            var legend = chart.options && chart.options.plugins && chart.options.plugins.legend;
+            if ((type !== 'doughnut' && type !== 'pie') || !legend || legend.display === false || !width) {
+                return;
+            }
+            if (chart.$jbLegendPos === undefined) {
+                chart.$jbLegendPos = legend.position || 'top';
+            }
+            var side = chart.$jbLegendPos === 'left' || chart.$jbLegendPos === 'right';
+            legend.position = side && width < 460 ? 'bottom' : chart.$jbLegendPos;
+        }
         if (typeof C.register === 'function') {
             C.register({
                 id: 'jimmybones',
+                resize: function (chart, args) {
+                    fitLegend(chart, args && args.size ? args.size.width : chart.width);
+                },
                 beforeUpdate: function (chart) {
+                    fitLegend(chart, chart.width);
                     var type = chart.config && chart.config.type;
                     var datasets = (chart.data && chart.data.datasets) || [];
                     datasets.forEach(function (ds) {

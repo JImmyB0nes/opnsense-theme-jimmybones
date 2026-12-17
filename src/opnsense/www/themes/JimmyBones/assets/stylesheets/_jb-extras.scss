@@ -229,7 +229,7 @@ $jb-form: 'form .table, .opnsense_standard_table_form';
   .has-error .help-block, .help-block.text-danger {
     border-left-color: var(--jb-danger);
     background: rgba(255, 90, 79, 0.08);
-    color: #ffb3ad;
+    color: #{if($jb-light, #b42318, #ffb3ad)};
   }
   #{'div[id$="Btns"]'} { display: flex; flex-wrap: wrap; gap: 8px; }
 }
@@ -405,12 +405,32 @@ html body .page-head .navbar-right > li.jb-mode-item > a {
   html body form input[type="text"], html body form input[type="password"],
   html body form input[type="number"], html body form select, html body form textarea,
   html body form .bootstrap-select { width: 100% !important; max-width: 100% !important; }
-  html body input, html body select, html body textarea { font-size: 16px !important; }
+  html body input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=reset]):not([type=image]):not([type=file]),
+  html body select, html body textarea { font-size: 16px !important; }
   html body .btn { min-height: 40px; }
   html body .btn-xs { min-height: 30px; }
   html body .tabulator { font-size: 13px; }
   html body .table-responsive { border: 0; -webkit-overflow-scrolling: touch; }
-  html body .modal-dialog { margin: 10px; }
+  html body .modal-dialog { margin: 72px 10px 10px; }
+  html body .bootstrap-dialog .modal-dialog { margin-top: 72px; }
+  html body .modal-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+  html body .modal-footer > .btn { margin: 0 !important; }
+  html body .grid-bottom-reserve:has(> .alert.alert-info #change_message_base_form) { position: static !important; }
+  html body .alert.alert-info:has(#change_message_base_form) { flex-wrap: wrap; gap: 10px; }
+  #{$jb-form} {
+    > tbody > tr:has(> td:nth-child(2) > input[type=checkbox]:first-child):not(:has(> td:nth-child(2) > :not(input[type=checkbox]):not([data-for]))) {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      border-top: 1px solid var(--jb-border);
+      > td:first-child { flex: 1 1 auto; width: auto !important; border-top: 0; padding-bottom: 14px; }
+      > td:nth-child(2) { flex: 0 1 auto; max-width: 100%; width: auto !important; padding: 14px 14px 14px 0; }
+      > td:nth-child(3) { flex: 1 1 100%; padding-top: 0; }
+    }
+    > tbody > tr:first-child:has(> td:nth-child(2) > input[type=checkbox]:first-child) { border-top: 0; }
+  }
+  html body .btn-group-container .btn, html body #service_status_container .btn { min-height: 30px; }
+  html body .tabulator .tabulator-cell .btn-xs { min-height: 26px; }
   html body .modal-content { border-radius: 16px; }
   html body.page-login .login-modal-container { width: auto; max-width: 420px; margin: 24px 14px; }
 }
@@ -541,7 +561,7 @@ html body .login-modal-container .jb-login-mode {
 }
 .jb-sev-emergency, .jb-sev-alert, .jb-sev-critical { @include jb-sev(map-get($jb, danger), .2); font-weight: 700; }
 .jb-sev-error         { @include jb-sev(map-get($jb, danger)); }
-.jb-sev-warning       { @include jb-sev(map-get($jb, warning)); }
+.jb-sev-warning       { @include jb-sev(if($jb-light, #9a5800, map-get($jb, warning))); }
 .jb-sev-notice        { @include jb-sev(map-get($jb, info)); }
 .jb-sev-informational { color: var(--jb-text-muted); background: rgba($jb-ink, .05); border-color: var(--jb-border); }
 .jb-sev-debug         { color: var(--jb-text-muted); background: transparent; border-color: var(--jb-border); opacity: .8; }
@@ -684,3 +704,21 @@ html body .page-head .navbar-form input:not(:placeholder-shown) ~ .jb-kbd { opac
 html body .page-foot,
 html body .login-foot { display: none !important; }
 html body .page-content-main { padding-bottom: 24px; }
+
+html body .bootgrid-header .actionBar .search .input-group {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  > .input-group-addon { display: flex; align-items: center; justify-content: center; width: auto; flex: 0 0 auto; }
+  > .form-control { display: block; float: none; flex: 1 1 auto; width: 1%; min-width: 0; }
+}
+html body .tabulator .tabulator-cell:has(> .btn-xs) {
+  padding-left: 6px;
+  padding-right: 6px;
+  text-overflow: clip;
+}
+html body .tabulator .tabulator-cell > .btn-xs,
+html body table.table td > .btn-xs {
+  padding: 2px 4px;
+  margin: 0 1px;
+}

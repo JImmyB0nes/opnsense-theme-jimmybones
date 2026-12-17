@@ -808,11 +808,18 @@
         if (errBox && errBox.textContent.replace(/\u00a0/g, ' ').trim()) {
             errBox.classList.add('jb-has-error');
             errBox.setAttribute('role', 'alert');
-            if (!REDUCED) {
+            if (!REDUCED && feat('animations')) {
                 box.classList.add('jb-shake');
-                box.addEventListener('animationend', function () {
+                var endShake = function (ev) {
+                    if (ev.target === box && ev.animationName === 'jb-shake') {
+                        box.classList.remove('jb-shake');
+                        box.removeEventListener('animationend', endShake);
+                    }
+                };
+                box.addEventListener('animationend', endShake);
+                setTimeout(function () {
                     box.classList.remove('jb-shake');
-                }, { once: true });
+                }, 1200);
             }
             var target = user && !user.value ? user : pwd;
             if (target) {

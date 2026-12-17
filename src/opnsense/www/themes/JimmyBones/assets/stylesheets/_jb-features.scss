@@ -326,6 +326,8 @@ html body .col-sidebar-left #mainmenu > .list-group > a.list-group-item > .jb-ba
 html.jb-no-badges .jb-badge { display: none !important; }
 html body .content-box { overflow: clip; display: flow-root; }
 html body .page-content-main .tabulator { overflow: clip; }
+html body .content-box:has(.open > .dropdown-menu, .dropdown-menu.show, .bootstrap-select.open, .tokenize-dropdown, .datepicker-dropdown),
+html body .page-content-main .tabulator:has(.open > .dropdown-menu, .bootstrap-select.open) { overflow: visible; }
 @media (min-width: 768px) {
   html:not(.jb-no-tabletools) body .page-content-main .tabulator > .tabulator-header {
     position: sticky;

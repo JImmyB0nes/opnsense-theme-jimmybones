@@ -4,7 +4,7 @@
     var DARK_DIR = '/themes/JimmyBones/';
     var LIGHT_DIR = '/themes/JimmyBonesLight/';
     var STORE_KEY = 'jimmybones-mode';
-    var BUILD_ID = '2153700905';
+    var BUILD_ID = '1176512025';
 
     function themedNodes() {
         return Array.prototype.slice.call(

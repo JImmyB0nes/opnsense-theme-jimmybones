@@ -23,6 +23,8 @@
         <ls_reboot type="BooleanField"><Default>1</Default><Required>Y</Required></ls_reboot>
         <pending type="BooleanField"><Default>1</Default><Required>Y</Required></pending>
         <favstatus type="BooleanField"><Default>1</Default><Required>Y</Required></favstatus>
+        <ls_lanonly type="BooleanField"><Default>1</Default><Required>Y</Required></ls_lanonly>
+        <loginmood type="BooleanField"><Default>1</Default><Required>Y</Required></loginmood>
         <accent type="OptionField">
             <Default>ember</Default>
             <Required>Y</Required>

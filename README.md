@@ -54,7 +54,8 @@ Built for OPNsense 26.x.
 - **Status dots in the menu** for available firmware updates and for gateways that are degraded or offline
 - **Toast notifications** for "Saved", "Changes applied" and errors. Input errors appear without a modal
   dialog and the page jumps to the first invalid field.
-- **Tables:** sticky headers, row hover and a copy button for IPs, MACs, ports and aliases
+- **Tables:** sticky headers, row hover and a copy button for IPs, MACs, ports and aliases. The command column
+  grows automatically when its buttons do not fit.
 - Loading skeletons instead of spinners, and smooth page transitions (View Transitions)
 - **Keyboard shortcuts:** `Ctrl+K` (`⌘K` on Mac) or `/` jumps to the menu search
 - A pulsing **Apply** button while changes are pending
@@ -64,9 +65,11 @@ Built for OPNsense 26.x.
 - **Custom logo:** upload your own logo (dark mode, optionally light mode) and icon. JimmyBones stays the default.
 - **Installable as an app (PWA)** with a configurable app name
 - **Login page:** show/hide password, Caps Lock warning, loading state on the login button, a short shake after a
-  wrong password and a greeting by time of day
-- **Login status** (optional, off by default): WAN state and uptime, plus selectable chips for gateways online,
-  available updates, reboot required, CPU temperature, load and memory, and disk usage
+  wrong password, a greeting by time of day and a background that slowly changes its colour with the time of day
+- **Login status** (optional, off by default): a compact panel below the login form with a summary
+  ("All systems normal", warnings, problems). Click it to see tiles for WAN, gateways online, uptime, firmware
+  updates, reboot required, CPU temperature, load, memory and disk usage. By default it is only shown to clients
+  from your internal networks.
 
 ## Installation
 
@@ -122,7 +125,10 @@ The settings page is under **System → Settings → JimmyBones Theme**:
 Settings are stored in the OPNsense configuration and are therefore part of your backups. **Save and apply**
 writes the public theme files to `/usr/local/opnsense/www/themes/JimmyBones/build/custom/` and reloads the page.
 
-> **Note:** the login status is visible to anyone who can open the login page. That is why it is off by default.
+> **Note:** the login page can be opened without logging in. With "internal networks only" (on by default) the
+> status is only sent to clients from the subnets of your internal interfaces (no gateway, no DHCP/PPPoE uplink)
+> and localhost. Everyone else gets a plain login page. The status data is kept outside the web root in
+> `/var/run/jimmybones-status.json` and served by `/jimmybones-status.php`.
 
 **Installing as an app**
 

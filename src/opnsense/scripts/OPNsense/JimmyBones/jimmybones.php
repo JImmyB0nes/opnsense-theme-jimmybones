@@ -8,6 +8,7 @@ const JB_DIR = '/usr/local/opnsense/www/themes/JimmyBones/build/custom';
 const JB_URL = '/ui/themes/JimmyBones/build/custom';
 const JB_IMG = '/ui/themes/JimmyBones/build/images';
 const JB_MAX = 262144;
+const JB_STATUS = '/var/run/jimmybones-status.json';
 
 function jb_settings()
 {
@@ -20,6 +21,7 @@ function jb_settings()
         'logo' => '', 'logolight' => '', 'icon' => '',
         'ls_gateways' => '1', 'ls_update' => '1', 'ls_temp' => '1', 'ls_load' => '1', 'ls_disk' => '1',
         'ls_reboot' => '1', 'pending' => '1', 'favstatus' => '1', 'accent' => 'ember', 'accentcolor' => '',
+        'ls_lanonly' => '1', 'loginmood' => '1',
     ];
     $out = [];
     foreach ($defaults as $key => $def) {
@@ -68,10 +70,10 @@ function jb_image($slot, $value)
 
 function jb_status()
 {
-    $file = JB_DIR . '/status.json';
+    @unlink(JB_DIR . '/status.json');
     $s = jb_settings();
     if ($s['loginstatus'] !== '1') {
-        @unlink($file);
+        @unlink(JB_STATUS);
         return;
     }
     $result = ['ts' => time(), 'boot' => null, 'wan' => null, 'gw' => null];
@@ -138,7 +140,41 @@ function jb_status()
         $result['reboot'] = ($k !== '' && $r !== '' && $k !== $r);
     }
 
-    jb_write($file, json_encode($result));
+    jb_write(JB_STATUS, json_encode([
+        'lanonly' => $s['ls_lanonly'] === '1',
+        'nets' => $s['ls_lanonly'] === '1' ? jb_local_nets() : [],
+        'status' => $result,
+    ], JSON_UNESCAPED_SLASHES));
+}
+
+function jb_local_nets()
+{
+    $nets = [['127.0.0.0', 8], ['::1', 128]];
+    try {
+        require_once 'interfaces.inc';
+        $dyn4 = ['dhcp', 'pppoe', 'pptp', 'l2tp', 'ppp'];
+        $dyn6 = ['dhcp6', 'slaac', '6rd', '6to4', 'pppoe'];
+        $details = legacy_interfaces_details();
+        foreach (legacy_config_get_interfaces(['enable' => true]) as $key => $ifc) {
+            if (empty($ifc['if']) || empty($details[$ifc['if']])) {
+                continue;
+            }
+            if ($key === 'wan' || !empty($ifc['gateway']) || !empty($ifc['gatewayv6']) ||
+                in_array($ifc['ipaddr'], $dyn4, true) || in_array($ifc['ipaddrv6'], $dyn6, true)) {
+                continue;
+            }
+            foreach (['ipv4', 'ipv6'] as $fam) {
+                foreach ($details[$ifc['if']][$fam] ?? [] as $addr) {
+                    if (empty($addr['ipaddr']) || !isset($addr['subnetbits']) || !empty($addr['link-local'])) {
+                        continue;
+                    }
+                    $nets[] = [$addr['ipaddr'], (int)$addr['subnetbits']];
+                }
+            }
+        }
+    } catch (\Throwable $e) {
+    }
+    return $nets;
 }
 
 function jb_sysctl($name)
@@ -214,7 +250,7 @@ function jb_apply()
     $s = jb_settings();
     $features = [];
     foreach (['livebar', 'badges', 'toasts', 'transitions', 'animations', 'kpi', 'tabletools', 'mono',
-        'loglevels', 'shortcuts', 'loginstatus', 'pwa', 'pending', 'favstatus'] as $key) {
+        'loglevels', 'shortcuts', 'loginstatus', 'pwa', 'pending', 'favstatus', 'loginmood'] as $key) {
         $features[$key] = $s[$key] === '1';
     }
     $images = [];

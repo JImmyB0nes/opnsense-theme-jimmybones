@@ -432,7 +432,11 @@ html body .page-head .navbar-right > li.jb-mode-item > a {
   html body .btn-group-container .btn, html body #service_status_container .btn { min-height: 30px; }
   html body .tabulator .tabulator-cell .btn-xs { min-height: 26px; }
   html body .modal-content { border-radius: 16px; }
-  html body.page-login .login-modal-container { width: auto; max-width: 420px; margin: 24px 14px; }
+  html body.page-login .login-modal-container { width: auto; max-width: 420px; margin: 24px 14px; border-radius: 20px; }
+  html body.page-login > .container { padding-left: 0; padding-right: 0; }
+  html body .login-modal-head { padding: 46px 20px 4px; }
+  html body .login-modal-content { padding: 4px 20px 22px; }
+  html body .jb-login-clock { font-size: 36px; }
 }
 @media (min-width: 768px) and (max-width: 1199px) {
   html body .page-content-head h1 { font-size: 22px; }
@@ -469,6 +473,8 @@ html body.page-login::after {
 
 html body .login-modal-container .jb-login-info {
   display: flex;
+  flex-wrap: wrap;
+  > div:first-child { min-width: 0; }
   align-items: flex-end;
   justify-content: space-between;
   gap: 12px;
@@ -482,10 +488,12 @@ html body .jb-login-clock {
   line-height: 1;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   background: linear-gradient(100deg, var(--jb-text) 0%, var(--jb-text) 50%, var(--jb-accent-hover) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  .jb-ampm { font-size: .5em; margin-left: .18em; letter-spacing: .02em; }
 }
 html body .jb-login-date {
   margin-top: 6px;
@@ -496,7 +504,9 @@ html body .jb-login-host {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  max-width: 55%;
+  flex: 0 0 auto;
+  max-width: 100%;
+  min-width: 0;
   padding: 6px 11px;
   border-radius: 999px;
   border: 1px solid var(--jb-border);
@@ -504,9 +514,9 @@ html body .jb-login-host {
   color: var(--jb-text-soft);
   font-family: $jb-mono;
   font-size: 12px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
   &::before {
     content: "";
     flex: 0 0 7px;

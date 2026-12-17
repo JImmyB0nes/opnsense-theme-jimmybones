@@ -28,8 +28,8 @@ Built for OPNsense 26.x.
 ## Features
 
 **Look and feel**
-- Dark (`JimmyBones`) and light (`JimmyBonesLight`) variant. The sun/moon button cycles through dark, light and
-  automatic, which follows your operating system.
+- Dark (`JimmyBones`) and light (`JimmyBonesLight`) variant. The sun/moon button in the header switches between
+  them. Automatic mode, which follows your device, can be chosen on the settings page.
 - Modern sidebar menu, cards, tabs, tables, forms, dialogs and a styled login page
 - Charts and gauges in theme colours. Gauges turn amber at 80 % and red at 90 %.
 - IP and MAC addresses and ports in JetBrains Mono
@@ -80,7 +80,8 @@ with `Ctrl+F5`.
 cd /root/theme-jimmybones && git pull && sh install.sh
 ```
 
-Then reload the browser with `Ctrl+F5`. The theme survives OPNsense updates. If something looks odd after a
+Installing or updating the plugin makes browsers fetch the new theme files automatically. If a page still looks
+outdated, reload it with `Ctrl+F5`. The theme survives OPNsense updates. If something looks odd after a
 major OPNsense upgrade, run `install.sh` again.
 
 ### Uninstalling
@@ -100,6 +101,8 @@ The settings page is under **System → Settings → JimmyBones Theme**:
 - **Features:** switch each extra on or off: live bar, status dots, toasts, page transitions, animations, KPIs,
   table tools, monospace, log colours, keyboard shortcuts and the rules submenu
 - **Login and app:** login status, app installation and the app name
+- **Appearance in this browser:** dark, light, automatic (follows the device) or the system theme. This choice
+  is stored in the browser, so every device can have its own.
 - **Logo and icon:** PNG, JPG, WebP or GIF up to 256 KB.
   - Logo: ideally about 390 × 96 px with a transparent background.
   - Icon: square, at least 192 × 192 px.

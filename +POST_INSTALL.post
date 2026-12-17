@@ -1,3 +1,6 @@
 if [ -f /usr/local/opnsense/scripts/OPNsense/JimmyBones/jimmybones.php ]; then
 	/usr/local/bin/php /usr/local/opnsense/scripts/OPNsense/JimmyBones/jimmybones.php apply > /dev/null 2>&1 || true
 fi
+if [ -f /usr/local/opnsense/www/index.php ]; then
+	touch /usr/local/opnsense/www/index.php
+fi

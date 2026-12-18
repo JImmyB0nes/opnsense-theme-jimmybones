@@ -4,7 +4,7 @@
     var DARK_DIR = '/themes/JimmyBones/';
     var LIGHT_DIR = '/themes/JimmyBonesLight/';
     var STORE_KEY = 'jimmybones-mode';
-    var BUILD_ID = '2666320461';
+    var BUILD_ID = '1098310994';
     var CUSTOM = '/ui/themes/JimmyBones/build/custom/';
     var IMAGES = '/ui/themes/JimmyBones/build/images/';
     var SET_KEY = 'jimmybones-settings';
@@ -409,6 +409,31 @@
             }
         }, 60);
     }
+    /* Display density: attribute on <html> (and <body> once available) so compact CSS applies before first paint */
+    var DENSITY_PREVIEW = null;
+    function densityValue(override) {
+        var v = override !== undefined ? override : (DENSITY_PREVIEW !== null ? DENSITY_PREVIEW : (SETTINGS && SETTINGS.density));
+        return v === 'compact' ? 'compact' : 'normal';
+    }
+    function applyDensity(override) {
+        if (override !== undefined) {
+            DENSITY_PREVIEW = override === 'compact' ? 'compact' : 'normal';
+        }
+        var v = densityValue();
+        var h = document.documentElement;
+        if (h.getAttribute('data-jb-density') !== v) {
+            h.setAttribute('data-jb-density', v);
+        }
+        if (document.body && document.body.getAttribute('data-jb-density') !== v) {
+            document.body.setAttribute('data-jb-density', v);
+        }
+    }
+    applyDensity();
+    document.addEventListener('DOMContentLoaded', function () {
+        applyDensity();
+    });
+    window.jbDensity = { get: densityValue, preview: applyDensity };
+
     swapNodes(null);
     applyVariant();
     bustCss();
@@ -558,6 +583,7 @@
                     }
                     applyFeatureClasses();
                     applyVariant();
+                    applyDensity();
                     applyBrandStyle();
                     applyAccent(SETTINGS && SETTINGS.accent);
                     if (document.body && document.body.classList.contains('page-login')) {

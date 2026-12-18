@@ -22,7 +22,7 @@ function jb_settings()
         'ls_gateways' => '1', 'ls_update' => '1', 'ls_temp' => '1', 'ls_load' => '1', 'ls_disk' => '1',
         'ls_reboot' => '1', 'pending' => '1', 'favstatus' => '1', 'accent' => 'ember', 'accentcolor' => '',
         'ls_lanonly' => '1', 'loginmood' => '1',
-        'variant' => 'ember', 'sched_dark_start' => '20:00', 'sched_dark_end' => '07:00',
+        'variant' => 'ember', 'density' => 'normal', 'sched_dark_start' => '20:00', 'sched_dark_end' => '07:00',
     ];
     $out = [];
     foreach ($defaults as $key => $def) {
@@ -264,6 +264,7 @@ function jb_apply()
     }
     $appname = trim($s['appname']) !== '' ? trim($s['appname']) : 'JimmyBones';
     $variant = in_array($s['variant'], ['ember', 'glass', 'carbon'], true) ? $s['variant'] : 'ember';
+    $density = ($s['density'] ?? 'normal') === 'compact' ? 'compact' : 'normal';
     $sched = [
         'darkStart' => jb_time($s['sched_dark_start'], '20:00'),
         'darkEnd' => jb_time($s['sched_dark_end'], '07:00'),
@@ -278,6 +279,7 @@ function jb_apply()
         'appName' => $appname,
         'accent' => jb_accent($s),
         'variant' => $variant,
+        'density' => $density,
         'schedule' => $sched,
     ];
     $out['hash'] = substr(sha1(json_encode($out)), 0, 12);

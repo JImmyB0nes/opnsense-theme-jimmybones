@@ -1,0 +1,196 @@
+// JimmyBones 1.12: table & layout polish + compact density
+
+// --- Horizontal scrolling with a subtle scroll affordance (edge shadows appear only when there is more to scroll) ---
+html body .table-responsive,
+html body .tabulator .tabulator-tableholder {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--jb-border-strong) transparent;
+  background-image:
+    linear-gradient(to right, var(--jb-surface), rgba(0, 0, 0, 0)),
+    linear-gradient(to left, var(--jb-surface), rgba(0, 0, 0, 0)),
+    linear-gradient(to right, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0)),
+    linear-gradient(to left, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0));
+  background-position: left center, right center, left center, right center;
+  background-repeat: no-repeat;
+  background-size: 28px 100%, 28px 100%, 10px 100%, 10px 100%;
+  background-attachment: local, local, scroll, scroll;
+}
+html body .table-responsive::-webkit-scrollbar,
+html body .tabulator .tabulator-tableholder::-webkit-scrollbar { height: 8px; width: 8px; }
+html body .table-responsive::-webkit-scrollbar-thumb,
+html body .tabulator .tabulator-tableholder::-webkit-scrollbar-thumb {
+  background: var(--jb-border-strong);
+  border-radius: 999px;
+}
+html body .table-responsive::-webkit-scrollbar-track,
+html body .tabulator .tabulator-tableholder::-webkit-scrollbar-track { background: transparent; }
+
+// --- Tabular numbers so IPs, ports, byte counts and timestamps line up across rows ---
+.table,
+.bootgrid-table,
+.tabulator,
+.tabulator .tabulator-cell {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+// --- Clearer zebra striping and sharper header separation ---
+.table > thead > tr > th {
+  border-bottom: 1px solid var(--jb-border-strong) !important;
+}
+.table-striped > tbody > tr:nth-of-type(odd) {
+  background: rgba($jb-ink, if($jb-light, 0.035, 0.04));
+}
+.table-striped > tbody > tr:nth-of-type(odd) > td,
+.table-striped > tbody > tr:nth-of-type(odd) > th {
+  background-color: rgba($jb-ink, if($jb-light, 0.035, 0.04));
+}
+form .table.opnsense_standard_table_form.table-striped > tbody > tr:nth-of-type(odd) > td,
+.opnsense_standard_table_form.table-striped > tbody > tr:nth-of-type(odd) > td {
+  background-color: transparent;
+}
+html body .tabulator .tabulator-header {
+  border-bottom: 1px solid var(--jb-border-strong);
+}
+html body .tabulator-row.tabulator-row-even {
+  background: rgba($jb-ink, if($jb-light, 0.03, 0.035));
+}
+
+// --- Accent-aware hover & selection (follows custom accents) ---
+.table-hover > tbody > tr:hover,
+.table > tbody > tr:hover {
+  background: var(--jb-accent-soft);
+  background: color-mix(in srgb, var(--jb-accent) 7%, transparent);
+}
+html body .tabulator-row.tabulator-selectable:hover,
+html body .tabulator-row:hover,
+html body .tabulator .tabulator-row:not(.tabulator-group):hover {
+  background: var(--jb-accent-soft) !important;
+  background: color-mix(in srgb, var(--jb-accent) 7%, transparent) !important;
+}
+html body .tabulator-row.tabulator-selected,
+html body .tabulator-row.tabulator-selected:hover {
+  background: var(--jb-accent-soft) !important;
+  background: color-mix(in srgb, var(--jb-accent) 15%, var(--jb-solid)) !important;
+}
+html body .tabulator-row.tabulator-group:hover { background: transparent !important; }
+
+// --- Opaque frozen Tabulator cells so horizontally scrolled columns do not bleed through ---
+html body .tabulator-row .tabulator-cell.tabulator-frozen {
+  background-color: var(--jb-solid);
+  background-image: none;
+}
+html body .tabulator-row.tabulator-row-even .tabulator-cell.tabulator-frozen {
+  background-image: linear-gradient(rgba($jb-ink, if($jb-light, 0.03, 0.035)), rgba($jb-ink, if($jb-light, 0.03, 0.035)));
+}
+html body .tabulator-row:hover .tabulator-cell.tabulator-frozen {
+  background-image: linear-gradient(color-mix(in srgb, var(--jb-accent) 7%, transparent), color-mix(in srgb, var(--jb-accent) 7%, transparent));
+}
+html body .tabulator-row.tabulator-selected .tabulator-cell.tabulator-frozen {
+  background-image: linear-gradient(color-mix(in srgb, var(--jb-accent) 15%, transparent), color-mix(in srgb, var(--jb-accent) 15%, transparent));
+}
+html body .tabulator-row .tabulator-cell.tabulator-frozen.tabulator-frozen-left {
+  border-right: 1px solid var(--jb-border-strong) !important;
+}
+html body .tabulator-row .tabulator-cell.tabulator-frozen.tabulator-frozen-right {
+  border-left: 1px solid var(--jb-border-strong) !important;
+}
+html body .tabulator .tabulator-header .tabulator-frozen {
+  background-color: var(--jb-solid);
+}
+
+// --- Sticky headers for standard tables / bootgrid inside content boxes ---
+@media (min-width: 768px) {
+  html:not(.jb-no-tabletools) body .page-content-main .content-box > table.table > thead > tr > th,
+  html:not(.jb-no-tabletools) body .page-content-main section > table.table > thead > tr > th,
+  html:not(.jb-no-tabletools) body .page-content-main .content-box .table-responsive > table.table > thead > tr > th,
+  html:not(.jb-no-tabletools) body .page-content-main .content-box table.bootgrid-table > thead > tr > th {
+    position: sticky;
+    top: var(--jb-head-h);
+    z-index: 3;
+    background-color: var(--jb-solid);
+    box-shadow: inset 0 -1px 0 var(--jb-border-strong);
+  }
+  // section headers of settings forms are part of the header row; keep them opaque as well
+  html:not(.jb-no-tabletools) body .page-content-main .content-box .table-responsive > table.opnsense_standard_table_form > thead > tr > th {
+    background-color: var(--jb-solid);
+  }
+  html body .page-content-main .modal table.table > thead > tr > th,
+  html body .page-content-main .modal table.bootgrid-table > thead > tr > th,
+  html body .grid-stack-item-content table.table > thead > tr > th,
+  html body .widget-content table.table > thead > tr > th {
+    position: static;
+    top: auto;
+    box-shadow: none;
+  }
+  html:not(.jb-no-tabletools) body .page-content-main .tabulator > .tabulator-header {
+    box-shadow: 0 1px 0 var(--jb-border-strong);
+  }
+}
+
+// --- Bootgrid & Tabulator toolbars ---
+html body .bootgrid-header,
+html body .bootgrid-footer {
+  margin: 10px 0;
+  padding: 0;
+}
+html body .bootgrid-header .actionBar { gap: 6px; align-items: center; }
+html body .bootgrid-footer .pagination { margin: 0; }
+html body .tabulator .tabulator-header .tabulator-col .tabulator-header-filter { padding: 2px 0 4px; }
+html body .tabulator .tabulator-header .tabulator-header-filter input,
+html body .tabulator .tabulator-header .tabulator-header-filter select {
+  padding: 3px 8px;
+  min-height: 26px;
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+html body .tabulator .tabulator-footer {
+  padding: 6px 10px;
+  border-top: 1px solid var(--jb-border-strong);
+}
+html body .tabulator .tabulator-footer .tabulator-page { padding: 4px 10px; margin: 0 2px; }
+
+// --- Compact density ---
+html[data-jb-density="compact"] {
+  body .page-content-head { padding-top: 16px; padding-bottom: 2px; }
+  body .page-content-main { padding-top: 8px; }
+  body .content-box { margin-bottom: 12px; }
+  body .content-box-head { padding: 10px 0 8px; }
+  body .content-box-main { padding: 10px 0; }
+  body .form-group { margin-bottom: 10px; }
+
+  .table,
+  .bootgrid-table,
+  body .tabulator { font-size: 13px; line-height: 1.35; }
+
+  .table > thead > tr > th,
+  .table > tbody > tr > td,
+  .table > tbody > tr > th,
+  .table > tfoot > tr > td { padding: 5px 8px; line-height: 1.35; }
+  .table > thead > tr > th { padding-top: 6px; padding-bottom: 6px; }
+
+  body .tabulator-row {
+    min-height: 28px;
+    .tabulator-cell { padding: 4px 8px; line-height: 1.35; }
+  }
+  body .tabulator .tabulator-header .tabulator-col .tabulator-col-content { padding: 6px 8px; }
+  body .bootgrid-table td,
+  body .bootgrid-table th { padding: 5px 8px; }
+  body .bootgrid-header,
+  body .bootgrid-footer { margin: 6px 0; }
+  body .tabulator .tabulator-footer { padding: 4px 8px; }
+
+  #grid-log, #filter-log-entries, #livelog, .tabulator[id*="log"] {
+    font-size: 12px;
+    td, .tabulator-cell { padding-top: 3px; padding-bottom: 3px; }
+  }
+
+  form .table.opnsense_standard_table_form,
+  .opnsense_standard_table_form {
+    > tbody > tr > td { padding: 8px 14px; }
+    > tbody > tr > td:first-child { padding-top: 13px; }
+    > thead > tr > th,
+    > thead > tr > td { padding: 10px 18px 9px 32px !important; }
+  }
+}

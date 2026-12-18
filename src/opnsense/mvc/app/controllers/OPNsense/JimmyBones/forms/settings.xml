@@ -16,6 +16,18 @@
         <help>Compact reduces the spacing of tables, boxes and forms so more rules, logs and settings fit on screen. Applies to all users.</help>
     </field>
     <field>
+        <id>jimmybones.language</id>
+        <label>Language</label>
+        <type>dropdown</type>
+        <help>Language for theme texts, greetings, dates and login status. Especially useful on the login page before OPNsense knows the user's language.</help>
+    </field>
+    <field>
+        <id>jimmybones.clock_format</id>
+        <label>Clock format</label>
+        <type>dropdown</type>
+        <help>12-hour or 24-hour clock on the login page and in wall mode.</help>
+    </field>
+    <field>
         <id>jimmybones.accent</id>
         <label>Accent colour</label>
         <type>dropdown</type>

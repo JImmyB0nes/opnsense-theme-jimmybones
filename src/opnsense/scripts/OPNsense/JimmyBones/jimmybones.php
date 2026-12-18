@@ -22,7 +22,7 @@ function jb_settings()
         'ls_gateways' => '1', 'ls_update' => '1', 'ls_temp' => '1', 'ls_load' => '1', 'ls_disk' => '1',
         'ls_reboot' => '1', 'pending' => '1', 'favstatus' => '1', 'accent' => 'ember', 'accentcolor' => '',
         'ls_lanonly' => '1', 'loginmood' => '1',
-        'variant' => 'ember', 'density' => 'normal', 'sched_dark_start' => '20:00', 'sched_dark_end' => '07:00',
+        'variant' => 'ember', 'density' => 'normal', 'language' => 'auto', 'clock_format' => 'auto', 'sched_dark_start' => '20:00', 'sched_dark_end' => '07:00',
     ];
     $out = [];
     foreach ($defaults as $key => $def) {
@@ -43,7 +43,7 @@ function jb_write($file, $data)
 
 function jb_image($slot, $value)
 {
-    foreach (glob(JB_DIR . '/' . $slot . '-*') as $old) {
+    foreach ((glob(JB_DIR . '/' . $slot . '-*') ?: []) as $old) {
         @unlink($old);
     }
     if ($value === '' || !preg_match('/^data:image\/(png|jpeg|webp|gif);base64,(.+)$/s', $value, $m)) {
@@ -78,6 +78,13 @@ function jb_status()
         return;
     }
     $result = ['ts' => time(), 'boot' => null, 'wan' => null, 'gw' => null];
+    $host = @gethostname();
+    if (is_string($host)) {
+        $host = preg_replace('/[^a-zA-Z0-9._-]/', '', trim($host));
+        if ($host !== '') {
+            $result['host'] = substr($host, 0, 64);
+        }
+    }
 
     $boot = trim((string)shell_exec('/sbin/sysctl -n kern.boottime 2>/dev/null'));
     if (preg_match('/sec = (\d+)/', $boot, $m)) {
@@ -265,6 +272,8 @@ function jb_apply()
     $appname = trim($s['appname']) !== '' ? trim($s['appname']) : 'JimmyBones';
     $variant = in_array($s['variant'], ['ember', 'glass', 'carbon'], true) ? $s['variant'] : 'ember';
     $density = ($s['density'] ?? 'normal') === 'compact' ? 'compact' : 'normal';
+    $language = in_array($s['language'] ?? 'auto', ['auto', 'de', 'en'], true) ? $s['language'] : 'auto';
+    $clockFormat = in_array($s['clock_format'] ?? 'auto', ['auto', 'h24', 'h12'], true) ? $s['clock_format'] : 'auto';
     $sched = [
         'darkStart' => jb_time($s['sched_dark_start'], '20:00'),
         'darkEnd' => jb_time($s['sched_dark_end'], '07:00'),
@@ -280,6 +289,8 @@ function jb_apply()
         'accent' => jb_accent($s),
         'variant' => $variant,
         'density' => $density,
+        'language' => $language,
+        'clockFormat' => $clockFormat,
         'schedule' => $sched,
     ];
     $out['hash'] = substr(sha1(json_encode($out)), 0, 12);

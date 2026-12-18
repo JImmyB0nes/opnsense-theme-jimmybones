@@ -150,6 +150,16 @@
             buildSwatches();
             accentRows();
             renderAll();
+            $('#jimmybones\\.language').on('change', function () {
+                if (window.jbLocale) {
+                    window.jbLocale.previewLang($(this).val());
+                }
+            });
+            $('#jimmybones\\.clock_format').on('change', function () {
+                if (window.jbLocale) {
+                    window.jbLocale.previewClock($(this).val());
+                }
+            });
             $('#jimmybones\\.density').on('change', function () {
                 if (window.jbDensity) {
                     window.jbDensity.preview($(this).val());

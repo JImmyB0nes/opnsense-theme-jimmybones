@@ -10,6 +10,12 @@
         <help>Surface style used in dark mode: Ember (anthracite), Glass (translucent with ambient glow) or Carbon (pure black, flat).</help>
     </field>
     <field>
+        <id>jimmybones.density</id>
+        <label>Density</label>
+        <type>dropdown</type>
+        <help>Compact reduces the spacing of tables, boxes and forms so more rules, logs and settings fit on screen. Applies to all users.</help>
+    </field>
+    <field>
         <id>jimmybones.accent</id>
         <label>Accent colour</label>
         <type>dropdown</type>

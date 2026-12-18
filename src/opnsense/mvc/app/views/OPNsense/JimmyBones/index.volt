@@ -150,6 +150,11 @@
             buildSwatches();
             accentRows();
             renderAll();
+            $('#jimmybones\\.density').on('change', function () {
+                if (window.jbDensity) {
+                    window.jbDensity.preview($(this).val());
+                }
+            });
             $('#jimmybones\\.variant').on('change', function () {
                 if (window.jbVariant) {
                     window.jbVariant.preview($(this).val());

@@ -33,7 +33,7 @@ jobs:
           REL_ID=$(curl -fsSL -X POST \
             -H "Authorization: token ${TOKEN}" \
             -H "Content-Type: application/json" \
-            -d "{\"tag_name\":\"${TAG}\",\"name\":\"JimmyBones Theme ${TAG}\",\"body\":\"Release ${TAG} of os-theme-jimmybones. Extract on OPNsense and run `sh install.sh` to build and install the .pkg package.\",\"draft\":false,\"prerelease\":false}" \
+            -d "$(node -e 'const t=process.env.TAG; console.log(JSON.stringify({tag_name:t,name:"JimmyBones Theme "+t,body:"Release "+t+" of os-theme-jimmybones. Extract on OPNsense and run sh install.sh to build and install the .pkg package.",draft:false,prerelease:false}))')" \
             "${API_URL}/repos/${REPO}/releases" | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8')); console.log(d.id || '');")
           if [ -z "$REL_ID" ]; then
             echo "Failed to create Forgejo release" >&2

@@ -148,11 +148,16 @@ function jb_status()
         $result['reboot'] = ($k !== '' && $r !== '' && $k !== $r);
     }
 
-    jb_write(JB_STATUS, json_encode([
+    $json = json_encode([
         'lanonly' => $s['ls_lanonly'] === '1',
         'nets' => $s['ls_lanonly'] === '1' ? jb_local_nets() : [],
         'status' => $result,
-    ], JSON_UNESCAPED_SLASHES));
+    ], JSON_UNESCAPED_SLASHES);
+    if ($json === false) {
+        // Never overwrite the status file with an empty/corrupt payload.
+        return;
+    }
+    jb_write(JB_STATUS, $json);
 }
 
 function jb_local_nets()

@@ -634,6 +634,13 @@
                         window.localStorage.removeItem(SET_KEY);
                     } catch (e) { }
                 }
+                if (document.body && document.body.classList.contains('page-login') && loginCtx && !feat('loginstatus')) {
+                    // Remove a panel that was rendered from a stale cache before settings.json arrived.
+                    var staleLs = loginCtx.content.parentNode && loginCtx.content.parentNode.querySelector('.jb-ls');
+                    if (staleLs) {
+                        staleLs.remove();
+                    }
+                }
                 if ((SETTINGS ? SETTINGS.hash : null) !== before) {
                     if (PREF === 'schedule' && resolveMode('schedule') !== MODE) {
                         window.location.reload();
@@ -1106,10 +1113,19 @@
         }).observe(document.body, { childList: true, subtree: true, characterData: true });
     }
 
+    function safeDecode(value) {
+        try {
+            return decodeURIComponent(value);
+        } catch (e) {
+            // Malformed percent-encoding (e.g. "#interface=%E0%A4%A"): use the raw value.
+            return value;
+        }
+    }
+
     function currentInterface() {
         var m = /(?:^|[#&])interface=([^&]*)/.exec(window.location.hash || '');
         if (m) {
-            return decodeURIComponent(m[1]);
+            return safeDecode(m[1]);
         }
         var sel = document.getElementById('interface_select');
         return sel && sel.value ? sel.value : '';
@@ -1126,7 +1142,7 @@
             var u = a.getAttribute('href');
             var p = u.split('#')[0].replace(/\/+$/, '');
             var h = /interface=([^&]*)/.exec(u.split('#')[1] || '');
-            var on = p === path && h && decodeURIComponent(h[1]) === iface;
+            var on = p === path && h && safeDecode(h[1]) === iface;
             a.classList.toggle('active', !!on);
         });
     }
@@ -1782,7 +1798,7 @@
     }
     function loginStatus(content, info) {
         var serverNow = Date.now();
-        if (!window.fetch || (SETTINGS && !feat('loginstatus'))) {
+        if (!window.fetch || !feat('loginstatus')) {
             return;
         }
         function grab(url) {
@@ -1797,6 +1813,10 @@
         }
         grab('/jimmybones-status.php')
             .then(function (s) {
+                // settings.json may have arrived (and disabled the panel) while the status was loading.
+                if (!feat('loginstatus')) {
+                    return;
+                }
                 var box = content.parentNode;
                 if (!s || !s.ts || serverNow / 1000 - s.ts > 900 || !box || box.querySelector('.jb-ls')) {
                     return;

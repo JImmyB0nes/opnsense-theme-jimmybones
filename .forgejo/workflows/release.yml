@@ -1,0 +1,47 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build release archive and SHA256SUMS
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          ARCHIVE="os-theme-jimmybones-${TAG}.tar.gz"
+          tar -czf "$ARCHIVE" \
+            Makefile pkg-descr +POST_INSTALL.post +POST_DEINSTALL.post \
+            install.sh LICENSE README.md src
+          sha256sum "$ARCHIVE" > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Publish Forgejo Release
+        env:
+          TOKEN: ${{ gitea.token }}
+          API_URL: ${{ gitea.api_url }}
+          REPO: ${{ gitea.repository }}
+          TAG: ${{ gitea.ref_name }}
+        run: |
+          ARCHIVE="os-theme-jimmybones-${TAG}.tar.gz"
+          REL_ID=$(curl -fsSL -X POST \
+            -H "Authorization: token ${TOKEN}" \
+            -H "Content-Type: application/json" \
+            -d "{\"tag_name\":\"${TAG}\",\"name\":\"JimmyBones Theme ${TAG}\",\"body\":\"Release ${TAG} of os-theme-jimmybones. Extract on OPNsense and run `sh install.sh` to build and install the .pkg package.\",\"draft\":false,\"prerelease\":false}" \
+            "${API_URL}/repos/${REPO}/releases" | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8')); console.log(d.id || '');")
+          if [ -z "$REL_ID" ]; then
+            echo "Failed to create Forgejo release" >&2
+            exit 1
+          fi
+          for asset in "$ARCHIVE" SHA256SUMS; do
+            curl -fsSL -X POST \
+              -H "Authorization: token ${TOKEN}" \
+              -F "attachment=@${asset}" \
+              "${API_URL}/repos/${REPO}/releases/${REL_ID}/assets?name=${asset}" > /dev/null
+          done

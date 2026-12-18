@@ -1,0 +1,203 @@
+// JimmyBones 1.13.2: mobile responsive polish (iPhone audit)
+// Loaded last so these rules win over the earlier mobile blocks in _jb-extras.scss.
+
+// ---------------------------------------------------------------------------
+// Login page: never clip the top of the card
+// ---------------------------------------------------------------------------
+// The card is centred with auto margins inside a flex column. Auto margins collapse to 0
+// when the card is taller than the viewport, so the top stays reachable by scrolling
+// (unlike align-items: center / negative offsets). Safe-area insets keep the card clear
+// of the iOS status bar / home indicator (standalone / viewport-fit=cover).
+html body.page-login > .container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin-bottom: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  &::after { display: none; }
+}
+html body.page-login .login-modal-container {
+  margin-top: auto;
+  margin-bottom: auto;
+}
+html body.page-login .login-foot:not([style*="none"]) { margin-bottom: auto; }
+
+// Safe areas for the app chrome (no-ops where the inset is 0)
+html body .page-head { padding-top: env(safe-area-inset-top, 0px); }
+html body .page-content { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+@media (max-width: 767px) {
+  html body.page-login > .container {
+    padding-top: max(20px, env(safe-area-inset-top, 0px));
+    padding-bottom: max(20px, env(safe-area-inset-bottom, 0px));
+  }
+  html body.page-login .login-modal-container {
+    width: calc(100% - 28px);
+    max-width: 420px;
+    margin: auto 14px;
+  }
+  // Greeting / clock block: stack the host pill neatly under the date on very narrow screens
+  html body .login-modal-container .jb-login-info { row-gap: 10px; }
+
+  html body #navigation.collapse.in,
+  html body #navigation.collapsing {
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  }
+  html body .modal-dialog,
+  html body .bootstrap-dialog .modal-dialog {
+    margin-top: calc(64px + env(safe-area-inset-top, 0px));
+    margin-bottom: max(10px, env(safe-area-inset-bottom, 0px));
+  }
+  html body .modal-body {
+    max-height: calc(100vh - 220px);
+    max-height: calc(100dvh - 220px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  }
+
+  // -------------------------------------------------------------------------
+  // Standard OPNsense forms: stack label above control, keep one left inset,
+  // draw the separator only between rows (never between a label and its control)
+  // -------------------------------------------------------------------------
+  #{$jb-form} {
+    > tbody > tr,
+    > tbody > tr:has(> td:nth-child(2) > input[type=checkbox]:first-child):not(#jb-never) {
+      display: block !important;
+      border-top: 1px solid var(--jb-border);
+      > td,
+      > td:first-child,
+      > td:nth-child(2),
+      > td:nth-child(3) {
+        display: block;
+        width: 100% !important;
+        max-width: 100%;
+        padding: 8px 14px;
+        border-top: 0 !important;
+      }
+      > td:first-child { padding-top: 14px; padding-bottom: 4px; }
+      > td:nth-child(2) { padding-top: 4px; padding-bottom: 12px; }
+      > td:nth-child(2) > input[type=checkbox]:first-child,
+      > td:nth-child(2) > input[type=radio]:first-child {
+        margin: 0 6px 0 0;
+        vertical-align: -2px;
+        position: static;
+        float: none;
+      }
+      > td:nth-child(3) { padding-top: 0; }
+    }
+    > tbody > tr:first-child,
+    > tbody > tr:first-child:has(> td:nth-child(2) > input[type=checkbox]:first-child):not(#jb-never) { border-top: 0; }
+    > tbody > tr > td:first-child:empty { display: none; }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Tabulator / bootgrid tables on phones & small tablets: readable columns,
+// horizontal scrolling instead of crushed 40-80px columns
+// ---------------------------------------------------------------------------
+@media (max-width: 767px) {
+  html body .tabulator .tabulator-tableholder {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  // Data columns never shrink below a readable width (Tabulator writes inline min-width).
+  html body .tabulator .tabulator-header .tabulator-col[tabulator-field],
+  html body .tabulator .tabulator-row .tabulator-cell[tabulator-field] {
+    min-width: 104px !important;
+  }
+  html body .tabulator .tabulator-header .tabulator-col[tabulator-field="rnum"],
+  html body .tabulator .tabulator-row .tabulator-cell[tabulator-field="rnum"] { min-width: 48px !important; }
+  // Icon-only columns (rules: category colour, enabled state, action icons) keep their compact width
+  @each $f in (categories, enabled, icons, dir, action) {
+    html body .tabulator .tabulator-header .tabulator-col[tabulator-field="#{$f}"],
+    html body .tabulator .tabulator-row .tabulator-cell[tabulator-field="#{$f}"] { min-width: 44px !important; }
+  }
+  html body .tabulator .tabulator-header .tabulator-col[tabulator-field="icons"],
+  html body .tabulator .tabulator-row .tabulator-cell[tabulator-field="icons"] { min-width: 96px !important; }
+  // Long free-text columns
+  html body .tabulator .tabulator-header .tabulator-col[tabulator-field="line"],
+  html body .tabulator .tabulator-row .tabulator-cell[tabulator-field="line"],
+  html body .tabulator .tabulator-header .tabulator-col[tabulator-field="message"],
+  html body .tabulator .tabulator-row .tabulator-cell[tabulator-field="message"] { min-width: 300px !important; }
+  html body .tabulator .tabulator-header .tabulator-col[tabulator-field="timestamp"],
+  html body .tabulator .tabulator-row .tabulator-cell[tabulator-field="timestamp"],
+  html body .tabulator .tabulator-header .tabulator-col[tabulator-field="__timestamp__"],
+  html body .tabulator .tabulator-row .tabulator-cell[tabulator-field="__timestamp__"] { min-width: 168px !important; }
+  html body .tabulator .tabulator-row .tabulator-cell[tabulator-field="timestamp"],
+  html body .tabulator .tabulator-row .tabulator-cell[tabulator-field="__timestamp__"] { word-break: normal !important; overflow-wrap: normal !important; }
+  html body .tabulator .tabulator-header .tabulator-col[tabulator-field="severity"],
+  html body .tabulator .tabulator-row .tabulator-cell[tabulator-field="severity"] { min-width: 112px !important; }
+  html body .tabulator .tabulator-header .tabulator-col[tabulator-field="process_name"],
+  html body .tabulator .tabulator-row .tabulator-cell[tabulator-field="process_name"] { min-width: 120px !important; }
+  html body .tabulator .tabulator-header .tabulator-col[tabulator-field="sort_duid"],
+  html body .tabulator .tabulator-row .tabulator-cell[tabulator-field="sort_duid"],
+  html body .tabulator .tabulator-header .tabulator-col[tabulator-field="duid"],
+  html body .tabulator .tabulator-row .tabulator-cell[tabulator-field="duid"] { min-width: 312px !important; }
+  html body .tabulator .tabulator-header .tabulator-col[tabulator-field="sort_hwaddr"],
+  html body .tabulator .tabulator-row .tabulator-cell[tabulator-field="sort_hwaddr"],
+  html body .tabulator .tabulator-header .tabulator-col[tabulator-field="hwaddr"],
+  html body .tabulator .tabulator-row .tabulator-cell[tabulator-field="hwaddr"],
+  html body .tabulator .tabulator-header .tabulator-col[tabulator-field="mac"],
+  html body .tabulator .tabulator-row .tabulator-cell[tabulator-field="mac"] { min-width: 146px !important; }
+  html body .tabulator .tabulator-header .tabulator-col[tabulator-field="sort_address"],
+  html body .tabulator .tabulator-row .tabulator-cell[tabulator-field="sort_address"],
+  html body .tabulator .tabulator-header .tabulator-col[tabulator-field="address"],
+  html body .tabulator .tabulator-row .tabulator-cell[tabulator-field="address"] { min-width: 150px !important; }
+  html body .tabulator .tabulator-header .tabulator-col[tabulator-field="gateways"],
+  html body .tabulator .tabulator-row .tabulator-cell[tabulator-field="gateways"] { min-width: 250px !important; }
+  html body .tabulator .tabulator-header .tabulator-col[tabulator-field="hostname"],
+  html body .tabulator .tabulator-row .tabulator-cell[tabulator-field="hostname"] { min-width: 140px !important; }
+
+  // Responsive (wrapping) cells: break at spaces / punctuation first, only split a
+  // single overlong token when it cannot fit at all.
+  html body .tabulator .tabulator-cell.opnsense-bootgrid-responsive,
+  html body .tabulator .tabulator-col.opnsense-bootgrid-responsive {
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+  }
+  // Severity pills never spill into the next column
+  html body .tabulator .tabulator-row .tabulator-cell[tabulator-field="severity"] { overflow: hidden !important; }
+  html body .tabulator .tabulator-cell .jb-sev { max-width: 100%; }
+
+  // Select-all checkbox in the header: the column has 5px/10px padding and the content
+  // 10px side padding, leaving a 3px title box that clipped the checkbox to "(".
+  html body .tabulator .tabulator-header .tabulator-col.tabulator-row-header {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    align-items: center;
+    justify-content: center;
+  }
+  html body .tabulator .tabulator-header .tabulator-col.tabulator-row-header .tabulator-col-content {
+    width: 100% !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    text-align: center;
+  }
+  html body .tabulator .tabulator-header .tabulator-col.tabulator-row-header .tabulator-col-title-holder,
+  html body .tabulator .tabulator-header .tabulator-col.tabulator-row-header .tabulator-col-title {
+    width: 100% !important;
+    overflow: visible !important;
+    text-align: center;
+  }
+  html body .tabulator .tabulator-header .tabulator-col.tabulator-row-header input[type="checkbox"] {
+    margin: 0 !important;
+    vertical-align: middle;
+  }
+  html body .tabulator .tabulator-row .tabulator-cell.tabulator-row-header {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    text-align: center;
+  }
+
+  // Bootgrid toolbars: let controls wrap instead of overflowing
+  html body .bootgrid-header .actionBar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  html body .bootgrid-header .search,
+  html body .bootgrid-header .search .input-group { width: 100%; max-width: 100%; }
+}

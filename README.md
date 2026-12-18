@@ -121,6 +121,11 @@ All screenshots are rendered from the real compiled **v1.13.0** CSS on OPNsense 
 - **1.12.1:** fixed sticky table headers that floated over the first rows of tables inside scrollable
   containers (for example Intrusion Detection, Download, Rulesets). Tabulator headers now stick to the top
   of the table, and form tables, nested tables, bootgrid tables and tables inside .table-responsive are never sticky.
+- **1.13.2 (mobile):** login card is no longer clipped at the top on short iPhone screens (centred with auto margins,
+  safe-area insets); the select-all checkbox in Tabulator headers is fully visible; Tabulator columns keep readable
+  minimum widths on phones (for example DUID, IAID, Gateways, log Line) and the table scrolls sideways instead of
+  crushing columns; standard forms give checkboxes the same left inset as their labels, and the separator line sits
+  between rows instead of between a label and its control.
 - **Firewall Live View (1.13):** balanced column widths so full timestamps with seconds, Interface and Protocol are
   not cut off, subtle translucent row tints with a crisp left accent stripe instead of heavy solid fills, monospace
   tabular numerals for Time/Source/Destination, semantic action labels and cleaner filter/options bar spacing.
@@ -233,6 +238,7 @@ The sources are in `src/opnsense/www/themes/JimmyBones/assets/stylesheets/`:
 | `_jb-features.scss` | toasts, live bar, KPIs, status dots, tables, skeletons, login status |
 | `_jb-tables.scss` | data tables, sticky headers, bootgrid/Tabulator toolbars |
 | `_jb-liveview.scss` | Firewall Live View (since 1.13) |
+| `_jb-mobile.scss` | mobile fixes loaded last (since 1.13.2) |
 | `_jb-variables.scss` | Bootstrap 3 variables |
 
 Other parts of the plugin:

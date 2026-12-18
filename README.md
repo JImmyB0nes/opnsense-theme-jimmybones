@@ -44,6 +44,8 @@ Built for OPNsense 26.x.
 - Respects "reduce motion" in the operating system
 - **Accent colour:** Ember (orange), Ocean, Emerald, Violet, Crimson, Teal, Amber or any custom colour. In light
   mode the colour is darkened automatically to keep text readable.
+- **Compact density:** an optional compact layout with tighter table rows, boxes and forms, so more rules, logs
+  and settings fit on screen.
 
 **Productivity**
 - **Live bar** in the header showing load, memory and WAN throughput with a sparkline. Hover for details: load
@@ -60,7 +62,11 @@ Built for OPNsense 26.x.
 - **Toast notifications** for "Saved", "Changes applied" and errors. Input errors appear without a modal
   dialog and the page jumps to the first invalid field.
 - **Tables:** sticky headers, row hover and a copy button for IPs, MACs, ports and aliases. The command column
-  grows automatically when its buttons do not fit.
+  grows automatically when its buttons do not fit. Since 1.12 tables use tabular figures (numbers line up across
+  rows), clearer zebra striping, a stronger header line, hover and selection colours that follow the accent colour,
+  opaque frozen Tabulator columns, tidier bootgrid/Tabulator toolbars and subtle edge shadows that show when a
+  table can be scrolled sideways. Content boxes clip with overflow: clip, which keeps the rounded corners without
+  breaking sticky headers; dropdown menus still open freely.
 - Loading skeletons instead of spinners, and smooth page transitions (View Transitions)
 - **Keyboard shortcuts:** `Ctrl+K` (`⌘K` on Mac) or `/` jumps to the menu search
 - A pulsing **Apply** button while changes are pending
@@ -120,7 +126,8 @@ The settings page is under **System → Settings → JimmyBones Theme**:
 - **Features:** switch each extra on or off: live bar, status dots, toasts, page transitions, animations, KPIs,
   table tools, monospace, log colours, keyboard shortcuts and the rules submenu
 - **Login and app:** login status, app installation and the app name
-- **Colours & schedule:** dark palette (Ember, Glass, Carbon), accent colour and scheduled dark/light start times.
+- **Colours & schedule:** dark palette (Ember, Glass, Carbon), density (Normal or Compact), accent colour and
+  scheduled dark/light start times. Changing the density is previewed live on the settings page.
 - **Appearance in this browser:** dark, light, automatic (follows the device), scheduled (uses the configured times)
   or the system theme. This choice is stored in the browser, so every device can have its own.
 - **Logo and icon:** PNG, JPG, WebP or GIF up to 256 KB.

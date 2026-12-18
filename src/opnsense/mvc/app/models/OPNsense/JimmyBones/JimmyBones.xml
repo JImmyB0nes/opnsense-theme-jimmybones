@@ -1,6 +1,6 @@
 <model>
     <mount>//OPNsense/JimmyBones</mount>
-    <version>1.1.0</version>
+    <version>1.2.0</version>
     <description>JimmyBones theme settings</description>
     <items>
         <livebar type="BooleanField"><Default>1</Default><Required>Y</Required></livebar>
@@ -25,6 +25,27 @@
         <favstatus type="BooleanField"><Default>1</Default><Required>Y</Required></favstatus>
         <ls_lanonly type="BooleanField"><Default>1</Default><Required>Y</Required></ls_lanonly>
         <loginmood type="BooleanField"><Default>1</Default><Required>Y</Required></loginmood>
+        <variant type="OptionField">
+            <Default>ember</Default>
+            <Required>Y</Required>
+            <OptionValues>
+                <ember>Ember (anthracite)</ember>
+                <glass>Glass (translucent)</glass>
+                <carbon>Carbon (pure black)</carbon>
+            </OptionValues>
+        </variant>
+        <sched_dark_start type="TextField">
+            <Default>20:00</Default>
+            <Required>Y</Required>
+            <Mask>/^([01][0-9]|2[0-3]):[0-5][0-9]$/</Mask>
+            <ValidationMessage>Please enter a time in 24-hour HH:MM format, for example 20:00.</ValidationMessage>
+        </sched_dark_start>
+        <sched_dark_end type="TextField">
+            <Default>07:00</Default>
+            <Required>Y</Required>
+            <Mask>/^([01][0-9]|2[0-3]):[0-5][0-9]$/</Mask>
+            <ValidationMessage>Please enter a time in 24-hour HH:MM format, for example 07:00.</ValidationMessage>
+        </sched_dark_end>
         <accent type="OptionField">
             <Default>ember</Default>
             <Required>Y</Required>

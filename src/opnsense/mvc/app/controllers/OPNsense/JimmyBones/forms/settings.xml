@@ -4,6 +4,12 @@
         <label>Colours</label>
     </field>
     <field>
+        <id>jimmybones.variant</id>
+        <label>Dark palette</label>
+        <type>dropdown</type>
+        <help>Surface style used in dark mode: Ember (anthracite), Glass (translucent with ambient glow) or Carbon (pure black, flat).</help>
+    </field>
+    <field>
         <id>jimmybones.accent</id>
         <label>Accent colour</label>
         <type>dropdown</type>
@@ -15,6 +21,20 @@
         <type>text</type>
         <hint>#3b9eff</hint>
         <help>Used when "Custom colour" is selected. Format #RRGGBB.</help>
+    </field>
+    <field>
+        <id>jimmybones.sched_dark_start</id>
+        <label>Schedule: dark mode starts</label>
+        <type>text</type>
+        <hint>20:00</hint>
+        <help>24-hour time (HH:MM) when dark mode begins if "Scheduled" is selected under Appearance.</help>
+    </field>
+    <field>
+        <id>jimmybones.sched_dark_end</id>
+        <label>Schedule: light mode starts</label>
+        <type>text</type>
+        <hint>07:00</hint>
+        <help>24-hour time (HH:MM) when light mode begins if "Scheduled" is selected under Appearance.</help>
     </field>
     <field>
         <type>header</type>

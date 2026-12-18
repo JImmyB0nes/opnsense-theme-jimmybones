@@ -4,7 +4,259 @@
     var DARK_DIR = '/themes/JimmyBones/';
     var LIGHT_DIR = '/themes/JimmyBonesLight/';
     var STORE_KEY = 'jimmybones-mode';
-    var BUILD_ID = '34444191';
+    var BUILD_ID = '2666320461';
+    var CUSTOM = '/ui/themes/JimmyBones/build/custom/';
+    var IMAGES = '/ui/themes/JimmyBones/build/images/';
+    var SET_KEY = 'jimmybones-settings';
+    var FEAT_DEFAULT = {
+        livebar: true, badges: true, toasts: true, transitions: true, animations: true, kpi: true,
+        tabletools: true, mono: true, loglevels: true, shortcuts: true, loginstatus: false, pwa: true,
+        pending: true, favstatus: true, loginmood: true
+    };
+    var SETTINGS = null;
+    try {
+        SETTINGS = JSON.parse(window.localStorage.getItem(SET_KEY) || 'null');
+    } catch (e) {
+        SETTINGS = null;
+    }
+
+    var LANG = (function () {
+        var l = (document.documentElement && document.documentElement.lang) || '';
+        if (!l) {
+            l = navigator.language || (navigator.languages && navigator.languages[0]) || 'en';
+        }
+        return /^de\b/i.test(String(l).replace('_', '-')) ? 'de' : 'en';
+    })();
+    var I18N = {
+        en: {
+            switchLight: 'Switch to light mode',
+            switchDark: 'Switch to dark mode',
+            curAuto: ' (currently automatic)',
+            curSched: ' (currently scheduled)',
+            goodMorning: 'Good morning',
+            goodAfternoon: 'Good afternoon',
+            goodEvening: 'Good evening',
+            goodNight: 'Good night',
+            hidePwd: 'Hide password',
+            showPwd: 'Show password',
+            capsOn: 'Caps Lock is on',
+            searchMenu: 'Search menu',
+            ctrlK: 'Ctrl K',
+            sysLoad: 'System load',
+            load: 'Load',
+            min1: '1 minute',
+            min5: '5 minutes',
+            min15: '15 minutes',
+            uptime: 'Uptime',
+            memory: 'Memory',
+            used: 'Used',
+            arc: 'ZFS cache (ARC)',
+            total: 'Total',
+            wanThroughput: 'WAN throughput',
+            last3Min: 'last 3 minutes',
+            now: 'now',
+            avg: 'avg',
+            peak: 'peak',
+            download: 'Download',
+            upload: 'Upload',
+            interfaces: 'Interfaces',
+            day1: 'day',
+            daysN: 'days',
+            unitH: 'h',
+            unitMin: 'min',
+            online: 'Online',
+            degraded: 'Degraded',
+            offline: 'Offline',
+            gatewayTip: 'Gateway: {gw}',
+            gateways: 'Gateways',
+            firmware: 'Firmware',
+            updateAvail: 'Update available',
+            upToDate: 'Up to date',
+            updateTip: 'The last firmware check found updates.',
+            kernel: 'Kernel',
+            rebootReq: 'Reboot required',
+            rebootTip: 'A new kernel is installed but not running yet.',
+            cpuTemp: 'CPU temp',
+            cpuCores: '{n} CPU cores',
+            ram: 'RAM',
+            disk: 'Disk',
+            allNormal: 'All systems normal',
+            problem1: '1 problem',
+            problemsN: '{n} problems',
+            warning1: '1 warning',
+            warningsN: '{n} warnings',
+            subUp: 'up {t}',
+            subUpdate: 'update available',
+            checksN: '{n} checks',
+            close: 'Close',
+            saved: 'Saved',
+            deleted: 'Deleted',
+            enabled: 'Enabled',
+            disabled: 'Disabled',
+            applied: 'Changes applied',
+            reqFailed: 'Request failed (HTTP {code})',
+            checkFieldsN: 'Please check the {n} highlighted fields',
+            checkField1: 'Please check the highlighted field',
+            checkInput: 'Please check your input',
+            copy: 'Copy',
+            copied: 'Copied: {text}',
+            copyFailed: 'Copy not possible',
+            lastMin1: 'in the last minute',
+            lastMinN: 'in the last {n} minutes',
+            trendDelta: 'Trend: {sign}{val}{unit} {span}',
+            trendStable: 'Trend: stable {span}',
+            gwOnlineRatio: '{online}/{total} online',
+            updatesAvail: 'Updates available',
+            gwOffline: 'Gateway offline: {names}',
+            gwDegraded: 'Gateway degraded: {names}',
+            gwAllOnline: 'All gateways online',
+            expand: 'Expand',
+            collapse: 'Collapse',
+            exitWallEsc: 'Exit wall mode (Esc)',
+            exitWall: 'Exit wall mode',
+            wallTitle: 'Wall mode: full screen, no menu, stays awake',
+            wallMode: 'Wall mode',
+            overview: 'Overview',
+            tileCpu: 'CPU',
+            tileMem: 'Memory',
+            tileWan: 'WAN',
+            tileGw: 'Gateways',
+            tileDisk: 'Disk',
+            tileUp: 'Uptime',
+            tileStates: 'States',
+            loadSub: 'Load {v}',
+            onlineLower: 'online',
+            notAppliedShort: ' not applied',
+            notApplied1: '1 page with changes that are not applied yet',
+            notAppliedN: '{n} pages with changes that are not applied yet',
+            notAppliedHead: 'Not applied yet',
+            notAppliedDesc: 'Changes on these pages are not active until you press Apply there.',
+            justNow: 'just now',
+            minAgo: '{m} min ago',
+            hourAgo: '{h} h ago',
+            thisPage: ' · this page',
+            removeList: 'Remove from list'
+        },
+        de: {
+            switchLight: 'In den hellen Modus wechseln',
+            switchDark: 'In den dunklen Modus wechseln',
+            curAuto: ' (aktuell automatisch)',
+            curSched: ' (aktuell zeitgesteuert)',
+            goodMorning: 'Guten Morgen',
+            goodAfternoon: 'Guten Tag',
+            goodEvening: 'Guten Abend',
+            goodNight: 'Gute Nacht',
+            hidePwd: 'Passwort verbergen',
+            showPwd: 'Passwort anzeigen',
+            capsOn: 'Feststelltaste ist aktiv',
+            searchMenu: 'Menü durchsuchen',
+            ctrlK: 'Strg K',
+            sysLoad: 'Systemlast',
+            load: 'Last',
+            min1: '1 Minute',
+            min5: '5 Minuten',
+            min15: '15 Minuten',
+            uptime: 'Laufzeit',
+            memory: 'Arbeitsspeicher',
+            used: 'Belegt',
+            arc: 'ZFS-Cache (ARC)',
+            total: 'Gesamt',
+            wanThroughput: 'WAN-Durchsatz',
+            last3Min: 'letzte 3 Minuten',
+            now: 'jetzt',
+            avg: 'Ø',
+            peak: 'Max',
+            download: 'Download',
+            upload: 'Upload',
+            interfaces: 'Schnittstellen',
+            day1: 'Tag',
+            daysN: 'Tage',
+            unitH: 'Std.',
+            unitMin: 'Min.',
+            online: 'Online',
+            degraded: 'Beeinträchtigt',
+            offline: 'Offline',
+            gatewayTip: 'Gateway: {gw}',
+            gateways: 'Gateways',
+            firmware: 'Firmware',
+            updateAvail: 'Update verfügbar',
+            upToDate: 'Aktuell',
+            updateTip: 'Bei der letzten Firmware-Prüfung wurden Updates gefunden.',
+            kernel: 'Kernel',
+            rebootReq: 'Neustart erforderlich',
+            rebootTip: 'Ein neuer Kernel ist installiert, aber noch nicht aktiv.',
+            cpuTemp: 'CPU-Temp.',
+            cpuCores: '{n} CPU-Kerne',
+            ram: 'RAM',
+            disk: 'Speicher',
+            allNormal: 'Alle Systeme normal',
+            problem1: '1 Problem',
+            problemsN: '{n} Probleme',
+            warning1: '1 Warnung',
+            warningsN: '{n} Warnungen',
+            subUp: 'aktiv {t}',
+            subUpdate: 'Update verfügbar',
+            checksN: '{n} Prüfungen',
+            close: 'Schließen',
+            saved: 'Gespeichert',
+            deleted: 'Gelöscht',
+            enabled: 'Aktiviert',
+            disabled: 'Deaktiviert',
+            applied: 'Änderungen angewendet',
+            reqFailed: 'Anfrage fehlgeschlagen (HTTP {code})',
+            checkFieldsN: 'Bitte die {n} markierten Felder prüfen',
+            checkField1: 'Bitte das markierte Feld prüfen',
+            checkInput: 'Bitte die Eingabe prüfen',
+            copy: 'Kopieren',
+            copied: 'Kopiert: {text}',
+            copyFailed: 'Kopieren nicht möglich',
+            lastMin1: 'in der letzten Minute',
+            lastMinN: 'in den letzten {n} Minuten',
+            trendDelta: 'Trend: {sign}{val}{unit} {span}',
+            trendStable: 'Trend: stabil {span}',
+            gwOnlineRatio: '{online}/{total} online',
+            updatesAvail: 'Updates verfügbar',
+            gwOffline: 'Gateway offline: {names}',
+            gwDegraded: 'Gateway beeinträchtigt: {names}',
+            gwAllOnline: 'Alle Gateways online',
+            expand: 'Aufklappen',
+            collapse: 'Einklappen',
+            exitWallEsc: 'Wandmodus beenden (Esc)',
+            exitWall: 'Wandmodus beenden',
+            wallTitle: 'Wandmodus: Vollbild, ohne Menü, Bildschirm bleibt aktiv',
+            wallMode: 'Wandmodus',
+            overview: 'Übersicht',
+            tileCpu: 'CPU',
+            tileMem: 'RAM',
+            tileWan: 'WAN',
+            tileGw: 'Gateways',
+            tileDisk: 'Speicher',
+            tileUp: 'Laufzeit',
+            tileStates: 'States',
+            loadSub: 'Last {v}',
+            onlineLower: 'online',
+            notAppliedShort: ' nicht angewendet',
+            notApplied1: '1 Seite mit noch nicht angewendeten Änderungen',
+            notAppliedN: '{n} Seiten mit noch nicht angewendeten Änderungen',
+            notAppliedHead: 'Noch nicht angewendet',
+            notAppliedDesc: 'Änderungen auf diesen Seiten sind erst aktiv, wenn du dort auf Übernehmen klickst.',
+            justNow: 'gerade eben',
+            minAgo: 'vor {m} Min.',
+            hourAgo: 'vor {h} Std.',
+            thisPage: ' · diese Seite',
+            removeList: 'Aus Liste entfernen'
+        }
+    };
+    function t(key, vars) {
+        var dict = I18N[LANG] || I18N.en;
+        var s = dict[key] !== undefined ? dict[key] : (I18N.en[key] || key);
+        if (vars) {
+            Object.keys(vars).forEach(function (k) {
+                s = s.replace(new RegExp('\\{' + k + '\\}', 'g'), String(vars[k]));
+            });
+        }
+        return s;
+    }
 
     function themedNodes() {
         return Array.prototype.slice.call(
@@ -26,11 +278,22 @@
         }
         return 'dark';
     }
+    function parseTime(str, fallback) {
+        var m = /^([01][0-9]|2[0-3]):([0-5][0-9])$/.exec(String(str || ''));
+        return m ? parseInt(m[1], 10) * 60 + parseInt(m[2], 10) : fallback;
+    }
+    function isScheduledDark(now) {
+        var sched = SETTINGS && SETTINGS.schedule;
+        var start = parseTime(sched && sched.darkStart, 20 * 60);
+        var end = parseTime(sched && sched.darkEnd, 7 * 60);
+        var cur = now.getHours() * 60 + now.getMinutes();
+        return start < end ? (cur >= start && cur < end) : (cur >= start || cur < end);
+    }
     var SERVER_MODE = serverMode();
     var PREF = 'server';
     try {
         var stored = window.localStorage.getItem(STORE_KEY);
-        if (stored === 'light' || stored === 'dark' || stored === 'auto') {
+        if (stored === 'light' || stored === 'dark' || stored === 'auto' || stored === 'schedule') {
             PREF = stored;
         }
     } catch (e) { }
@@ -38,6 +301,9 @@
     function resolveMode(pref) {
         if (pref === 'auto') {
             return OS_DARK && !OS_DARK.matches ? 'light' : 'dark';
+        }
+        if (pref === 'schedule') {
+            return isScheduledDark(new Date()) ? 'dark' : 'light';
         }
         return pref === 'server' ? SERVER_MODE : pref;
     }
@@ -54,7 +320,36 @@
             OS_DARK.addListener(onOsChange);
         }
     }
+    if (PREF === 'schedule') {
+        var checkSchedule = function () {
+            if (resolveMode('schedule') !== MODE) {
+                window.location.reload();
+            }
+        };
+        setInterval(checkSchedule, 30000);
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) {
+                checkSchedule();
+            }
+        });
+    }
 
+    function darkVariant(override) {
+        var v = override !== undefined ? override : (SETTINGS && SETTINGS.variant);
+        return v === 'glass' || v === 'carbon' ? v : 'ember';
+    }
+    function variantHref(url, variant) {
+        return url.replace(
+            /(\/themes\/JimmyBones\/build\/css\/)(?:(?:glass|carbon)\/)?([^/?#]+\.css)/,
+            '$1' + (variant === 'ember' ? '' : variant + '/') + '$2'
+        );
+    }
+    function freshCss(url) {
+        if (/[?&]jb=/.test(url)) {
+            return url.replace(/([?&])jb=[^&]*/, '$1jb=' + BUILD_ID);
+        }
+        return url + (url.indexOf('?') === -1 ? '?jb=' : '&jb=') + BUILD_ID;
+    }
     function swapNodes(root) {
         if (MODE === SERVER_MODE) {
             return;
@@ -76,15 +371,31 @@
             }
         });
     }
-    function freshCss(url) {
-        return url.indexOf('?') === -1 ? url + '?jb=' + BUILD_ID : url;
+    function applyVariant(override) {
+        var v = darkVariant(override);
+        var h = document.documentElement;
+        h.classList.remove('jb-variant-ember', 'jb-variant-glass', 'jb-variant-carbon');
+        h.classList.add('jb-variant-' + v);
+        if (MODE !== 'dark') {
+            return;
+        }
+        var links = document.querySelectorAll('link[rel~="stylesheet"][href*="/themes/JimmyBones/build/css/"]');
+        for (var i = 0; i < links.length; i++) {
+            var cur = links[i].getAttribute('href') || '';
+            var next = freshCss(variantHref(cur, v));
+            if (next !== cur) {
+                links[i].addEventListener('load', cssSwapped, { once: true });
+                links[i].setAttribute('href', next);
+            }
+        }
     }
     function bustCss() {
         var links = document.querySelectorAll('link[rel~="stylesheet"][href*="/themes/JimmyBones"]');
         for (var i = 0; i < links.length; i++) {
             var v = links[i].getAttribute('href') || '';
-            if (v.indexOf('?') === -1) {
-                links[i].setAttribute('href', freshCss(v));
+            var next = freshCss(v);
+            if (next !== v) {
+                links[i].setAttribute('href', next);
             }
         }
     }
@@ -99,23 +410,10 @@
         }, 60);
     }
     swapNodes(null);
+    applyVariant();
     bustCss();
     document.documentElement.classList.add(MODE === 'light' ? 'jb-light' : 'jb-dark');
-
-    var CUSTOM = '/ui/themes/JimmyBones/build/custom/';
-    var IMAGES = '/ui/themes/JimmyBones/build/images/';
-    var SET_KEY = 'jimmybones-settings';
-    var FEAT_DEFAULT = {
-        livebar: true, badges: true, toasts: true, transitions: true, animations: true, kpi: true,
-        tabletools: true, mono: true, loglevels: true, shortcuts: true, loginstatus: false, pwa: true,
-        pending: true, favstatus: true, loginmood: true
-    };
-    var SETTINGS = null;
-    try {
-        SETTINGS = JSON.parse(window.localStorage.getItem(SET_KEY) || 'null');
-    } catch (e) {
-        SETTINGS = null;
-    }
+    window.jbVariant = { get: darkVariant, preview: applyVariant };
     var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     function feat(key) {
         var f = SETTINGS && SETTINGS.features;
@@ -254,7 +552,12 @@
                     } catch (e) { }
                 }
                 if ((SETTINGS ? SETTINGS.hash : null) !== before) {
+                    if (PREF === 'schedule' && resolveMode('schedule') !== MODE) {
+                        window.location.reload();
+                        return;
+                    }
                     applyFeatureClasses();
+                    applyVariant();
                     applyBrandStyle();
                     applyAccent(SETTINGS && SETTINGS.accent);
                     if (document.body && document.body.classList.contains('page-login')) {
@@ -330,10 +633,16 @@
             }
         }
         var hl = toHsl(ac);
+        var sl = Math.min(hl[2], 0.5) * 0.72;
+        var sCol = fromHsl(hl[0], hl[1], sl);
+        while (contrastWhite(sCol) < 4.5 && sl > 0.15) {
+            sl -= 0.02;
+            sCol = fromHsl(hl[0], hl[1], sl);
+        }
         return {
             ac: ac,
             ac2: two,
-            s: fromHsl(hl[0], hl[1], Math.min(hl[2], 0.5) * 0.72),
+            s: sCol,
             h: fromHsl(hl[0], hl[1], Math.min(0.8, hl[2] + 0.1))
         };
     }
@@ -386,8 +695,9 @@
     }
     window.jbMode = { pref: PREF, mode: MODE, set: setMode };
     function modeIcon() {
+        var badge = PREF === 'auto' ? 'A' : (PREF === 'schedule' ? 'S' : '');
         return (MODE === 'light' ? SUN : MOON) +
-            (PREF === 'auto' ? '<span class="jb-mode-auto-badge" aria-hidden="true">A</span>' : '');
+            (badge ? '<span class="jb-mode-auto-badge" aria-hidden="true">' + badge + '</span>' : '');
     }
     function toggleMode(ev) {
         ev.preventDefault();
@@ -401,8 +711,8 @@
             a.id = id;
         }
         a.setAttribute('role', 'button');
-        a.title = (nextPref() === 'light' ? 'Switch to light mode' : 'Switch to dark mode') +
-            (PREF === 'auto' ? ' (currently automatic)' : '');
+        a.title = (nextPref() === 'light' ? t('switchLight') : t('switchDark')) +
+            (PREF === 'auto' ? t('curAuto') : (PREF === 'schedule' ? t('curSched') : ''));
         a.setAttribute('aria-label', a.title);
         a.innerHTML = modeIcon();
         a.addEventListener('click', toggleMode);
@@ -794,8 +1104,8 @@
         function tick() {
             var now = new Date();
             var hr = now.getHours();
-            greet.textContent = hr >= 5 && hr < 12 ? 'Good morning' : (hr >= 12 && hr < 18 ? 'Good afternoon' :
-                (hr >= 18 && hr < 23 ? 'Good evening' : 'Good night'));
+            greet.textContent = hr >= 5 && hr < 12 ? t('goodMorning') : (hr >= 12 && hr < 18 ? t('goodAfternoon') :
+                (hr >= 18 && hr < 23 ? t('goodEvening') : t('goodNight')));
             try {
                 var parts = new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit' }).formatToParts(now);
                 var main = '', ampm = '';
@@ -876,7 +1186,7 @@
             var setEye = function (shown) {
                 pwd.type = shown ? 'text' : 'password';
                 eye.innerHTML = shown ? EYE_OFF : EYE;
-                eye.title = shown ? 'Hide password' : 'Show password';
+                eye.title = shown ? t('hidePwd') : t('showPwd');
                 eye.setAttribute('aria-label', eye.title);
                 eye.setAttribute('aria-pressed', shown ? 'true' : 'false');
             };
@@ -898,7 +1208,7 @@
             caps.setAttribute('role', 'status');
             caps.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" ' +
                 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l8 8h-4v4H8v-4H4z"/><path d="M8 20h8"/></svg>' +
-                '<span>Caps Lock is on</span>';
+                '<span>' + t('capsOn') + '</span>';
             caps.hidden = true;
             wrap.parentNode.insertBefore(caps, wrap.nextSibling);
             var capsCheck = function (ev) {
@@ -964,12 +1274,12 @@
         }
         var mac = /Mac|iPhone|iPad/.test(navigator.platform || '');
         if (!box.getAttribute('placeholder')) {
-            box.setAttribute('placeholder', 'Search menu');
+            box.setAttribute('placeholder', t('searchMenu'));
         }
         if (!box.parentNode.querySelector('.jb-kbd')) {
             var k = document.createElement('span');
             k.className = 'jb-kbd';
-            k.textContent = mac ? '⌘K' : 'Ctrl K';
+            k.textContent = mac ? '⌘K' : t('ctrlK');
             box.parentNode.appendChild(k);
         }
         document.addEventListener('keydown', function (e) {
@@ -1115,29 +1425,29 @@
         var li = document.createElement('li');
         li.className = 'jb-stats';
         li.innerHTML =
-            '<a class="jb-stat jb-stat-load" href="/ui/diagnostics/activity" aria-label="System load">' +
-            '<span class="jb-stat-k">Load</span><span class="jb-stat-v">–</span>' +
-            '<span class="jb-pop" role="tooltip"><span class="jb-pop-t">System load</span>' +
-            '<span class="jb-pop-row"><span>1 minute</span><b class="jb-l1">–</b></span>' +
-            '<span class="jb-pop-row"><span>5 minutes</span><b class="jb-l5">–</b></span>' +
-            '<span class="jb-pop-row"><span>15 minutes</span><b class="jb-l15">–</b></span>' +
-            '<span class="jb-pop-row jb-pop-sep"><span>Uptime</span><b class="jb-up-t">–</b></span></span></a>' +
-            '<a class="jb-stat jb-stat-mem" href="/ui/diagnostics/activity" aria-label="Memory">' +
-            '<span class="jb-stat-k">RAM</span><span class="jb-bar"><i></i></span><span class="jb-stat-v">–</span>' +
-            '<span class="jb-pop" role="tooltip"><span class="jb-pop-t">Memory</span>' +
+            '<a class="jb-stat jb-stat-load" href="/ui/diagnostics/activity" aria-label="' + t('sysLoad') + '">' +
+            '<span class="jb-stat-k">' + t('load') + '</span><span class="jb-stat-v">–</span>' +
+            '<span class="jb-pop" role="tooltip"><span class="jb-pop-t">' + t('sysLoad') + '</span>' +
+            '<span class="jb-pop-row"><span>' + t('min1') + '</span><b class="jb-l1">–</b></span>' +
+            '<span class="jb-pop-row"><span>' + t('min5') + '</span><b class="jb-l5">–</b></span>' +
+            '<span class="jb-pop-row"><span>' + t('min15') + '</span><b class="jb-l15">–</b></span>' +
+            '<span class="jb-pop-row jb-pop-sep"><span>' + t('uptime') + '</span><b class="jb-up-t">–</b></span></span></a>' +
+            '<a class="jb-stat jb-stat-mem" href="/ui/diagnostics/activity" aria-label="' + t('memory') + '">' +
+            '<span class="jb-stat-k">' + t('ram') + '</span><span class="jb-bar"><i></i></span><span class="jb-stat-v">–</span>' +
+            '<span class="jb-pop" role="tooltip"><span class="jb-pop-t">' + t('memory') + '</span>' +
             '<span class="jb-pop-bar"><i></i></span>' +
-            '<span class="jb-pop-row"><span>Used</span><b class="jb-m-used">–</b></span>' +
-            '<span class="jb-pop-row"><span>ZFS cache (ARC)</span><b class="jb-m-arc">–</b></span>' +
-            '<span class="jb-pop-row"><span>Total</span><b class="jb-m-total">–</b></span></span></a>' +
-            '<a class="jb-stat jb-stat-net" href="/ui/diagnostics/traffic" aria-label="WAN throughput">' +
+            '<span class="jb-pop-row"><span>' + t('used') + '</span><b class="jb-m-used">–</b></span>' +
+            '<span class="jb-pop-row"><span>' + t('arc') + '</span><b class="jb-m-arc">–</b></span>' +
+            '<span class="jb-pop-row"><span>' + t('total') + '</span><b class="jb-m-total">–</b></span></span></a>' +
+            '<a class="jb-stat jb-stat-net" href="/ui/diagnostics/traffic" aria-label="' + t('wanThroughput') + '">' +
             '<span class="jb-stat-k">WAN</span><span class="jb-spark-box"></span>' +
             '<span class="jb-down">▼</span><span class="jb-stat-v jb-rx">–</span>' +
             '<span class="jb-up">▲</span><span class="jb-stat-v jb-tx">–</span>' +
             '<span class="jb-pop jb-pop-net" role="tooltip"><span class="jb-pop-t"><span class="jb-n-name">WAN</span>' +
-            '<small>last 3 minutes</small></span><span class="jb-pop-chart"></span>' +
-            '<span class="jb-pop-grid"><span></span><em>now</em><em>avg</em><em>peak</em>' +
-            '<span class="jb-down">▼ Download</span><b class="jb-n-rx-now">–</b><b class="jb-n-rx-avg">–</b><b class="jb-n-rx-max">–</b>' +
-            '<span class="jb-up">▲ Upload</span><b class="jb-n-tx-now">–</b><b class="jb-n-tx-avg">–</b><b class="jb-n-tx-max">–</b>' +
+            '<small>' + t('last3Min') + '</small></span><span class="jb-pop-chart"></span>' +
+            '<span class="jb-pop-grid"><span></span><em>' + t('now') + '</em><em>' + t('avg') + '</em><em>' + t('peak') + '</em>' +
+            '<span class="jb-down">▼ ' + t('download') + '</span><b class="jb-n-rx-now">–</b><b class="jb-n-rx-avg">–</b><b class="jb-n-rx-max">–</b>' +
+            '<span class="jb-up">▲ ' + t('upload') + '</span><b class="jb-n-tx-now">–</b><b class="jb-n-tx-avg">–</b><b class="jb-n-tx-max">–</b>' +
             '</span><span class="jb-pop-ifs"></span></span></a>';
         li.style.display = 'none';
         var first = nav.querySelector('#menu_messages') || nav.firstChild;
@@ -1253,7 +1563,7 @@
                 var o = function (k) { return k === 'wan' ? 0 : (k === 'lan' ? 1 : 2); };
                 return o(x) - o(y) || String(net.ifs[x].n).localeCompare(String(net.ifs[y].n));
             });
-            var html = '<span class="jb-pop-ifs-t">Interfaces</span>';
+            var html = '<span class="jb-pop-ifs-t">' + t('interfaces') + '</span>';
             keys.slice(0, 10).forEach(function (k) {
                 var it = net.ifs[k];
                 var last = it.s[it.s.length - 1];
@@ -1370,9 +1680,9 @@
         var h = Math.floor(sec % 86400 / 3600);
         var m = Math.floor(sec % 3600 / 60);
         if (d > 0) {
-            return d + (d === 1 ? ' day ' : ' days ') + h + ' h';
+            return d + ' ' + (d === 1 ? t('day1') : t('daysN')) + ' ' + h + ' ' + t('unitH');
         }
-        return h > 0 ? h + ' h ' + m + ' min' : m + ' min';
+        return h > 0 ? h + ' ' + t('unitH') + ' ' + m + ' ' + t('unitMin') : m + ' ' + t('unitMin');
     }
     function loginStatus(content, info) {
         var serverNow = Date.now();
@@ -1402,57 +1712,58 @@
                 function tile(key, label, value, level, title, pct) {
                     tiles.push({ k: key, l: label, v: value, lv: level || '', t: title || '', p: pct });
                 }
-                var WAN = { up: ['ok', 'Online'], warn: ['warn', 'Degraded'], down: ['down', 'Offline'] };
+                var WAN = { up: ['ok', t('online')], warn: ['warn', t('degraded')], down: ['down', t('offline')] };
                 if (WAN[s.wan]) {
-                    tile('wan', 'WAN', WAN[s.wan][1], WAN[s.wan][0], s.gw ? 'Gateway: ' + s.gw : '');
+                    tile('wan', 'WAN', WAN[s.wan][1], WAN[s.wan][0], s.gw ? t('gatewayTip', { gw: s.gw }) : '');
                 }
                 if (Array.isArray(s.gws) && num(s.gws[0]) && num(s.gws[1]) && s.gws[1] > 0) {
-                    tile('gw', 'Gateways', s.gws[0] + ' / ' + s.gws[1], s.gws[0] >= s.gws[1] ? 'ok' : (s.gws[0] > 0 ? 'warn' : 'down'));
+                    tile('gw', t('gateways'), s.gws[0] + ' / ' + s.gws[1], s.gws[0] >= s.gws[1] ? 'ok' : (s.gws[0] > 0 ? 'warn' : 'down'));
                 }
                 if (s.boot && s.ts > s.boot) {
-                    tile('up', 'Uptime', fmtUptime(s.ts - s.boot), '');
+                    tile('up', t('uptime'), fmtUptime(s.ts - s.boot), '');
                 }
                 if (s.upd === true || s.upd === false) {
-                    tile('upd', 'Firmware', s.upd ? 'Update available' : 'Up to date', s.upd ? 'info' : 'ok',
-                        s.upd ? 'The last firmware check found updates.' : '');
+                    tile('upd', t('firmware'), s.upd ? t('updateAvail') : t('upToDate'), s.upd ? 'info' : 'ok',
+                        s.upd ? t('updateTip') : '');
                 }
                 if (s.reboot === true) {
-                    tile('reboot', 'Kernel', 'Reboot required', 'warn', 'A new kernel is installed but not running yet.');
+                    tile('reboot', t('kernel'), t('rebootReq'), 'warn', t('rebootTip'));
                 }
                 if (num(s.temp)) {
-                    tile('temp', 'CPU temp', Math.round(s.temp) + ' °C', s.temp >= 85 ? 'down' : (s.temp >= 70 ? 'warn' : ''), '',
+                    tile('temp', t('cpuTemp'), Math.round(s.temp) + ' °C', s.temp >= 85 ? 'down' : (s.temp >= 70 ? 'warn' : ''), '',
                         Math.min(100, s.temp));
                 }
                 if (Array.isArray(s.load) && num(s.load[0])) {
                     var per = s.load[0] / Math.max(1, s.load[1] || 1);
-                    tile('load', 'Load', s.load[0].toFixed(2), per >= 1.5 ? 'down' : (per >= 1 ? 'warn' : ''),
-                        (s.load[1] || 1) + ' CPU cores', Math.min(100, per * 100));
+                    tile('load', t('load'), s.load[0].toFixed(2), per >= 1.5 ? 'down' : (per >= 1 ? 'warn' : ''),
+                        t('cpuCores', { n: s.load[1] || 1 }), Math.min(100, per * 100));
                 }
                 if (num(s.mem)) {
-                    tile('mem', 'RAM', Math.round(s.mem) + ' %', s.mem >= 90 ? 'down' : (s.mem >= 80 ? 'warn' : ''), '', s.mem);
+                    tile('mem', t('ram'), Math.round(s.mem) + ' %', s.mem >= 90 ? 'down' : (s.mem >= 80 ? 'warn' : ''), '', s.mem);
                 }
                 if (num(s.disk)) {
-                    tile('disk', 'Disk', Math.round(s.disk) + ' %', s.disk >= 95 ? 'down' : (s.disk >= 85 ? 'warn' : ''), '', s.disk);
+                    tile('disk', t('disk'), Math.round(s.disk) + ' %', s.disk >= 95 ? 'down' : (s.disk >= 85 ? 'warn' : ''), '', s.disk);
                 }
                 if (!tiles.length) {
                     return;
                 }
-                var nWarn = tiles.filter(function (t) { return t.lv === 'warn'; }).length;
-                var nDown = tiles.filter(function (t) { return t.lv === 'down'; }).length;
-                var hasUpd = tiles.some(function (t) { return t.k === 'upd' && t.lv === 'info'; });
+                var nWarn = tiles.filter(function (x) { return x.lv === 'warn'; }).length;
+                var nDown = tiles.filter(function (x) { return x.lv === 'down'; }).length;
+                var hasUpd = tiles.some(function (x) { return x.k === 'upd' && x.lv === 'info'; });
                 var level = nDown ? 'down' : (nWarn ? 'warn' : (hasUpd ? 'info' : 'ok'));
-                var title = nDown ? (nDown === 1 ? '1 problem' : nDown + ' problems') + (nWarn ? ', ' + nWarn + ' warning' + (nWarn > 1 ? 's' : '') : '') :
-                    (nWarn ? (nWarn === 1 ? '1 warning' : nWarn + ' warnings') : 'All systems normal');
+                var warnTxt = nWarn === 1 ? t('warning1') : t('warningsN', { n: nWarn });
+                var title = nDown ? (nDown === 1 ? t('problem1') : t('problemsN', { n: nDown })) + (nWarn ? ', ' + warnTxt : '') :
+                    (nWarn ? warnTxt : t('allNormal'));
                 var sub = [];
-                tiles.forEach(function (t) {
-                    if (t.k === 'wan') {
-                        sub.push('WAN ' + t.v.toLowerCase());
-                    } else if (t.k === 'up') {
-                        sub.push('up ' + t.v);
+                tiles.forEach(function (x) {
+                    if (x.k === 'wan') {
+                        sub.push('WAN ' + x.v.toLowerCase());
+                    } else if (x.k === 'up') {
+                        sub.push(t('subUp', { t: x.v }));
                     }
                 });
                 if (hasUpd && !nDown && !nWarn) {
-                    sub.push('update available');
+                    sub.push(t('subUpdate'));
                 }
                 var KEY = 'jb-login-status-open';
                 var open = false;
@@ -1472,7 +1783,7 @@
                     'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
                 btn.querySelector('b').textContent = title;
                 btn.querySelector('small').textContent = sub.join(' · ');
-                btn.querySelector('.jb-ls-count').textContent = tiles.length + ' checks';
+                btn.querySelector('.jb-ls-count').textContent = t('checksN', { n: tiles.length });
                 var wrap = document.createElement('div');
                 wrap.className = 'jb-ls-wrap';
                 var grid = document.createElement('div');
@@ -1593,7 +1904,7 @@
         var el = document.createElement('div');
         el.className = 'jb-toast jb-toast-' + type;
         el.innerHTML = '<span class="jb-toast-ic">' + svgIcon(TOAST_ICONS[type]) + '</span>' +
-            '<span class="jb-toast-msg"></span><button type="button" class="jb-toast-x" aria-label="Close">' +
+            '<span class="jb-toast-msg"></span><button type="button" class="jb-toast-x" aria-label="' + t('close') + '">' +
             svgIcon(TOAST_ICONS.error, 14) + '</button>';
         el.querySelector('.jb-toast-msg').textContent = msg;
         toastWrap.appendChild(el);
@@ -1637,7 +1948,8 @@
         BD.__jimmybones = true;
         var orig = BD.show;
         BD.show = function (opts) {
-            if (opts && opts.title === 'Input validation' && feat('toasts')) {
+            var isValTitle = opts && (opts.title === 'Input validation' || opts.title === 'Eingabeüberprüfung' || opts.title === 'Eingabevalidierung');
+            if (isValTitle && feat('toasts')) {
                 setTimeout(function () {
                     var rows = [];
                     Array.prototype.forEach.call(document.querySelectorAll('.has-error'), function (el) {
@@ -1646,8 +1958,8 @@
                             rows.push(row);
                         }
                     });
-                    toast(rows.length > 1 ? 'Please check the ' + rows.length + ' highlighted fields' :
-                        (rows.length ? 'Please check the highlighted field' : 'Please check your input'), 'warn');
+                    toast(rows.length > 1 ? t('checkFieldsN', { n: rows.length }) :
+                        (rows.length ? t('checkField1') : t('checkInput')), 'warn');
                     if (rows[0] && !rows[0].closest('.modal') && rows[0].scrollIntoView) {
                         rows[0].scrollIntoView({ block: 'center', behavior: REDUCED ? 'auto' : 'smooth' });
                     }
@@ -1689,18 +2001,18 @@
             var r = typeof data.result === 'string' ? data.result.toLowerCase() : '';
             var st = typeof data.status === 'string' ? data.status.toLowerCase().trim() : '';
             if (r === 'saved') {
-                toast('Saved', 'success');
+                toast(t('saved'), 'success');
             } else if (r === 'deleted') {
-                toast('Deleted', 'success');
+                toast(t('deleted'), 'success');
             } else if ((r === 'enabled' || r === 'disabled') && data.changed) {
-                toast(r === 'enabled' ? 'Enabled' : 'Disabled', 'success');
+                toast(r === 'enabled' ? t('enabled') : t('disabled'), 'success');
             } else if (/\/(reconfigure|apply)(\/|$)/.test(url) && st === 'ok') {
-                toast('Changes applied', 'success');
+                toast(t('applied'), 'success');
             }
         });
         $(document).ajaxError(function (e, xhr, s) {
             if (isPostApi(s) && xhr && xhr.status >= 400) {
-                toast('Request failed (HTTP ' + xhr.status + ')', 'error');
+                toast(t('reqFailed', { code: xhr.status }), 'error');
             }
         });
         patchValidationDialog();
@@ -1740,8 +2052,8 @@
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'jb-copy';
-        btn.title = 'Copy';
-        btn.setAttribute('aria-label', 'Copy');
+        btn.title = t('copy');
+        btn.setAttribute('aria-label', t('copy'));
         btn.innerHTML = svgIcon(TOAST_ICONS.copy, 14);
         btn.hidden = true;
         document.body.appendChild(btn);
@@ -1814,10 +2126,10 @@
             copyText(text).then(function () {
                 btn.classList.add('is-done');
                 if (feat('toasts')) {
-                    toast('Copied: ' + (text.length > 48 ? text.slice(0, 47) + '…' : text), 'copy');
+                    toast(t('copied', { text: text.length > 48 ? text.slice(0, 47) + '…' : text }), 'copy');
                 }
             }, function () {
-                toast('Copy not possible', 'error');
+                toast(t('copyFailed'), 'error');
             });
         });
     }
@@ -1920,12 +2232,12 @@
             if (ref) {
                 var d = value - ref[1];
                 var mins = Math.max(1, Math.round((now - ref[0]) / 60000));
-                var span = mins === 1 ? 'in the last minute' : 'in the last ' + mins + ' minutes';
+                var span = mins === 1 ? t('lastMin1') : t('lastMinN', { n: mins });
                 if (Math.abs(d) >= (step || 1)) {
                     trend = d > 0 ? '▲' : '▼';
-                    tip = 'Trend: ' + (d > 0 ? '+' : '−') + fmtNum(Math.abs(d)) + (unit || '') + ' ' + span;
+                    tip = t('trendDelta', { sign: d > 0 ? '+' : '−', val: fmtNum(Math.abs(d)), unit: unit || '', span: span });
                 } else {
-                    tip = 'Trend: stable ' + span;
+                    tip = t('trendStable', { span: span });
                 }
             }
         }
@@ -2079,7 +2391,7 @@
             if (cache.fw && cache.fw.upd) {
                 var fwSel = menu.querySelector('a[href="/ui/core/firmware#updates"]') ?
                     'a[href="/ui/core/firmware#updates"]' : 'a[href^="/ui/core/firmware"]';
-                markTree(fwSel, 'info', cache.fw.msg || 'Updates available');
+                markTree(fwSel, 'info', cache.fw.msg || t('updatesAvail'));
             }
             if (cache.gw && (cache.gw.level === 'warn' || cache.gw.level === 'crit')) {
                 markTree('a[href^="/ui/routing/configuration"]', cache.gw.level, cache.gw.text);
@@ -2128,8 +2440,8 @@
                     }
                 });
                 var level = down.length ? 'crit' : (warn.length ? 'warn' : 'ok');
-                var text = down.length ? 'Gateway offline: ' + down.join(', ') :
-                    (warn.length ? 'Gateway degraded: ' + warn.join(', ') : 'All gateways online');
+                var text = down.length ? t('gwOffline', { names: down.join(', ') }) :
+                    (warn.length ? t('gwDegraded', { names: warn.join(', ') }) : t('gwAllOnline'));
                 cache.gw = { t: Date.now(), level: items.length ? level : 'none', text: text,
                     online: online, total: items.length };
             }, function () {
@@ -2206,7 +2518,7 @@
         if (!gw || !w || !gw.total) {
             return;
         }
-        setKpi(w, 'gw', null, gw.online + '/' + gw.total + ' online',
+        setKpi(w, 'gw', null, t('gwOnlineRatio', { online: gw.online, total: gw.total }),
             gw.level === 'crit' ? 'crit' : (gw.level === 'warn' ? 'warn' : 'ok'));
         var chip = w.querySelector('.jb-kpi');
         if (chip && gw.text) {
@@ -2250,7 +2562,7 @@
             w.classList.toggle('jb-collapsed', collapsed);
             var btn = w.querySelector('.jb-collapse-handle');
             if (btn) {
-                btn.title = collapsed ? 'Expand' : 'Collapse';
+                btn.title = collapsed ? t('expand') : t('collapse');
                 btn.setAttribute('aria-label', btn.title);
                 btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
             }
@@ -2351,7 +2663,7 @@
             if (gw && gw.total) {
                 st.style.display = '';
                 st.className = 'jb-k-gw jb-login-chip is-' + (gw.level === 'crit' ? 'down' : (gw.level === 'warn' ? 'warn' : 'up'));
-                st.textContent = 'Gateways ' + gw.online + '/' + gw.total;
+                st.textContent = t('gateways') + ' ' + gw.online + '/' + gw.total;
                 st.title = gw.text || '';
             } else {
                 st.style.display = 'none';
@@ -2374,7 +2686,7 @@
                 bar.className = 'jb-kiosk-bar';
                 bar.innerHTML = '<div class="jb-k-time"><span class="jb-k-clock"></span><span class="jb-k-date"></span></div>' +
                     '<div class="jb-k-host"></div><span class="jb-k-gw"></span>' +
-                    '<button type="button" class="jb-k-exit" title="Exit wall mode (Esc)" aria-label="Exit wall mode">' +
+                    '<button type="button" class="jb-k-exit" title="' + t('exitWallEsc') + '" aria-label="' + t('exitWall') + '">' +
                     '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" ' +
                     'stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
                 bar.querySelector('.jb-k-host').textContent = window.location.hostname;
@@ -2447,9 +2759,9 @@
             b.type = 'button';
             b.id = 'jb-kiosk-btn';
             b.className = 'btn btn-default jb-kiosk-btn';
-            b.title = 'Wall mode: full screen, no menu, stays awake';
+            b.title = t('wallTitle');
             b.setAttribute('aria-label', b.title);
-            b.innerHTML = KIOSK_SVG + '<span>Wall mode</span>';
+            b.innerHTML = KIOSK_SVG + '<span>' + t('wallMode') + '</span>';
             b.addEventListener('click', function () {
                 enter(true);
             });
@@ -2484,8 +2796,8 @@
 
     var tiles = null;
     var TILE_DEF = [
-        ['cpu', 'CPU', 'cpu'], ['mem', 'Memory', 'memory'], ['wan', 'WAN', 'traffic'], ['gw', 'Gateways', 'gateways'],
-        ['disk', 'Disk', 'disk'], ['up', 'Uptime', 'system'], ['states', 'States', 'firewallstates']
+        ['cpu', t('tileCpu'), 'cpu'], ['mem', t('tileMem'), 'memory'], ['wan', t('tileWan'), 'traffic'], ['gw', t('tileGw'), 'gateways'],
+        ['disk', t('tileDisk'), 'disk'], ['up', t('tileUp'), 'system'], ['states', t('tileStates'), 'firewallstates']
     ];
     function tileUpdate(key, text, level, widget) {
         if (!tiles) {
@@ -2514,7 +2826,7 @@
         }
         tiles = document.createElement('div');
         tiles.className = 'jb-tiles';
-        tiles.setAttribute('aria-label', 'Overview');
+        tiles.setAttribute('aria-label', t('overview'));
         TILE_DEF.forEach(function (d) {
             var t = document.createElement('button');
             t.type = 'button';
@@ -2574,14 +2886,14 @@
                 getJSON('/api/diagnostics/system/system_time').then(function (d) {
                     if (d && d.uptime) {
                         var up = String(d.uptime).replace(/\s+\d{1,2}:\d{2}:\d{2}$/, '').trim() || String(d.uptime);
-                        setTile('up', up, d.loadavg ? 'Load ' + String(d.loadavg).split(',')[0].trim() : '', 'ok');
+                        setTile('up', up, d.loadavg ? t('loadSub', { v: String(d.loadavg).split(',')[0].trim() }) : '', 'ok');
                     }
                 }).catch(function () { });
             }
             poll.n = (poll.n || 0) + 1;
             var gw = badgeState.gw;
             if (gw && gw.total) {
-                setTile('gw', gw.online + '/' + gw.total, 'online', gw.level === 'crit' ? 'crit' : (gw.level === 'warn' ? 'warn' : 'ok'));
+                setTile('gw', gw.online + '/' + gw.total, t('onlineLower'), gw.level === 'crit' ? 'crit' : (gw.level === 'warn' ? 'warn' : 'ok'));
             }
         }
         function start() {
@@ -2736,33 +3048,33 @@
         });
         function ago(ts) {
             var m = Math.round((Date.now() - ts) / 60000);
-            return m < 1 ? 'just now' : (m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago');
+            return m < 1 ? t('justNow') : (m < 60 ? t('minAgo', { m: m }) : t('hourAgo', { h: Math.round(m / 60) }));
         }
         function render() {
             var n = list.length;
             buttons.forEach(function (b) {
                 b.style.display = n ? '' : 'none';
-                b.innerHTML = PEND_SVG + '<span class="jb-pend-n">' + n + '</span><span class="jb-pend-l"> not applied</span>';
-                b.title = n + (n === 1 ? ' page with changes that are not applied yet' : ' pages with changes that are not applied yet');
+                b.innerHTML = PEND_SVG + '<span class="jb-pend-n">' + n + '</span><span class="jb-pend-l">' + t('notAppliedShort') + '</span>';
+                b.title = n === 1 ? t('notApplied1') : t('notAppliedN', { n: n });
                 b.setAttribute('aria-label', b.title);
             });
             if (!n) {
                 panel.hidden = true;
             }
-            var html = '<div class="jb-pend-h">Not applied yet<small>Changes on these pages are not active until you press Apply there.</small></div>';
+            var html = '<div class="jb-pend-h">' + t('notAppliedHead') + '<small>' + t('notAppliedDesc') + '</small></div>';
             list.slice().sort(function (a, c) { return c.ts - a.ts; }).forEach(function (p) {
                 var a = document.createElement('a');
                 a.className = 'jb-pend-link';
                 a.href = p.u;
                 a.textContent = p.t || p.u;
                 var meta = document.createElement('small');
-                meta.textContent = ago(p.ts) + (p.u === here ? ' · this page' : '');
+                meta.textContent = ago(p.ts) + (p.u === here ? t('thisPage') : '');
                 a.appendChild(meta);
                 var x = document.createElement('button');
                 x.type = 'button';
                 x.className = 'jb-pend-x';
-                x.title = 'Remove from list';
-                x.setAttribute('aria-label', 'Remove from list');
+                x.title = t('removeList');
+                x.setAttribute('aria-label', t('removeList'));
                 x.setAttribute('data-u', p.u);
                 x.textContent = '×';
                 var row = document.createElement('div');

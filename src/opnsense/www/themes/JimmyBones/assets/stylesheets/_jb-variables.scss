@@ -1,3 +1,4 @@
+$icon-font-path: "/ui/themes/opnsense/build/fonts/bootstrap/";
 $jb-s1: $jb-solid-surface;
 $jb-s2: if(map-get($jb, glass), #1b1c24, map-get($jb, surface-2));
 

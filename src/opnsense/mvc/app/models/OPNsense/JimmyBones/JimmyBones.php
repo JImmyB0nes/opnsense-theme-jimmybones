@@ -38,6 +38,10 @@ class JimmyBones extends BaseModel
     public function performValidation($validateFullModel = false)
     {
         $messages = parent::performValidation($validateFullModel);
+        if ((string)$this->sched_dark_start !== '' && (string)$this->sched_dark_start === (string)$this->sched_dark_end &&
+                ($validateFullModel || $this->sched_dark_start->isFieldChanged() || $this->sched_dark_end->isFieldChanged())) {
+            $messages->appendMessage(new Message(gettext('Dark mode start and light mode start must be different times.'), $this->sched_dark_end->__reference));
+        }
         if ((string)$this->accent === 'custom' && (string)$this->accentcolor === '' &&
                 ($validateFullModel || $this->accent->isFieldChanged() || $this->accentcolor->isFieldChanged())) {
             $messages->appendMessage(new Message(gettext('Please choose a custom colour.'), $this->accentcolor->__reference));

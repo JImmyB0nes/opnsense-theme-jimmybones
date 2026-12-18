@@ -26,7 +26,6 @@ $jb-glass: map-get($jb, glass);
   --jb-solid: #{$jb-s1};
   --jb-solid-2: #{$jb-s2};
   --jb-header: #{map-get($jb, header)};
-  --jb-sidebar: #{map-get($jb, sidebar)};
   --jb-border: #{map-get($jb, border)};
   --jb-border-strong: #{map-get($jb, border-strong)};
   --jb-text: #{map-get($jb, text)};
@@ -80,8 +79,8 @@ body {
 
 ::selection { background: rgba(255, 106, 51, 0.35); color: #fff; }
 
-a { color: var(--jb-accent); transition: color .15s ease; }
-a:hover, a:focus { color: var(--jb-accent-hover); text-decoration: none; }
+a { color: #{if($jb-light, var(--jb-accent-strong), var(--jb-accent))}; transition: color .15s ease; }
+a:hover, a:focus { color: #{if($jb-light, var(--jb-accent), var(--jb-accent-hover))}; text-decoration: none; }
 
 h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
   color: var(--jb-text);
@@ -789,12 +788,14 @@ html body .tokenize-dropdown > .dropdown-menu li.active > a { background: var(--
       box-shadow: 0 0 0 3px rgba(255, 106, 51, 0.35);
     }
   } @else {
-    background: linear-gradient(135deg, var(--jb-accent) 0%, var(--jb-accent-strong) 100%);
+    background: var(--jb-accent-strong);
+    background: linear-gradient(135deg, var(--jb-accent-strong) 0%, color-mix(in srgb, var(--jb-accent-strong) 82%, #000) 100%);
     border-color: transparent;
     color: #fff;
     box-shadow: 0 6px 18px rgba(255, 106, 51, 0.25);
     &:hover, &:focus, &:active, &.active, .open > &.dropdown-toggle {
-      background: linear-gradient(135deg, var(--jb-accent-hover) 0%, var(--jb-accent) 100%) !important;
+      background: var(--jb-accent-strong) !important;
+      background: linear-gradient(135deg, color-mix(in srgb, var(--jb-accent-strong) 88%, var(--jb-accent)) 0%, var(--jb-accent-strong) 100%) !important;
       border-color: transparent !important;
       color: #fff !important;
       box-shadow: 0 8px 24px rgba(255, 106, 51, 0.38);

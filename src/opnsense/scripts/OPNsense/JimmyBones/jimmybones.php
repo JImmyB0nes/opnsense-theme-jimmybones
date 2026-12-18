@@ -22,6 +22,7 @@ function jb_settings()
         'ls_gateways' => '1', 'ls_update' => '1', 'ls_temp' => '1', 'ls_load' => '1', 'ls_disk' => '1',
         'ls_reboot' => '1', 'pending' => '1', 'favstatus' => '1', 'accent' => 'ember', 'accentcolor' => '',
         'ls_lanonly' => '1', 'loginmood' => '1',
+        'variant' => 'ember', 'sched_dark_start' => '20:00', 'sched_dark_end' => '07:00',
     ];
     $out = [];
     foreach ($defaults as $key => $def) {
@@ -239,10 +240,17 @@ function jb_accent($s)
     return null;
 }
 
+function jb_time($value, $fallback)
+{
+    return preg_match('/^([01][0-9]|2[0-3]):[0-5][0-9]$/', $value) ? $value : $fallback;
+}
+
 function jb_apply()
 {
-    if (!is_dir(JB_DIR)) {
-        mkdir(JB_DIR, 0755, true);
+    if (!is_dir(JB_DIR) && !@mkdir(JB_DIR, 0755, true) && !is_dir(JB_DIR)) {
+        fwrite(STDERR, "ERROR: unable to create " . JB_DIR . "\n");
+        echo "ERROR\n";
+        exit(1);
     }
     $s = jb_settings();
     $features = [];
@@ -255,6 +263,11 @@ function jb_apply()
         $images[$slot] = jb_image($slot, $s[$slot]);
     }
     $appname = trim($s['appname']) !== '' ? trim($s['appname']) : 'JimmyBones';
+    $variant = in_array($s['variant'], ['ember', 'glass', 'carbon'], true) ? $s['variant'] : 'ember';
+    $sched = [
+        'darkStart' => jb_time($s['sched_dark_start'], '20:00'),
+        'darkEnd' => jb_time($s['sched_dark_end'], '07:00'),
+    ];
 
     $out = [
         'version' => 1,
@@ -264,9 +277,15 @@ function jb_apply()
         'icon' => $images['icon'],
         'appName' => $appname,
         'accent' => jb_accent($s),
+        'variant' => $variant,
+        'schedule' => $sched,
     ];
     $out['hash'] = substr(sha1(json_encode($out)), 0, 12);
-    jb_write(JB_DIR . '/settings.json', json_encode($out, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+    if (!jb_write(JB_DIR . '/settings.json', json_encode($out, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE))) {
+        fwrite(STDERR, "ERROR: unable to write settings.json\n");
+        echo "ERROR\n";
+        exit(1);
+    }
 
     $manifest = JB_DIR . '/manifest.json';
     if ($features['pwa']) {
@@ -279,7 +298,7 @@ function jb_apply()
             $icons[] = ['src' => JB_IMG . '/app-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any'];
             $icons[] = ['src' => JB_IMG . '/app-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable'];
         }
-        jb_write($manifest, json_encode([
+        $written = jb_write($manifest, json_encode([
             'name' => $appname,
             'short_name' => function_exists('mb_substr') ? mb_substr($appname, 0, 12) : substr($appname, 0, 12),
             'description' => 'OPNsense Firewall',
@@ -291,6 +310,11 @@ function jb_apply()
             'theme_color' => '#121214',
             'icons' => $icons,
         ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+        if (!$written) {
+            fwrite(STDERR, "ERROR: unable to write manifest.json\n");
+            echo "ERROR\n";
+            exit(1);
+        }
     } else {
         @unlink($manifest);
     }

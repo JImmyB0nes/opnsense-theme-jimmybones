@@ -150,6 +150,11 @@
             buildSwatches();
             accentRows();
             renderAll();
+            $('#jimmybones\\.variant').on('change', function () {
+                if (window.jbVariant) {
+                    window.jbVariant.preview($(this).val());
+                }
+            });
             $('#frm_jimmybones').on('change', 'input, select', function () {
                 $(document).trigger('settings-changed');
             });
@@ -197,8 +202,9 @@
         <button type="button" class="btn btn-default" data-mode="dark"><i class="fa fa-moon-o fa-fw"></i> {{ lang._('Dark') }}</button>
         <button type="button" class="btn btn-default" data-mode="light"><i class="fa fa-sun-o fa-fw"></i> {{ lang._('Light') }}</button>
         <button type="button" class="btn btn-default" data-mode="auto"><i class="fa fa-adjust fa-fw"></i> {{ lang._('Automatic') }}</button>
+        <button type="button" class="btn btn-default" data-mode="schedule"><i class="fa fa-clock-o fa-fw"></i> {{ lang._('Scheduled') }}</button>
         <button type="button" class="btn btn-default" data-mode="server"><i class="fa fa-cog fa-fw"></i> {{ lang._('System theme') }}</button>
-        <small>{{ lang._('Stored in this browser only. Automatic follows the light/dark setting of your device. System theme uses the theme selected under System: Settings: General.') }}</small>
+        <small>{{ lang._('Stored in this browser only. Automatic follows the light/dark setting of your device. Scheduled switches between dark and light at the times configured above. System theme uses the theme selected under System: Settings: General.') }}</small>
     </div>
 </div>
 

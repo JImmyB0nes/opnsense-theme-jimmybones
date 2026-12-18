@@ -1,6 +1,6 @@
 <div align="center">
 
-# JimmyBOnes Theme for OPNsense
+# JimmyBones Theme for OPNsense
 
 **A modern, polished web GUI theme for OPNsense — anthracite surfaces, glowing orange accents, three dark palettes and a matching light mode.**
 
@@ -187,7 +187,7 @@ configuration and are therefore part of your backups. **Save and apply** writes 
 | Colours | Dark palette (`variant`) | Ember (anthracite), Glass (translucent), Carbon (pure black) | Palette used in dark mode |
 | Colours | Density (`density`) | Normal, Compact | Spacing of tables, boxes and forms |
 | Colours | Language (`language`) | Automatic (OPNsense / browser), Deutsch, English | Language of theme-injected texts |
-| Colours | Clock format (`clock_format`) | Automatic (locale default), 24-hour (13:45), 12-hour (01:45 PM) | Clock on the login page and in theme widgets |
+| Colours | Clock format (`clock_format`) | Automatic (locale default), 24-hour (13:45), 12-hour (01:45 PM) | Clock on the login page and in Wall Mode |
 | Colours | Accent colour (`accent`) | Ember (orange), Ocean (blue), Emerald (green), Violet, Crimson (red), Teal, Amber (yellow), Custom colour | Accent used for buttons, highlights, selection and charts |
 | Colours | Custom colour (`accentcolor`) | Colour value | Used when the accent is *Custom colour* |
 | Colours | Schedule: dark mode starts (`sched_dark_start`) | Time, e.g. `20:00` | Start of dark mode in scheduled mode |

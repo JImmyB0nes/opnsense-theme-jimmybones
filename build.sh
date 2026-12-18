@@ -86,7 +86,21 @@ update_build_id() {
 }
 
 if [ -n "$1" ]; then
-  compile "$1" "${2:-$THEME/build/css}"
+  if [ -n "$2" ]; then
+    outdir="$2"
+  else
+    case "$1" in
+      ember)  outdir="$THEME/build/css" ;;
+      glass)  outdir="$THEME/build/css/glass" ;;
+      carbon) outdir="$THEME/build/css/carbon" ;;
+      light)  outdir="$THEMES/JimmyBonesLight/build/css" ;;
+      *)
+        echo "Error: unknown variant '$1' (expected ember, glass, carbon or light)" >&2
+        exit 1
+        ;;
+    esac
+  fi
+  compile "$1" "$outdir"
   update_build_id
 else
   compile light "$THEMES/JimmyBonesLight/build/css"

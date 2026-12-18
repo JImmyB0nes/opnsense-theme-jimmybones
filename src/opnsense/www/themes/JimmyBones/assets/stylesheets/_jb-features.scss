@@ -797,7 +797,7 @@ html:not(.jb-no-animations) .jb-ls.is-down .jb-ls-dot, html:not(.jb-no-animation
 .jb-ls.is-open .jb-ls-wrap { grid-template-rows: 1fr; }
 .jb-ls-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 8px;
   min-height: 0;
   overflow: hidden;
@@ -805,6 +805,7 @@ html:not(.jb-no-animations) .jb-ls.is-down .jb-ls-dot, html:not(.jb-no-animation
   &::after { content: ""; grid-column: 1 / -1; height: 12px; }
 }
 .jb-ls-tile {
+  grid-column: span 2;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -869,8 +870,17 @@ html:not(.jb-no-animations) .jb-ls.is-down .jb-ls-dot, html:not(.jb-no-animation
   .jb-ls-tile.is-down &::after { background: var(--jb-danger); }
 }
 @media (min-width: 381px) {
-  .jb-ls-tile:last-child:nth-child(3n + 2) { grid-column: span 2; }
-  .jb-ls-tile:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
+  // Symmetric row layouts for every tile count (no single full-width orphan tile):
+  // 1 -> [6], 2 -> [3,3], 3 -> [2,2,2], 4 -> [3,3 / 3,3],
+  // 5 -> [3,3 / 2,2,2], 6 -> [2,2,2 / 2,2,2],
+  // 7 -> [3,3 / 3,3 / 2,2,2] (e.g. 4 status tiles 2x2 + 3 meter tiles 1x3),
+  // 8 -> [3,3 / 2,2,2 / 2,2,2], 9 -> [2,2,2 x 3]
+  .jb-ls-grid[data-n="1"] .jb-ls-tile { grid-column: 1 / -1; }
+  .jb-ls-grid[data-n="2"] .jb-ls-tile,
+  .jb-ls-grid[data-n="4"] .jb-ls-tile { grid-column: span 3; }
+  .jb-ls-grid[data-n="5"] .jb-ls-tile:nth-child(-n+2),
+  .jb-ls-grid[data-n="8"] .jb-ls-tile:nth-child(-n+2) { grid-column: span 3; }
+  .jb-ls-grid[data-n="7"] .jb-ls-tile:nth-child(-n+4) { grid-column: span 3; }
 }
 @media (max-width: 767px) {
   html body .login-modal-container .jb-ls-sum { padding: 14px 20px; }
@@ -881,6 +891,7 @@ html:not(.jb-no-animations) .jb-ls.is-down .jb-ls-dot, html:not(.jb-no-animation
 }
 @media (max-width: 380px) {
   .jb-ls-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .jb-ls-tile { grid-column: span 1; }
   .jb-ls-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) {

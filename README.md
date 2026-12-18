@@ -33,8 +33,9 @@ Built for OPNsense 26.x.
   `20:00`–`07:00`) can be chosen on the settings page.
 - **Dark palettes:** choose between **Ember** (anthracite), **Glass** (translucent with ambient glow) and **Carbon**
   (pure black, flat) right from the settings page.
-- **German & English UI:** all theme-injected texts (greetings, login status, live bar, toasts, wall mode, tooltips)
-  automatically follow the OPNsense GUI language.
+- **German & English UI + 12/24 h clock:** all theme-injected texts (greetings, login status, live bar, toasts, wall
+  mode, tooltips) follow the OPNsense GUI language by default, or can be pinned to German/English and 24-hour/12-hour
+  clock format on the settings page (also applies on the login screen before login).
 - Modern sidebar menu, cards, tabs, tables, forms, dialogs and a styled login page
 - Charts and gauges in theme colours. Gauges turn amber at 80 % and red at 90 %.
 - IP and MAC addresses and ports in JetBrains Mono
@@ -70,6 +71,9 @@ Built for OPNsense 26.x.
 - **1.12.1:** fixed sticky table headers that floated over the first rows of tables inside scrollable
   containers (for example Intrusion Detection, Download, Rulesets). Tabulator headers now stick to the top
   of the table, and form tables, nested tables, bootgrid tables and tables inside .table-responsive are never sticky.
+- **Firewall Live View (1.13):** balanced column widths so full timestamps with seconds, Interface and Protocol are
+  not cut off, subtle translucent row tints with a crisp left accent stripe instead of heavy solid fills, monospace
+  tabular numerals for Time/Source/Destination, semantic action labels and cleaner filter/options bar spacing.
 - Loading skeletons instead of spinners, and smooth page transitions (View Transitions)
 - **Keyboard shortcuts:** `Ctrl+K` (`⌘K` on Mac) or `/` jumps to the menu search
 - A pulsing **Apply** button while changes are pending
@@ -81,9 +85,9 @@ Built for OPNsense 26.x.
 - **Login page:** show/hide password, Caps Lock warning, loading state on the login button, a short shake after a
   wrong password, a greeting by time of day and a background that slowly changes its colour with the time of day
 - **Login status** (optional, off by default): a compact panel below the login form with a summary
-  ("All systems normal", warnings, problems). Click it to see tiles for WAN, gateways online, uptime, firmware
-  updates, reboot required, CPU temperature, load, memory and disk usage. By default it is only shown to clients
-  from your internal networks.
+  ("All systems normal", warnings, problems) and hostname beside the IP pill. Click it to see a balanced grid of tiles
+  for WAN, gateways online, uptime, firmware updates, reboot required, CPU temperature, load, memory and disk usage.
+  By default it is only shown to clients from your internal networks.
 
 ## Installation
 
@@ -129,8 +133,9 @@ The settings page is under **System → Settings → JimmyBones Theme**:
 - **Features:** switch each extra on or off: live bar, status dots, toasts, page transitions, animations, KPIs,
   table tools, monospace, log colours, keyboard shortcuts and the rules submenu
 - **Login and app:** login status, app installation and the app name
-- **Colours & schedule:** dark palette (Ember, Glass, Carbon), density (Normal or Compact), accent colour and
-  scheduled dark/light start times. Changing the density is previewed live on the settings page.
+- **Colours & schedule:** dark palette (Ember, Glass, Carbon), density (Normal or Compact), language (Auto, Deutsch,
+  English), clock format (Auto, 24-hour, 12-hour), accent colour and scheduled dark/light start times. Changing
+  palette, density, language or clock format is previewed live on the settings page.
 - **Appearance in this browser:** dark, light, automatic (follows the device), scheduled (uses the configured times)
   or the system theme. This choice is stored in the browser, so every device can have its own.
 - **Logo and icon:** PNG, JPG, WebP or GIF up to 256 KB.

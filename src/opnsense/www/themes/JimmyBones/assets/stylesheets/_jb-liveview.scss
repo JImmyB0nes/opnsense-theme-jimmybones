@@ -1,0 +1,174 @@
+// JimmyBones 1.13: Firewall Live View polish (#livelog-table & .filters-bar)
+
+// --- Filter / Templates / Options bar ---
+html body .filters-bar {
+  gap: 1.5rem;
+  min-height: 0;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--jb-border);
+
+  .muted {
+    color: var(--jb-text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .filters-wrap {
+    gap: 8px;
+    margin: 6px 0;
+    flex-wrap: wrap;
+  }
+
+  .filters-list {
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .filter-chip {
+    background: var(--jb-accent-soft);
+    border: 1px solid var(--jb-accent-ring);
+    color: var(--jb-text);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 999px;
+    gap: 6px;
+    button {
+      color: var(--jb-text-muted);
+      padding: 0 2px;
+      line-height: 1;
+      &:hover { color: var(--jb-text); }
+    }
+  }
+
+  .toggle-group {
+    gap: 4px;
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin: 2px 0;
+      font-weight: 400;
+      font-size: 13px;
+      color: var(--jb-text-soft);
+      cursor: pointer;
+      input[type="checkbox"] {
+        margin: 0;
+        flex: 0 0 auto;
+      }
+      .toggle-ui { display: none; }
+      .fa, .fa-solid {
+        color: var(--jb-text-muted);
+        width: 14px;
+        text-align: center;
+        flex: 0 0 auto;
+      }
+      .toggle-label { line-height: 1.3; }
+    }
+  }
+
+  .filters-right > div:not(.toggle-group) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    label {
+      margin: 0;
+      font-weight: 400;
+      font-size: 13px;
+      color: var(--jb-text-soft);
+    }
+  }
+}
+
+// --- Live View table (#livelog-table) ---
+html body #livelog-table {
+  // Refined translucent row tints + crisp left accent bar instead of heavy solid fills
+  .tabulator-row.fw-block {
+    background: rgba(255, 90, 79, if($jb-light, 0.06, 0.075)) !important;
+    box-shadow: inset 3px 0 0 var(--jb-danger);
+    &:hover { background: rgba(255, 90, 79, if($jb-light, 0.12, 0.14)) !important; }
+  }
+  .tabulator-row.fw-pass {
+    background: rgba(95, 208, 122, if($jb-light, 0.06, 0.065)) !important;
+    box-shadow: inset 3px 0 0 var(--jb-success);
+    &:hover { background: rgba(95, 208, 122, if($jb-light, 0.12, 0.13)) !important; }
+  }
+  .tabulator-row.fw-match {
+    background: rgba(255, 179, 71, if($jb-light, 0.075, 0.08)) !important;
+    box-shadow: inset 3px 0 0 var(--jb-warning);
+    &:hover { background: rgba(255, 179, 71, if($jb-light, 0.14, 0.15)) !important; }
+  }
+  .tabulator-row.fw-nat {
+    background: rgba(79, 168, 240, if($jb-light, 0.065, 0.075)) !important;
+    box-shadow: inset 3px 0 0 var(--jb-info);
+    &:hover { background: rgba(79, 168, 240, if($jb-light, 0.13, 0.14)) !important; }
+  }
+
+  // Monospace + tabular numerals for timestamps, source & destination IP:port
+  .tabulator-cell[tabulator-field="__timestamp__"],
+  .tabulator-cell[tabulator-field="src"],
+  .tabulator-cell[tabulator-field="dst"] {
+    font-family: $jb-mono;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+
+  // Styled action column with semantic dot & high-contrast label
+  .tabulator-cell[tabulator-field="action"] {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    &::before {
+      content: "";
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: 1px;
+      background: var(--jb-text-muted);
+    }
+  }
+  .tabulator-row.fw-block .tabulator-cell[tabulator-field="action"] {
+    color: if($jb-light, #b42318, var(--jb-danger));
+    &::before { background: var(--jb-danger); }
+  }
+  .tabulator-row.fw-pass .tabulator-cell[tabulator-field="action"] {
+    color: if($jb-light, #166534, var(--jb-success));
+    &::before { background: var(--jb-success); }
+  }
+  .tabulator-row.fw-match .tabulator-cell[tabulator-field="action"] {
+    color: if($jb-light, #92400e, var(--jb-warning));
+    &::before { background: var(--jb-warning); }
+  }
+  .tabulator-row.fw-nat .tabulator-cell[tabulator-field="action"] {
+    color: if($jb-light, #1d4ed8, var(--jb-info));
+    &::before { background: var(--jb-info); }
+  }
+
+  // Balanced column minimum widths on desktop so Interface, Protocol and full Time (with seconds) don't truncate
+  // Tabulator sets inline min-width on .tabulator-col, so !important is required on both
+  // header and body cells to keep column widths pixel-aligned.
+  @media (min-width: 992px) {
+    .tabulator-col[tabulator-field="interface"],
+    .tabulator-cell[tabulator-field="interface"] { min-width: 102px !important; }
+
+    .tabulator-col[tabulator-field="dir"],
+    .tabulator-cell[tabulator-field="dir"] { min-width: 38px !important; }
+
+    .tabulator-col[tabulator-field="__timestamp__"],
+    .tabulator-cell[tabulator-field="__timestamp__"] { min-width: 192px !important; }
+
+    .tabulator-col[tabulator-field="protoname"],
+    .tabulator-cell[tabulator-field="protoname"] { min-width: 96px !important; }
+
+    .tabulator-col[tabulator-field="action"],
+    .tabulator-cell[tabulator-field="action"] { min-width: 88px !important; }
+  }
+}

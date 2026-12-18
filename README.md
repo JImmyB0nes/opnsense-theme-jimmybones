@@ -1,27 +1,77 @@
-# JimmyBones – a modern theme for OPNsense
+<div align="center">
 
-**JimmyBones** is a modern dark theme for the OPNsense web GUI, styled after
+# JimmyBOnes Theme for OPNsense
+
+**A modern, polished web GUI theme for OPNsense — anthracite surfaces, glowing orange accents, three dark palettes and a matching light mode.**
+
+[![Release](https://img.shields.io/github/v/release/JImmyB0nes/opnsense-theme-jimmybones?label=release&color=ff6a33)](https://github.com/JImmyB0nes/opnsense-theme-jimmybones/releases/latest)
+[![OPNsense](https://img.shields.io/badge/OPNsense-25.x%20%2F%2026.x-D94F00)](https://opnsense.org/)
+[![License](https://img.shields.io/badge/license-BSD--2--Clause-blue)](LICENSE)
+[![GitHub](https://img.shields.io/badge/GitHub-JImmyB0nes-181717?logo=github)](https://github.com/JImmyB0nes/opnsense-theme-jimmybones)
+[![Forgejo Mirror](https://img.shields.io/badge/Forgejo-mirror-F05032?logo=forgejo&logoColor=white)](https://git.jimmybones.de/jimmybones/opnsense-theme-jimmybones)
+
+<img src="screenshots/dashboard.png" alt="JimmyBones dashboard in the Ember dark palette" width="100%">
+
+<sub>Dashboard · Ember dark palette · v1.13.0</sub>
+
+</div>
+
+**JimmyBones** is a modern theme for the OPNsense web GUI, styled after
 [jimmybones.de](https://jimmybones.de/). It uses anthracite surfaces, an orange `#ff6a33` accent with an amber
-gradient, Space Grotesk, rounded cards and a subtle network pattern. A light variant, a settings page,
-live stats, notifications and more are included. Everything installs as a regular OPNsense plugin
+gradient, Space Grotesk, rounded cards and a subtle network pattern. A light variant, three dark palettes, a
+settings page, live stats, notifications and more are included. Everything installs as a regular OPNsense plugin
 (`os-theme-jimmybones`).
 
-Built for OPNsense 26.x.
+## ✨ Highlights
 
-![Dashboard](screenshots/dashboard.png)
+| | |
+|---|---|
+| 🎨 **3 dark palettes + light mode** | **Ember** (anthracite), **Glass** (deep slate with translucent panels and ambient glow) and **Carbon** (pure black, flat), plus the matching light theme `JimmyBonesLight`. |
+| 🌗 **Scheduled dark/light mode** | Dark, light, automatic (follows your device), scheduled (configurable times, e.g. `20:00`–`07:00`) or the system theme — stored per browser. |
+| 🧡 **Accent colours** | Ember, Ocean, Emerald, Violet, Crimson, Teal, Amber or any custom colour. In light mode the colour is darkened automatically to keep text readable. |
+| 📐 **Compact density** | Optional compact layout with tighter table rows, boxes and forms, so more rules, logs and settings fit on screen. |
+| 🔐 **Redesigned login** | Greeting by time of day, clock, host pill, show/hide password, Caps Lock warning and an optional status panel with a balanced grid of status tiles and meters. |
+| 🔥 **Refined Live View & tables** | Translucent row tints with left accent stripes, tabular monospace timestamps, sticky table headers and accent-aware hover/selection colours. |
+| 🌍 **German & English + 24h/12h clock** | Theme texts follow the OPNsense GUI language or can be pinned to German/English; clock format 24-hour or 12-hour, also on the login screen. |
+| 📱 **Responsive** | Phone and tablet layout with a menu drawer, larger tap targets, swipeable tabs and dashboard overview tiles. |
+
+## 🖼 Screenshots
+
+All screenshots are rendered from the real compiled **v1.13.0** CSS on OPNsense 26.7.
+
+### Dark vs. Light
 
 <table>
   <tr>
-    <td width="50%"><img src="screenshots/dashboard-light.png" alt="Light mode"><br><sub>Light mode</sub></td>
-    <td width="50%"><img src="screenshots/rules.png" alt="Firewall rules"><br><sub>Colour-coded firewall rules and the rules submenu</sub></td>
+    <td width="50%"><img src="screenshots/dashboard.png" alt="Dashboard in Ember dark"><br><sub><b>Dark</b> — Ember (anthracite)</sub></td>
+    <td width="50%"><img src="screenshots/dashboard-light.png" alt="Dashboard in light mode"><br><sub><b>Light</b> — JimmyBonesLight</sub></td>
+  </tr>
+</table>
+
+### Dark palettes: Ember · Glass · Carbon
+
+<table>
+  <tr>
+    <td width="33%"><img src="screenshots/dashboard.png" alt="Ember palette"><br><sub><b>Ember</b> — warm anthracite</sub></td>
+    <td width="33%"><img src="screenshots/dashboard-glass.png" alt="Glass palette"><br><sub><b>Glass</b> — deep slate, translucent panels, ambient glow</sub></td>
+    <td width="33%"><img src="screenshots/dashboard-carbon.png" alt="Carbon palette"><br><sub><b>Carbon</b> — pure black, flat</sub></td>
+  </tr>
+</table>
+
+### Login, Live View, tables, settings and mobile
+
+<table>
+  <tr>
+    <td width="50%"><img src="screenshots/login.png" alt="Login page"><br><sub><b>Login</b> — greeting, 24-hour clock, host pill and the symmetric status grid (WAN / Gateways / Uptime / Firmware + Load / RAM / Disk)</sub></td>
+    <td width="50%"><img src="screenshots/liveview.png" alt="Firewall Live View"><br><sub><b>Firewall → Log Files → Live View</b> — row tints with accent stripes, BLOCK / PASS / MATCH / NAT labels, full timestamps and filter chips</sub></td>
   </tr>
   <tr>
-    <td><img src="screenshots/settings.png" alt="Theme settings"><br><sub>Theme settings</sub></td>
-    <td><img src="screenshots/form.png" alt="Forms"><br><sub>Forms with clear section headers</sub></td>
+    <td width="50%"><img src="screenshots/rules.png" alt="Firewall rules"><br><sub><b>Firewall rules</b> — sticky header, colour-coded actions, accent-aware selection, rules submenu</sub></td>
+    <td width="50%"><img src="screenshots/settings.png" alt="Theme settings"><br><sub><b>System → Settings → JimmyBones Theme</b> — palettes, accents, schedule, density, language, clock, features, logos</sub></td>
   </tr>
   <tr>
-    <td><img src="screenshots/login.png" alt="Login"><br><sub>Login with clock, hostname and optional WAN status</sub></td>
-    <td align="center"><img src="screenshots/mobile.png" alt="Mobile" width="240"><br><sub>Phone layout</sub></td>
+    <td width="50%" align="center"><img src="screenshots/mobile.png" alt="Mobile dashboard" width="300"><br><sub><b>Mobile</b> — phone layout with overview tiles (390 × 844)</sub></td>
+    <td width="50%" align="center"></td>
   </tr>
 </table>
 
@@ -82,14 +132,14 @@ Built for OPNsense 26.x.
 **Branding and app**
 - **Custom logo:** upload your own logo (dark mode, optionally light mode) and icon. JimmyBones stays the default.
 - **Installable as an app (PWA)** with a configurable app name
-- **Login page:** show/hide password, Caps Lock warning, loading state on the login button, a short shake after a
-  wrong password, a greeting by time of day and a background that slowly changes its colour with the time of day
+- **Login page (1.13):** show/hide password, Caps Lock warning, loading state on the login button, a short shake after a
+  wrong password, a greeting by time of day, a 24h/12h clock and a background that slowly changes its colour with the time of day
 - **Login status** (optional, off by default): a compact panel below the login form with a summary
-  ("All systems normal", warnings, problems) and hostname beside the IP pill. Click it to see a balanced grid of tiles
-  for WAN, gateways online, uptime, firmware updates, reboot required, CPU temperature, load, memory and disk usage.
-  By default it is only shown to clients from your internal networks.
+  ("All systems normal", warnings, problems) and the host pill (hostname · IP). Click it to see a symmetric grid:
+  WAN, gateways, uptime and firmware as a 2 × 2 block of status tiles, and load, memory and disk as a row of three
+  meter tiles. By default it is only shown to clients from your internal networks.
 
-## Installation
+## 📦 Installation
 
 Run these commands as root on the firewall. Use SSH, or option **8) Shell** in the console menu.
 
@@ -106,7 +156,7 @@ listed as installed under **System → Firmware → Plugins**.
 Next, go to **System → Settings → General → Theme**, select **JimmyBones**, save and reload the page
 with `Ctrl+F5`.
 
-### Updating
+### 🔄 Updating
 
 ```sh
 cd /root/theme-jimmybones && git pull && sh install.sh
@@ -116,7 +166,7 @@ Installing or updating the plugin makes browsers fetch the new theme files autom
 outdated, reload it with `Ctrl+F5`. The theme survives OPNsense updates. If something looks odd after a
 major OPNsense upgrade, run `install.sh` again.
 
-### Uninstalling
+### 🗑 Uninstalling
 
 First switch the theme back to `opnsense` under **System → Settings → General**, then run:
 
@@ -126,25 +176,33 @@ pkg delete os-theme-jimmybones
 
 This also removes the rules submenu, the settings page and any uploaded logos.
 
-## Settings
+## ⚙️ Settings
 
-The settings page is under **System → Settings → JimmyBones Theme**:
+The settings page is under **System → Settings → JimmyBones Theme**. Settings are stored in the OPNsense
+configuration and are therefore part of your backups. **Save and apply** writes the public theme files to
+`/usr/local/opnsense/www/themes/JimmyBones/build/custom/` and reloads the page.
 
-- **Features:** switch each extra on or off: live bar, status dots, toasts, page transitions, animations, KPIs,
-  table tools, monospace, log colours, keyboard shortcuts and the rules submenu
-- **Login and app:** login status, app installation and the app name
-- **Colours & schedule:** dark palette (Ember, Glass, Carbon), density (Normal or Compact), language (Auto, Deutsch,
-  English), clock format (Auto, 24-hour, 12-hour), accent colour and scheduled dark/light start times. Changing
-  palette, density, language or clock format is previewed live on the settings page.
-- **Appearance in this browser:** dark, light, automatic (follows the device), scheduled (uses the configured times)
-  or the system theme. This choice is stored in the browser, so every device can have its own.
-- **Logo and icon:** PNG, JPG, WebP or GIF up to 256 KB.
-  - Logo: ideally about 390 × 96 px with a transparent background.
-  - Icon: square, at least 192 × 192 px.
-  - **Default** restores the JimmyBones images.
+| Section | Option | Choices / type | Description |
+|---|---|---|---|
+| Colours | Dark palette (`variant`) | Ember (anthracite), Glass (translucent), Carbon (pure black) | Palette used in dark mode |
+| Colours | Density (`density`) | Normal, Compact | Spacing of tables, boxes and forms |
+| Colours | Language (`language`) | Automatic (OPNsense / browser), Deutsch, English | Language of theme-injected texts |
+| Colours | Clock format (`clock_format`) | Automatic (locale default), 24-hour (13:45), 12-hour (01:45 PM) | Clock on the login page and in theme widgets |
+| Colours | Accent colour (`accent`) | Ember (orange), Ocean (blue), Emerald (green), Violet, Crimson (red), Teal, Amber (yellow), Custom colour | Accent used for buttons, highlights, selection and charts |
+| Colours | Custom colour (`accentcolor`) | Colour value | Used when the accent is *Custom colour* |
+| Colours | Schedule: dark mode starts (`sched_dark_start`) | Time, e.g. `20:00` | Start of dark mode in scheduled mode |
+| Colours | Schedule: light mode starts (`sched_dark_end`) | Time, e.g. `07:00` | Start of light mode in scheduled mode |
+| Features | Live bar in header, Status dots in menu, Toast notifications, Smooth page transitions, Animations, Widget KPIs, Table tools, Monospace for IPs and MACs, Coloured log levels, Keyboard shortcuts, Pending changes in header, Status in browser tab, Rules submenu | Checkbox | Switch each extra on or off |
+| Login and app | Status on login page (`loginstatus`) | Checkbox | Optional status panel below the login form |
+| Login and app | Login status: internal networks only (`ls_lanonly`) | Checkbox | Show the status only to clients from internal networks |
+| Login and app | Login status: gateways, updates, CPU temperature, load and memory, disk usage, reboot required | Checkbox | Tiles shown in the login status grid |
+| Login and app | Login page: time-of-day mood (`loginmood`) | Checkbox | Background that slowly changes colour with the time of day |
+| Login and app | Installable as app (`pwa`), App name (`appname`) | Checkbox, text | Progressive web app support and its name |
+| Appearance in this browser | Mode | Dark, Light, Automatic, Scheduled, System theme | Stored in the browser, so every device can have its own |
+| Logo and icon | Logo (dark mode), Logo (light mode, optional), Icon | PNG, JPG, WebP or GIF up to 256 KB | Custom branding; **Default** restores the JimmyBones images |
 
-Settings are stored in the OPNsense configuration and are therefore part of your backups. **Save and apply**
-writes the public theme files to `/usr/local/opnsense/www/themes/JimmyBones/build/custom/` and reloads the page.
+Logo: ideally about 390 × 96 px with a transparent background. Icon: square, at least 192 × 192 px.
+Changing palette, density, language or clock format is previewed live on the settings page.
 
 > **Note:** the login page can be opened without logging in. With "internal networks only" (on by default) the
 > status is only sent to clients from the subnets of your internal interfaces (no gateway, no DHCP/PPPoE uplink)
@@ -162,24 +220,26 @@ writes the public theme files to `/usr/local/opnsense/www/themes/JimmyBones/buil
 Browsers only offer this if the firewall has a valid, trusted HTTPS certificate, for example via ACME or
 Let's Encrypt.
 
-## Customising
+## 🛠 Development
 
 The sources are in `src/opnsense/www/themes/JimmyBones/assets/stylesheets/`:
 
 | File | Contents |
 |---|---|
-| `palettes/_ember.scss` | colours, radii and shadows (dark) |
+| `palettes/_ember.scss`, `palettes/_glass.scss`, `palettes/_carbon.scss`, `_jb-palette.scss` | colours, radii and shadows of the three dark palettes |
 | `palettes/_light.scss` | colours of the light variant |
 | `_jimmybones.scss` | main style layer: header, sidebar, cards, tables, forms, dashboard |
 | `_jb-extras.scss` | animations, forms, rule colours, mobile, login |
 | `_jb-features.scss` | toasts, live bar, KPIs, status dots, tables, skeletons, login status |
+| `_jb-tables.scss` | data tables, sticky headers, bootgrid/Tabulator toolbars |
+| `_jb-liveview.scss` | Firewall Live View (since 1.13) |
 | `_jb-variables.scss` | Bootstrap 3 variables |
 
 Other parts of the plugin:
 
 | Path | Purpose |
 |---|---|
-| `src/opnsense/www/themes/JimmyBones/build/js/theme.js` | chart colours, light/dark switch, settings, live bar, KPIs, toasts, copy, status dots, login |
+| `src/opnsense/www/themes/JimmyBones/build/js/theme.js` | chart colours, light/dark switch, palettes, settings, live bar, KPIs, toasts, copy, status dots, login |
 | `src/opnsense/mvc/app/models/OPNsense/JimmyBones/Menu/Menu.php` | Firewall → Rules submenu |
 | `src/opnsense/mvc/app/*/OPNsense/JimmyBones/` | settings page (model, API, form, view) |
 | `src/opnsense/scripts/OPNsense/JimmyBones/jimmybones.php` | writes the logos, `settings.json`, the app manifest and the login status |
@@ -195,12 +255,12 @@ This writes `build/css/*.css` for all variants and syncs `theme.js`. Then run `i
 
 ### Releases & CI
 
-A Forgejo Actions workflow (`.forgejo/workflows/ci.yml`) validates PHP, XML, JS, shell scripts and verifies that committed CSS matches the SCSS sources with pinned Dart Sass `1.90.0`. Pushing a `v*` tag triggers `.forgejo/workflows/release.yml`, which publishes a release tarball and `SHA256SUMS`. To build a `.pkg` directly on OPNsense, run `sh install.sh` (or `make package PLUGIN_DEVEL=` inside `/usr/plugins/misc/theme-jimmybones`).
+A Forgejo Actions workflow ([`.forgejo/workflows/ci.yml`](.forgejo/workflows/ci.yml)) validates PHP, XML, JS, shell scripts and verifies that committed CSS matches the SCSS sources with pinned Dart Sass `1.90.0`. Pushing a `v*` tag triggers [`.forgejo/workflows/release.yml`](.forgejo/workflows/release.yml), which publishes a release tarball and `SHA256SUMS`. To build a `.pkg` directly on OPNsense, run `sh install.sh` (or `make package PLUGIN_DEVEL=` inside `/usr/plugins/misc/theme-jimmybones`).
 
 ## Licenses
 
 - JimmyBones theme: BSD 2-Clause, see [LICENSE](LICENSE)
 - Base styles from OPNsense core: BSD 2-Clause
-- Space Grotesk: SIL Open Font License 1.1, see `src/opnsense/www/themes/JimmyBones/build/fonts/LICENSE-SpaceGrotesk.txt`
-- JetBrains Mono: SIL Open Font License 1.1, see `src/opnsense/www/themes/JimmyBones/build/fonts/LICENSE-JetBrainsMono.txt`
+- Space Grotesk: SIL Open Font License 1.1, see [`src/opnsense/www/themes/JimmyBones/build/fonts/LICENSE-SpaceGrotesk.txt`](src/opnsense/www/themes/JimmyBones/build/fonts/LICENSE-SpaceGrotesk.txt)
+- JetBrains Mono: SIL Open Font License 1.1, see [`src/opnsense/www/themes/JimmyBones/build/fonts/LICENSE-JetBrainsMono.txt`](src/opnsense/www/themes/JimmyBones/build/fonts/LICENSE-JetBrainsMono.txt)
 - Logo: jimmybones.de

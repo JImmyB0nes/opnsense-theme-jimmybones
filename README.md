@@ -67,6 +67,9 @@ Built for OPNsense 26.x.
   opaque frozen Tabulator columns, tidier bootgrid/Tabulator toolbars and subtle edge shadows that show when a
   table can be scrolled sideways. Content boxes clip with overflow: clip, which keeps the rounded corners without
   breaking sticky headers; dropdown menus still open freely.
+- **1.12.1:** fixed sticky table headers that floated over the first rows of tables inside scrollable
+  containers (for example Intrusion Detection, Download, Rulesets). Tabulator headers now stick to the top
+  of the table, and form tables, nested tables, bootgrid tables and tables inside .table-responsive are never sticky.
 - Loading skeletons instead of spinners, and smooth page transitions (View Transitions)
 - **Keyboard shortcuts:** `Ctrl+K` (`⌘K` on Mac) or `/` jumps to the menu search
 - A pulsing **Apply** button while changes are pending

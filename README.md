@@ -29,7 +29,12 @@ Built for OPNsense 26.x.
 
 **Look and feel**
 - Dark (`JimmyBones`) and light (`JimmyBonesLight`) variant. The sun/moon button in the header switches between
-  them. Automatic mode, which follows your device, can be chosen on the settings page.
+  them. Automatic mode (follows your device) and **scheduled switching** (configurable dark/light times, e.g.
+  `20:00`–`07:00`) can be chosen on the settings page.
+- **Dark palettes:** choose between **Ember** (anthracite), **Glass** (translucent with ambient glow) and **Carbon**
+  (pure black, flat) right from the settings page.
+- **German & English UI:** all theme-injected texts (greetings, login status, live bar, toasts, wall mode, tooltips)
+  automatically follow the OPNsense GUI language.
 - Modern sidebar menu, cards, tabs, tables, forms, dialogs and a styled login page
 - Charts and gauges in theme colours. Gauges turn amber at 80 % and red at 90 %.
 - IP and MAC addresses and ports in JetBrains Mono
@@ -115,8 +120,9 @@ The settings page is under **System → Settings → JimmyBones Theme**:
 - **Features:** switch each extra on or off: live bar, status dots, toasts, page transitions, animations, KPIs,
   table tools, monospace, log colours, keyboard shortcuts and the rules submenu
 - **Login and app:** login status, app installation and the app name
-- **Appearance in this browser:** dark, light, automatic (follows the device) or the system theme. This choice
-  is stored in the browser, so every device can have its own.
+- **Colours & schedule:** dark palette (Ember, Glass, Carbon), accent colour and scheduled dark/light start times.
+- **Appearance in this browser:** dark, light, automatic (follows the device), scheduled (uses the configured times)
+  or the system theme. This choice is stored in the browser, so every device can have its own.
 - **Logo and icon:** PNG, JPG, WebP or GIF up to 256 KB.
   - Logo: ideally about 390 × 96 px with a transparent background.
   - Icon: square, at least 192 × 192 px.
@@ -163,14 +169,18 @@ Other parts of the plugin:
 | `src/opnsense/mvc/app/*/OPNsense/JimmyBones/` | settings page (model, API, form, view) |
 | `src/opnsense/scripts/OPNsense/JimmyBones/jimmybones.php` | writes the logos, `settings.json`, the app manifest and the login status |
 
-Rebuild the CSS with Dart Sass (`npm i -g sass`):
+Rebuild the CSS with Dart Sass **1.x** (`npm i -g sass@^1.90.0` — Dart Sass 2.x is incompatible with the bundled Bootstrap 3 Sass mixins):
 
 ```sh
-./build.sh          # builds JimmyBones (dark) and JimmyBonesLight (light)
-./build.sh glass    # a single variant only: ember | glass | carbon | light
+./build.sh          # builds JimmyBonesLight + JimmyBones (ember, glass, carbon) and updates BUILD_ID
+./build.sh glass    # builds a single variant only: ember | glass | carbon | light
 ```
 
-This writes `build/css/*.css` for both themes. Then run `install.sh` again on the firewall.
+This writes `build/css/*.css` for all variants and syncs `theme.js`. Then run `install.sh` again on the firewall.
+
+### Releases & CI
+
+A Forgejo Actions workflow (`.forgejo/workflows/ci.yml`) validates PHP, XML, JS, shell scripts and verifies that committed CSS matches the SCSS sources with pinned Dart Sass `1.90.0`. Pushing a `v*` tag triggers `.forgejo/workflows/release.yml`, which publishes a release tarball and `SHA256SUMS`. To build a `.pkg` directly on OPNsense, run `sh install.sh` (or `make package PLUGIN_DEVEL=` inside `/usr/plugins/misc/theme-jimmybones`).
 
 ## Licenses
 

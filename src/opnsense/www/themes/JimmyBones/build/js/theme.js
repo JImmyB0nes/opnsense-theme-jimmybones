@@ -4,7 +4,7 @@
     var DARK_DIR = '/themes/JimmyBones/';
     var LIGHT_DIR = '/themes/JimmyBonesLight/';
     var STORE_KEY = 'jimmybones-mode';
-    var BUILD_ID = '209045532';
+    var BUILD_ID = '521841909';
     var CUSTOM = '/ui/themes/JimmyBones/build/custom/';
     var IMAGES = '/ui/themes/JimmyBones/build/images/';
     var SET_KEY = 'jimmybones-settings';
@@ -20,13 +20,71 @@
         SETTINGS = null;
     }
 
-    var LANG = (function () {
+    var LANG_PREVIEW = null;
+    var CLOCK_PREVIEW = null;
+    var loginTickFn = null;
+    var loginCtx = null;
+    function resolveLang(override) {
+        var v = override !== undefined ? override : (LANG_PREVIEW !== null ? LANG_PREVIEW : (SETTINGS && SETTINGS.language));
+        if (v === 'de' || v === 'en') {
+            return v;
+        }
         var l = (document.documentElement && document.documentElement.lang) || '';
         if (!l) {
             l = navigator.language || (navigator.languages && navigator.languages[0]) || 'en';
         }
         return /^de\b/i.test(String(l).replace('_', '-')) ? 'de' : 'en';
-    })();
+    }
+    function resolveLocale() {
+        var v = LANG_PREVIEW !== null ? LANG_PREVIEW : (SETTINGS && SETTINGS.language);
+        if (v === 'de') {
+            return 'de-DE';
+        }
+        if (v === 'en') {
+            return 'en-US';
+        }
+        return (document.documentElement && document.documentElement.lang) || navigator.language || 'en';
+    }
+    function resolveClockFormat(override) {
+        var v = override !== undefined ? override : (CLOCK_PREVIEW !== null ? CLOCK_PREVIEW : (SETTINGS && SETTINGS.clockFormat));
+        if (v === 'h24' || v === '24h') {
+            return 'h24';
+        }
+        if (v === 'h12' || v === '12h') {
+            return 'h12';
+        }
+        return 'auto';
+    }
+    function clockOpts() {
+        var cf = resolveClockFormat();
+        var o = { hour: '2-digit', minute: '2-digit' };
+        if (cf === 'h24') {
+            o.hour12 = false;
+        } else if (cf === 'h12') {
+            o.hour12 = true;
+        }
+        return o;
+    }
+    var LANG = resolveLang();
+    function applyLocale() {
+        LANG = resolveLang();
+        if (loginTickFn) {
+            loginTickFn();
+        }
+    }
+    window.jbLocale = {
+        getLang: resolveLang,
+        getLocale: resolveLocale,
+        getClock: resolveClockFormat,
+        previewLang: function (v) {
+            LANG_PREVIEW = (v === 'de' || v === 'en') ? v : null;
+            applyLocale();
+        },
+        previewClock: function (v) {
+            CLOCK_PREVIEW = (v === 'h24' || v === '24h' || v === 'h12' || v === '12h') ? v : null;
+            applyLocale();
+        }
+    };
     var I18N = {
         en: {
             switchLight: 'Switch to light mode',
@@ -584,10 +642,20 @@
                     applyFeatureClasses();
                     applyVariant();
                     applyDensity();
+                    applyLocale();
                     applyBrandStyle();
                     applyAccent(SETTINGS && SETTINGS.accent);
                     if (document.body && document.body.classList.contains('page-login')) {
                         loginMood();
+                        if (loginCtx) {
+                            var oldLs = loginCtx.content.parentNode && loginCtx.content.parentNode.querySelector('.jb-ls');
+                            if (oldLs) {
+                                oldLs.remove();
+                            }
+                            if (feat('loginstatus')) {
+                                loginStatus(loginCtx.content, loginCtx.info);
+                            }
+                        }
                     }
                     applyBrandImgs();
                     addHeadTags();
@@ -1116,12 +1184,11 @@
         if (!box || !content || box.querySelector('.jb-login-info')) {
             return;
         }
-        var lang = document.documentElement.lang || navigator.language || 'en';
         var info = document.createElement('div');
         info.className = 'jb-login-info';
         info.innerHTML = '<div><div class="jb-login-greet"></div><div class="jb-login-clock"></div><div class="jb-login-date"></div></div>' +
-            '<div class="jb-login-host"></div>';
-        info.querySelector('.jb-login-host').textContent = window.location.hostname || '';
+            '<div class="jb-login-host"><span class="jb-login-host-txt"></span></div>';
+        info.querySelector('.jb-login-host-txt').textContent = window.location.hostname || '';
         info.querySelector('.jb-login-host').title = window.location.host || '';
         content.insertBefore(info, content.firstChild);
         var clock = info.querySelector('.jb-login-clock');
@@ -1130,10 +1197,11 @@
         function tick() {
             var now = new Date();
             var hr = now.getHours();
+            var loc = resolveLocale();
             greet.textContent = hr >= 5 && hr < 12 ? t('goodMorning') : (hr >= 12 && hr < 18 ? t('goodAfternoon') :
                 (hr >= 18 && hr < 23 ? t('goodEvening') : t('goodNight')));
             try {
-                var parts = new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit' }).formatToParts(now);
+                var parts = new Intl.DateTimeFormat(loc, clockOpts()).formatToParts(now);
                 var main = '', ampm = '';
                 parts.forEach(function (pt) {
                     if (pt.type === 'dayPeriod') {
@@ -1153,12 +1221,14 @@
                         clock.appendChild(sp);
                     }
                 }
-                date.textContent = now.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+                date.textContent = now.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
             } catch (e) {
                 clock.textContent = now.toTimeString().slice(0, 5);
                 date.textContent = now.toDateString();
             }
         }
+        loginTickFn = tick;
+        loginCtx = { content: content, info: info };
         tick();
         setInterval(tick, 1000);
         var errBox = document.getElementById('inputerrors');
@@ -1731,6 +1801,20 @@
                 if (!s || !s.ts || serverNow / 1000 - s.ts > 900 || !box || box.querySelector('.jb-ls')) {
                     return;
                 }
+                if (info && typeof s.host === 'string' && s.host.trim()) {
+                    var hEl = info.querySelector('.jb-login-host');
+                    var hTxt = info.querySelector('.jb-login-host-txt') || hEl;
+                    var rawHost = s.host.trim();
+                    var shortHost = rawHost.split('.')[0];
+                    var locHost = (window.location.hostname || '').trim();
+                    if (hTxt && shortHost && rawHost.toLowerCase() !== locHost.toLowerCase() &&
+                        shortHost.toLowerCase() !== locHost.toLowerCase()) {
+                        hTxt.textContent = locHost ? (shortHost + ' · ' + locHost) : shortHost;
+                        if (hEl) {
+                            hEl.title = rawHost + (window.location.host ? ' · ' + window.location.host : '');
+                        }
+                    }
+                }
                 var tiles = [];
                 function num(v) {
                     return typeof v === 'number' && isFinite(v);
@@ -1816,26 +1900,27 @@
                 grid.className = 'jb-ls-grid';
                 grid.id = 'jb-ls-grid';
                 grid.setAttribute('role', 'list');
-                tiles.forEach(function (t) {
+                grid.setAttribute('data-n', String(tiles.length));
+                tiles.forEach(function (item) {
                     var el = document.createElement('div');
-                    el.className = 'jb-ls-tile' + (t.lv ? ' is-' + t.lv : '');
+                    el.className = 'jb-ls-tile' + (item.lv ? ' is-' + item.lv : '');
                     el.setAttribute('role', 'listitem');
-                    el.setAttribute('data-k', t.k);
-                    if (t.t) {
-                        el.title = t.t;
+                    el.setAttribute('data-k', item.k);
+                    if (item.t) {
+                        el.title = item.t;
                     }
                     var k = document.createElement('span');
                     k.className = 'jb-ls-k';
-                    k.textContent = t.l;
+                    k.textContent = item.l;
                     var v = document.createElement('span');
                     v.className = 'jb-ls-v';
-                    v.textContent = t.v;
+                    v.textContent = item.v;
                     el.appendChild(k);
                     el.appendChild(v);
-                    if (num(t.p)) {
+                    if (num(item.p)) {
                         var bar = document.createElement('i');
                         bar.className = 'jb-ls-bar';
-                        bar.style.setProperty('--p', Math.max(2, Math.round(t.p)) + '%');
+                        bar.style.setProperty('--p', Math.max(2, Math.round(item.p)) + '%');
                         el.appendChild(bar);
                     }
                     grid.appendChild(el);
@@ -2677,10 +2762,10 @@
                 return;
             }
             var now = new Date();
-            var lang = html.lang || navigator.language || 'en';
+            var loc = resolveLocale();
             try {
-                bar.querySelector('.jb-k-clock').textContent = now.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' });
-                bar.querySelector('.jb-k-date').textContent = now.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' });
+                bar.querySelector('.jb-k-clock').textContent = now.toLocaleTimeString(loc, clockOpts());
+                bar.querySelector('.jb-k-date').textContent = now.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long' });
             } catch (e) {
                 bar.querySelector('.jb-k-clock').textContent = now.toTimeString().slice(0, 5);
             }

@@ -102,30 +102,43 @@ html body .tabulator .tabulator-header .tabulator-frozen {
 
 // --- Sticky headers for standard tables / bootgrid inside content boxes ---
 @media (min-width: 768px) {
-  html:not(.jb-no-tabletools) body .page-content-main .content-box > table.table > thead > tr > th,
-  html:not(.jb-no-tabletools) body .page-content-main section > table.table > thead > tr > th,
-  html:not(.jb-no-tabletools) body .page-content-main .content-box .table-responsive > table.table > thead > tr > th,
-  html:not(.jb-no-tabletools) body .page-content-main .content-box table.bootgrid-table > thead > tr > th {
+  // Only top-level data tables that scroll with the page. Never form tables, never nested tables,
+  // never tables inside scroll containers (.table-responsive scrolls only on small screens).
+  html:not(.jb-no-tabletools) body .page-content-main .content-box > table.table:not(.opnsense_standard_table_form):not(.table-responsive) > thead > tr > :is(th, td),
+  html:not(.jb-no-tabletools) body .page-content-main section > table.table:not(.opnsense_standard_table_form):not(.table-responsive) > thead > tr > :is(th, td) {
     position: sticky;
     top: var(--jb-head-h);
     z-index: 3;
     background-color: var(--jb-solid);
     box-shadow: inset 0 -1px 0 var(--jb-border-strong);
   }
-  // section headers of settings forms are part of the header row; keep them opaque as well
-  html:not(.jb-no-tabletools) body .page-content-main .content-box .table-responsive > table.opnsense_standard_table_form > thead > tr > th {
-    background-color: var(--jb-solid);
-  }
-  html body .page-content-main .modal table.table > thead > tr > th,
-  html body .page-content-main .modal table.bootgrid-table > thead > tr > th,
-  html body .grid-stack-item-content table.table > thead > tr > th,
-  html body .widget-content table.table > thead > tr > th {
+  // Form tables, nested tables, bootgrid tables, tables in scroll wrappers, modals and widgets: never sticky.
+  // Same ancestor chain plus extra classes/:not() so these resets beat the older sticky rules on specificity.
+  html:not(.jb-no-tabletools) body .page-content-main .content-box table.table.opnsense_standard_table_form:not(.jb-sticky-ok) > thead > tr > :is(th, td),
+  html:not(.jb-no-tabletools) body .page-content-main section table.table.opnsense_standard_table_form:not(.jb-sticky-ok) > thead > tr > :is(th, td),
+  html:not(.jb-no-tabletools) body .page-content-main .content-box > table.table.table-responsive:not(.jb-sticky-ok) > thead > tr > :is(th, td),
+  html:not(.jb-no-tabletools) body .page-content-main section > table.table.table-responsive:not(.jb-sticky-ok) > thead > tr > :is(th, td),
+  html:not(.jb-no-tabletools) body .page-content-main .content-box table.table table.table:not(.jb-sticky-ok) > thead > tr > :is(th, td),
+  html:not(.jb-no-tabletools) body .page-content-main section table.table table.table:not(.jb-sticky-ok) > thead > tr > :is(th, td),
+  html:not(.jb-no-tabletools) body .page-content-main .content-box table table:not(.jb-sticky-ok) > thead > tr > :is(th, td),
+  html:not(.jb-no-tabletools) body .page-content-main .content-box table.table.bootgrid-table:not(.jb-sticky-ok) > thead > tr > :is(th, td),
+  html:not(.jb-no-tabletools) body .page-content-main .content-box .table-responsive > table.table:not(.jb-sticky-ok) > thead > tr > :is(th, td),
+  html:not(.jb-no-tabletools) body .page-content-main .content-box [style*="overflow"] table.table:not(.jb-sticky-ok) > thead > tr > :is(th, td),
+  html:not(.jb-no-tabletools) body .page-content-main .modal table.table:not(.jb-sticky-ok) > thead > tr > :is(th, td),
+  html body .grid-stack-item-content table > thead > tr > :is(th, td),
+  html body .widget-content table > thead > tr > :is(th, td) {
     position: static;
     top: auto;
     box-shadow: none;
   }
+  // Tabulator header sticks to the top of the Tabulator itself (see _jb-features.scss).
   html:not(.jb-no-tabletools) body .page-content-main .tabulator > .tabulator-header {
+    top: 0;
+    background-color: var(--jb-solid);
     box-shadow: 0 1px 0 var(--jb-border-strong);
+  }
+  html:not(.jb-no-tabletools) body .page-content-main .tabulator > .tabulator-header .tabulator-col.tabulator-frozen {
+    background-color: var(--jb-solid);
   }
 }
 

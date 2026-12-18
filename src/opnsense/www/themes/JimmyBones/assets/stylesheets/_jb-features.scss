@@ -329,9 +329,11 @@ html body .page-content-main .tabulator { overflow: clip; }
 html body .content-box:has(.open > .dropdown-menu, .dropdown-menu.show, .bootstrap-select.open, .tokenize-dropdown, .datepicker-dropdown),
 html body .page-content-main .tabulator:has(.open > .dropdown-menu, .bootstrap-select.open) { overflow: visible; }
 @media (min-width: 768px) {
+  /* top: 0, not --jb-head-h: .tabulator is its own containing block (overflow + transform),
+     so a 62px offset would push the header down over the first rows (e.g. IDS rulesets). */
   html:not(.jb-no-tabletools) body .page-content-main .tabulator > .tabulator-header {
     position: sticky;
-    top: var(--jb-head-h);
+    top: 0;
     z-index: 6;
     background: var(--jb-solid);
     box-shadow: 0 1px 0 var(--jb-border);

@@ -32,7 +32,11 @@ for SCRIPT in "${ROOT}"/+*; do
 done
 
 echo ">>> Building the package"
-(cd "${DIR}" && make package PLUGIN_DEVEL= > /dev/null)
+if [ -x /usr/local/bin/php ]; then
+	(cd "${DIR}" && make package PLUGIN_DEVEL= > /dev/null)
+else
+	(cd "${DIR}" && make package PLUGIN_DEVEL= PLUGIN_PHP=none PLUGIN_PYTHON=none > /dev/null)
+fi
 
 mkdir -p "${OUT}"
 cp "${DIR}"/work/pkg/*.pkg "${OUT}/"

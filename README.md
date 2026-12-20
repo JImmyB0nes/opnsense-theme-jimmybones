@@ -12,7 +12,7 @@
 [![GitHub](https://img.shields.io/badge/GitHub-JImmyB0nes-181717?logo=github)](https://github.com/JImmyB0nes/opnsense-theme-jimmybones)
 [![Forgejo Mirror](https://img.shields.io/badge/Forgejo-mirror-F05032?logo=forgejo&logoColor=white)](https://git.jimmybones.de/jimmybones/opnsense-theme-jimmybones)
 
-<img src="screenshots/dashboard.png" alt="JimmyBones dashboard in the Ember dark palette" width="100%">
+<img src="screenshots/dashboard-v2.png" alt="JimmyBones dashboard in the Ember dark palette" width="100%">
 
 <sub>Dashboard · Ember dark palette · v1.13.0</sub>
 
@@ -47,8 +47,8 @@ All screenshots are rendered from the real compiled **v1.13.0** CSS on OPNsense 
 
 <table>
   <tr>
-    <td width="50%"><img src="screenshots/dashboard.png" alt="Dashboard in Ember dark"><br><sub><b>Dark</b> — Ember (anthracite) with the live header and the Arrange button</sub></td>
-    <td width="50%"><img src="screenshots/dashboard-light.png" alt="Dashboard in light mode"><br><sub><b>Light</b> — JimmyBonesLight</sub></td>
+    <td width="50%"><img src="screenshots/dashboard-v2.png" alt="Dashboard in Ember dark"><br><sub><b>Dark</b> — Ember (anthracite) with the live header and the Arrange button</sub></td>
+    <td width="50%"><img src="screenshots/dashboard-light-v2.png" alt="Dashboard in light mode"><br><sub><b>Light</b> — JimmyBonesLight</sub></td>
   </tr>
 </table>
 
@@ -56,9 +56,9 @@ All screenshots are rendered from the real compiled **v1.13.0** CSS on OPNsense 
 
 <table>
   <tr>
-    <td width="33%"><img src="screenshots/dashboard.png" alt="Ember palette"><br><sub><b>Ember</b> — warm anthracite</sub></td>
-    <td width="33%"><img src="screenshots/dashboard-glass.png" alt="Glass palette"><br><sub><b>Glass</b> — deep slate, translucent panels, ambient glow</sub></td>
-    <td width="33%"><img src="screenshots/dashboard-carbon.png" alt="Carbon palette"><br><sub><b>Carbon</b> — pure black, flat</sub></td>
+    <td width="33%"><img src="screenshots/dashboard-v2.png" alt="Ember palette"><br><sub><b>Ember</b> — warm anthracite</sub></td>
+    <td width="33%"><img src="screenshots/dashboard-glass-v2.png" alt="Glass palette"><br><sub><b>Glass</b> — deep slate, translucent panels, ambient glow</sub></td>
+    <td width="33%"><img src="screenshots/dashboard-carbon-v2.png" alt="Carbon palette"><br><sub><b>Carbon</b> — pure black, flat</sub></td>
   </tr>
 </table>
 
@@ -67,11 +67,11 @@ All screenshots are rendered from the real compiled **v1.13.0** CSS on OPNsense 
 <table>
   <tr>
     <td width="50%"><img src="screenshots/login.png" alt="Login page"><br><sub><b>Login</b> — greeting, 24-hour clock, host pill and the symmetric status grid (WAN / Gateways / Uptime / Firmware + Load / RAM / Disk)</sub></td>
-    <td width="50%"><img src="screenshots/liveview.png" alt="Firewall Live View"><br><sub><b>Firewall → Log Files → Live View</b> — row tints with accent stripes, BLOCK / PASS / MATCH / NAT labels, full timestamps and filter chips</sub></td>
+    <td width="50%"><img src="screenshots/liveview-v2.png" alt="Firewall Live View"><br><sub><b>Firewall → Log Files → Live View</b> — row tints with accent stripes, BLOCK / PASS / MATCH / NAT labels, full timestamps and filter chips</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="screenshots/rules.png" alt="Firewall rules"><br><sub><b>Firewall rules</b> — sticky header, colour-coded actions, accent-aware selection, rules submenu</sub></td>
-    <td width="50%"><img src="screenshots/settings.png" alt="Theme settings"><br><sub><b>System → Settings → JimmyBones Theme</b> — palettes, accents, schedule, density, language, clock, features, logos and the © JimmyBones.de footer</sub></td>
+    <td width="50%"><img src="screenshots/rules-v2.png" alt="Firewall rules"><br><sub><b>Firewall rules</b> — sticky header, colour-coded actions, accent-aware selection, rules submenu</sub></td>
+    <td width="50%"><img src="screenshots/settings-v2.png" alt="Theme settings"><br><sub><b>System → Settings → JimmyBones Theme</b> — palettes, accents, schedule, density, language, clock, features, logos and the © JimmyBones.de footer</sub></td>
   </tr>
   <tr>
     <td width="50%" align="center"><img src="screenshots/mobile.png" alt="Mobile dashboard" width="300"><br><sub><b>Mobile</b> — phone layout with overview tiles (390 × 844)</sub></td>

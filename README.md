@@ -156,8 +156,8 @@ menu):
 fetch -qo - https://raw.githubusercontent.com/JImmyB0nes/opnsense-theme-jimmybones/packages/install.sh | sh
 ```
 
-The script adds the repository (`/usr/local/etc/pkg/repos/jimmybones.conf`) and its public signing key
-(`/usr/local/etc/pkg/keys/jimmybones-repository.pub`).
+The script adds the repository (`/usr/local/etc/pkg/repos/jimmybones.conf`) and, once the repository is
+signed, its public signing key (`/usr/local/etc/pkg/keys/jimmybones-repository.pub`).
 
 **2. Install the plugin** under **System → Firmware → Plugins** (`os-theme-jimmybones`), or on the shell:
 
@@ -293,7 +293,8 @@ A Forgejo Actions workflow ([`.forgejo/workflows/ci.yml`](.forgejo/workflows/ci.
 
 The GitHub workflow [`.github/workflows/packages.yml`](.github/workflows/packages.yml) builds the package in a
 FreeBSD VM with the official OPNsense plugin framework ([`packaging/build.sh`](packaging/build.sh)), signs the
-repository catalog ([`packaging/sign.sh`](packaging/sign.sh)), checks it with `pkg` and publishes it on the
+repository catalog ([`packaging/sign.sh`](packaging/sign.sh)) when a signing key is set, checks it with `pkg`
+and publishes it on the
 [`packages`](https://github.com/JImmyB0nes/opnsense-theme-jimmybones/tree/packages) branch. The package is
 built with `PLUGIN_NO_ABI`, so one package serves every OPNsense version.
 
@@ -303,8 +304,13 @@ built with `PLUGIN_NO_ABI`, so one package serves every OPNsense version.
   changed but the version did not, the workflow fails on purpose: firewalls only update to a higher version.
 - **Run workflow** under **Actions → Package repository** publishes the current state again.
 
-**One-time setup of the signing key.** The private key signs every release and stays secret: it lives only in
-a GitHub secret and in your own backup, never in the repository.
+**Signing (recommended).** Without the `PKG_SIGNING_KEY` secret the workflow publishes an unsigned repository
+(with a warning): packages still come over HTTPS from GitHub, but `pkg` cannot check that they were built by
+you. With the secret set, every release is signed. Firewalls that added the unsigned repository keep working
+after the switch; running the repository installer once more turns on signature checks there.
+
+The private key stays secret: it lives only in a GitHub secret and in your own backup, never in the
+repository. One-time setup:
 
 1. Create the key on any machine with OpenSSL (the firewall works too):
 
@@ -313,8 +319,9 @@ a GitHub secret and in your own backup, never in the repository.
    cat jimmybones-repository.key
    ```
 
-2. On GitHub open **Settings → Secrets and variables → Actions → New repository secret**, name it
-   `PKG_SIGNING_KEY` and paste the whole output including the `BEGIN` and `END` lines.
+2. On GitHub open **Settings → Secrets and variables → Actions**, tab **Secrets**, and click
+   **New repository secret** (not an environment secret, not a variable). Name it `PKG_SIGNING_KEY` and paste
+   the whole output including the `BEGIN` and `END` lines.
 3. Keep `jimmybones-repository.key` in a safe place (for example your password manager) and delete it from the
    machine you created it on.
 4. Start the first release under **Actions → Package repository → Run workflow**.

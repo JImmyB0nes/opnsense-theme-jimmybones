@@ -1,6 +1,6 @@
 <model>
     <mount>//OPNsense/JimmyBones</mount>
-    <version>1.4.0</version>
+    <version>1.5.0</version>
     <description>JimmyBones theme settings</description>
     <items>
         <livebar type="BooleanField"><Default>1</Default><Required>Y</Required></livebar>
@@ -24,6 +24,10 @@
         <pending type="BooleanField"><Default>1</Default><Required>Y</Required></pending>
         <favstatus type="BooleanField"><Default>1</Default><Required>Y</Required></favstatus>
         <ls_lanonly type="BooleanField"><Default>1</Default><Required>Y</Required></ls_lanonly>
+        <alerts type="BooleanField"><Default>1</Default><Required>Y</Required></alerts>
+        <logtools type="BooleanField"><Default>1</Default><Required>Y</Required></logtools>
+        <zebra type="BooleanField"><Default>1</Default><Required>Y</Required></zebra>
+        <updatecheck type="BooleanField"><Default>1</Default><Required>Y</Required></updatecheck>
         <loginmood type="BooleanField"><Default>1</Default><Required>Y</Required></loginmood>
         <variant type="OptionField">
             <Default>ember</Default>

@@ -1,0 +1,45 @@
+<metadata>
+    <jbtoptalkers>
+        <filename>JbTopTalkers.js</filename>
+        <link>/ui/diagnostics/traffic</link>
+        <endpoints>
+            <endpoint>/api/diagnostics/traffic/*</endpoint>
+        </endpoints>
+        <translations>
+            <title>Top Talkers</title>
+            <idle>No traffic right now.</idle>
+            <error>Traffic data is not available.</error>
+            <hosts>{n} active hosts</hosts>
+        </translations>
+    </jbtoptalkers>
+    <jbvpn>
+        <filename>JbVpn.js</filename>
+        <endpoints>
+            <endpoint>/api/wireguard/service/*</endpoint>
+            <endpoint>/api/openvpn/service/*</endpoint>
+            <endpoint>/api/ipsec/sessions/*</endpoint>
+        </endpoints>
+        <translations>
+            <title>VPN Overview</title>
+            <none>No VPN tunnels are configured.</none>
+            <online>online</online>
+            <offline>offline</offline>
+            <handshake>handshake {t} ago</handshake>
+            <never>no handshake yet</never>
+        </translations>
+    </jbvpn>
+    <jbdevices>
+        <filename>JbDevices.js</filename>
+        <link>/ui/diagnostics/interface/arp</link>
+        <endpoints>
+            <endpoint>/api/diagnostics/interface/*</endpoint>
+        </endpoints>
+        <translations>
+            <title>Network Devices</title>
+            <search>Filter devices…</search>
+            <none>No devices found.</none>
+            <unknown>Unknown device</unknown>
+            <devices>{n} devices</devices>
+        </translations>
+    </jbdevices>
+</metadata>

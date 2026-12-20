@@ -149,3 +149,17 @@ jobs:
           git commit -q -m "os-theme-jimmybones ${{ steps.prep.outputs.version }}"
           git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" packages
           echo "Published os-theme-jimmybones ${{ steps.prep.outputs.version }}"
+
+      - name: Attach the package to the GitHub release
+        if: steps.prep.outputs.skip != 'true' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.prep.outputs.version }}
+        run: |
+          set -eu
+          TAG="v${VERSION}"
+          if ! gh release view "${TAG}" > /dev/null 2>&1; then
+            gh release create "${TAG}" --target "${GITHUB_SHA}" --title "JimmyBones Theme ${TAG}" \
+              --notes "os-theme-jimmybones ${VERSION}. Install it from the package repository, see the README."
+          fi
+          gh release upload "${TAG}" .ci/feed/repo/os-theme-jimmybones-"${VERSION}".pkg --clobber

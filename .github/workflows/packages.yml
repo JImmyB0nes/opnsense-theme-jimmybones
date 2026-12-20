@@ -61,6 +61,14 @@ jobs:
               exit 1
             fi
           fi
+          if [ "${SKIP}" = "false" ] && [ "${PUBLISH}" = "true" ] && [ -z "${SIGNING_KEY}" ]; then
+            if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+              echo "::error::The repository secret PKG_SIGNING_KEY is missing. See 'Package repository' in the README."
+              exit 1
+            fi
+            echo "::warning::Nothing was published: the repository secret PKG_SIGNING_KEY is missing. See 'Package repository' in the README."
+            SKIP=true
+          fi
           echo "skip=${SKIP}" >> "$GITHUB_OUTPUT"
           [ "${SKIP}" = "true" ] && exit 0
 

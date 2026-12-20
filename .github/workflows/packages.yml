@@ -1,0 +1,134 @@
+name: Package repository
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'Makefile'
+      - 'pkg-descr'
+      - '+*'
+      - 'packaging/**'
+      - '.github/workflows/packages.yml'
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'Makefile'
+      - 'pkg-descr'
+      - '+*'
+      - 'packaging/**'
+      - '.github/workflows/packages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: package-repository-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare
+        id: prep
+        env:
+          SIGNING_KEY: ${{ github.event_name != 'pull_request' && secrets.PKG_SIGNING_KEY || '' }}
+          PUBLISH: ${{ github.event_name != 'pull_request' }}
+        run: |
+          set -eu
+          VERSION=$(sed -n 's/^PLUGIN_VERSION=[[:space:]]*//p' Makefile | tr -d '[:space:]')
+          SOURCE=$(git ls-tree -r HEAD -- src Makefile pkg-descr '+POST_INSTALL.post' '+POST_DEINSTALL.post' | sha256sum | cut -d' ' -f1)
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "source=${SOURCE}" >> "$GITHUB_OUTPUT"
+          echo "Version ${VERSION}, source ${SOURCE}"
+
+          SKIP=false
+          if [ "${PUBLISH}" = "true" ] && git fetch -q --depth 1 origin packages 2> /dev/null; then
+            OLD=$(git show FETCH_HEAD:source.txt 2> /dev/null || true)
+            OLD_VERSION=$(printf '%s\n' "${OLD}" | sed -n 's/^version=//p')
+            OLD_SOURCE=$(printf '%s\n' "${OLD}" | sed -n 's/^source=//p')
+            if [ "${OLD_VERSION}" = "${VERSION}" ] && [ "${OLD_SOURCE}" = "${SOURCE}" ] && [ "${GITHUB_EVENT_NAME}" != "workflow_dispatch" ]; then
+              echo "Version ${VERSION} is already published. Nothing to do."
+              SKIP=true
+            elif [ "${OLD_VERSION}" = "${VERSION}" ] && [ "${OLD_SOURCE}" != "${SOURCE}" ]; then
+              echo "::error::The plugin changed but PLUGIN_VERSION is still ${VERSION}. Raise PLUGIN_VERSION in the Makefile, otherwise firewalls will not update."
+              exit 1
+            fi
+          fi
+          echo "skip=${SKIP}" >> "$GITHUB_OUTPUT"
+          [ "${SKIP}" = "true" ] && exit 0
+
+          mkdir -p .ci
+          umask 077
+          if [ "${PUBLISH}" = "true" ]; then
+            if [ -z "${SIGNING_KEY}" ]; then
+              echo "::error::The repository secret PKG_SIGNING_KEY is missing. See 'Package repository' in the README."
+              exit 1
+            fi
+            printf '%s\n' "${SIGNING_KEY}" > .ci/signing.key
+          else
+            echo "Pull request: signing with a throwaway test key"
+            openssl genrsa -out .ci/signing.key 4096 2> /dev/null
+          fi
+          openssl pkey -in .ci/signing.key -noout
+          openssl pkey -in .ci/signing.key -pubout -out .ci/jimmybones-repository.pub
+          chmod 0644 .ci/jimmybones-repository.pub
+
+      - name: Build and sign on FreeBSD
+        if: steps.prep.outputs.skip != 'true'
+        uses: vmactions/freebsd-vm@v1
+        with:
+          release: '14.3'
+          usesh: true
+          copyback: true
+          prepare: |
+            pkg install -y git
+          run: |
+            set -eu
+            sh packaging/build.sh .ci/dist
+            sh packaging/sign.sh .ci/feed/repo .ci/dist .ci/signing.key .ci/jimmybones-repository.pub
+            rm -f .ci/signing.key
+
+      - name: Assemble the repository branch
+        if: steps.prep.outputs.skip != 'true'
+        run: |
+          set -eu
+          rm -f .ci/signing.key
+          cp packaging/install.sh packaging/jimmybones.conf .ci/jimmybones-repository.pub .ci/feed/
+          cp packaging/feed-README.md .ci/feed/README.md
+          printf 'version=%s\nsource=%s\ncommit=%s\n' "${{ steps.prep.outputs.version }}" \
+            "${{ steps.prep.outputs.source }}" "${GITHUB_SHA}" > .ci/feed/source.txt
+          find .ci/feed -type f | sort
+          if grep -rl 'PRIVATE KEY' .ci/feed; then
+            echo "::error::A private key ended up in the repository output."
+            exit 1
+          fi
+
+      - name: Upload the package
+        if: steps.prep.outputs.skip != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: os-theme-jimmybones-${{ steps.prep.outputs.version }}
+          path: .ci/feed/repo/os-theme-jimmybones-*.pkg
+          if-no-files-found: error
+
+      - name: Publish to the packages branch
+        if: steps.prep.outputs.skip != 'true' && github.event_name != 'pull_request'
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          cd .ci/feed
+          git init -q -b packages
+          git config user.name 'JimmyBones'
+          git config user.email '${{ github.repository_owner }}@users.noreply.github.com'
+          git add -A
+          git commit -q -m "os-theme-jimmybones ${{ steps.prep.outputs.version }}"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" packages
+          echo "Published os-theme-jimmybones ${{ steps.prep.outputs.version }}"

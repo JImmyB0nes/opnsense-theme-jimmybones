@@ -4,7 +4,7 @@
     var DARK_DIR = '/themes/JimmyBones/';
     var LIGHT_DIR = '/themes/JimmyBonesLight/';
     var STORE_KEY = 'jimmybones-mode';
-    var BUILD_ID = '2806251412';
+    var BUILD_ID = '3739075850';
     var CUSTOM = '/ui/themes/JimmyBones/build/custom/';
     var IMAGES = '/ui/themes/JimmyBones/build/images/';
     var SET_KEY = 'jimmybones-settings';
@@ -174,6 +174,10 @@
             exitWall: 'Exit wall mode',
             wallTitle: 'Wall mode: full screen, no menu, stays awake',
             wallMode: 'Wall mode',
+            arrange: 'Arrange',
+            arrangeTitle: 'Arrange tiles: close gaps and stack them neatly',
+            arrangedSave: 'Tiles arranged. Click Save to keep this layout.',
+            arrangedNone: 'Tiles are already arranged',
             overview: 'Overview',
             tileCpu: 'CPU',
             tileMem: 'Memory',
@@ -283,6 +287,10 @@
             exitWall: 'Wandmodus beenden',
             wallTitle: 'Wandmodus: Vollbild, ohne Menü, Bildschirm bleibt aktiv',
             wallMode: 'Wandmodus',
+            arrange: 'Anordnen',
+            arrangeTitle: 'Kacheln anordnen: Lücken schließen und sauber stapeln',
+            arrangedSave: 'Kacheln angeordnet. Mit Speichern bleibt das Layout erhalten.',
+            arrangedNone: 'Kacheln sind bereits angeordnet',
             overview: 'Übersicht',
             tileCpu: 'CPU',
             tileMem: 'RAM',
@@ -2925,6 +2933,168 @@
         }
     }
 
+    var ARRANGE_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" ' +
+        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/>' +
+        '<rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/>' +
+        '<rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>';
+    function arrangeUnit(nodes, cols) {
+        var minW = cols;
+        nodes.forEach(function (n) {
+            minW = Math.min(minW, Math.max(n.w || 1, 1));
+        });
+        var best = cols;
+        for (var d = 1; d <= cols; d++) {
+            if (cols % d === 0 && d * 4 >= cols && Math.abs(d - minW) < Math.abs(best - minW)) {
+                best = d;
+            }
+        }
+        return best;
+    }
+    function arrangePlan(nodes, cols) {
+        var unit = arrangeUnit(nodes, cols);
+        var lanes = cols / unit;
+        var sky = [];
+        for (var i = 0; i < lanes; i++) {
+            sky.push(0);
+        }
+        return nodes.slice().sort(function (a, b) {
+            return a.y - b.y || a.x - b.x;
+        }).map(function (n) {
+            var span = Math.min(Math.max(Math.round((n.w || 1) / unit), 1), lanes);
+            var h = Math.max(n.h || 1, 1);
+            var bl = 0, by = -1;
+            for (var l = 0; l + span <= lanes; l++) {
+                var y = 0;
+                for (var k = l; k < l + span; k++) {
+                    y = Math.max(y, sky[k]);
+                }
+                if (by < 0 || y < by) {
+                    bl = l;
+                    by = y;
+                }
+            }
+            for (var j = bl; j < bl + span; j++) {
+                sky[j] = by + h;
+            }
+            return { node: n, x: bl * unit, y: by, w: span * unit, h: h };
+        });
+    }
+    function arrangeStable(nodes, cols) {
+        var cur = nodes.map(function (n) {
+            return { ref: n, x: n.x, y: n.y, w: n.w, h: n.h };
+        });
+        var plan = null;
+        for (var round = 0; round < 6; round++) {
+            plan = arrangePlan(cur, cols);
+            var same = plan.every(function (p) {
+                return p.node.x === p.x && p.node.y === p.y && p.node.w === p.w;
+            });
+            if (same) {
+                break;
+            }
+            cur = plan.map(function (p) {
+                return { ref: p.node.ref, x: p.x, y: p.y, w: p.w, h: p.h };
+            });
+        }
+        return plan.map(function (p) {
+            return { node: p.node.ref, x: p.x, y: p.y, w: p.w };
+        });
+    }
+    function arrangeGrid() {
+        var g = document.querySelector('.page-content-main .grid-stack');
+        var gs = g && g.gridstack;
+        if (!gs || !gs.engine || typeof gs.update !== 'function') {
+            return null;
+        }
+        var nodes = gs.engine.nodes.filter(function (n) {
+            return n && n.el;
+        });
+        var cols = gs.getColumn();
+        var plan = arrangeStable(nodes, cols);
+        var changed = plan.some(function (p) {
+            return p.node.x !== p.x || p.node.y !== p.y || p.node.w !== p.w;
+        });
+        if (!changed) {
+            return false;
+        }
+        var off = 0;
+        nodes.forEach(function (n) {
+            off = Math.max(off, n.y + n.h);
+        });
+        off += 10;
+        gs.batchUpdate();
+        try {
+            plan.forEach(function (p) {
+                gs.update(p.node.el, { x: p.x, y: off + p.y, w: p.w });
+            });
+            plan.forEach(function (p) {
+                gs.update(p.node.el, { x: p.x, y: p.y });
+            });
+        } finally {
+            gs.batchUpdate(false);
+        }
+        return true;
+    }
+    function initArrange() {
+        function addButton() {
+            if (document.getElementById('jb-arrange-btn')) {
+                return;
+            }
+            var edit = document.getElementById('edit-grid');
+            if (!edit || !edit.parentNode || !edit.parentNode.parentNode) {
+                return;
+            }
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.id = 'jb-arrange-btn';
+            b.className = 'btn btn-default jb-kiosk-btn jb-arrange-btn';
+            b.title = t('arrangeTitle');
+            b.setAttribute('aria-label', b.title);
+            b.innerHTML = ARRANGE_SVG + '<span>' + t('arrange') + '</span>';
+            b.addEventListener('click', function () {
+                var r = null;
+                try {
+                    r = arrangeGrid();
+                } catch (e) {
+                    r = null;
+                }
+                b.blur();
+                if (r === null) {
+                    return;
+                }
+                if (!r) {
+                    toast(t('arrangedNone'), 'info');
+                    return;
+                }
+                var save = document.getElementById('save-grid');
+                if (save) {
+                    if (window.jQuery) {
+                        window.jQuery(save).show();
+                    } else {
+                        save.style.display = '';
+                    }
+                }
+                toast(t('arrangedSave'), 'success');
+                window.dispatchEvent(new Event('resize'));
+            });
+            var kiosk = document.getElementById('jb-kiosk-btn');
+            if (kiosk && kiosk.parentNode === edit.parentNode.parentNode) {
+                kiosk.parentNode.insertBefore(b, kiosk.nextSibling);
+            } else {
+                edit.parentNode.parentNode.insertBefore(b, edit.parentNode);
+            }
+        }
+        var tries = 0;
+        (function wait() {
+            if (document.getElementById('edit-grid') || tries > 20) {
+                addButton();
+                return;
+            }
+            tries++;
+            setTimeout(wait, 150);
+        })();
+    }
+
     var tiles = null;
     var TILE_DEF = [
         ['cpu', t('tileCpu'), 'cpu'], ['mem', t('tileMem'), 'memory'], ['wan', t('tileWan'), 'traffic'], ['gw', t('tileGw'), 'gateways'],
@@ -3064,6 +3234,7 @@
         document.documentElement.classList.add('jb-dash');
         initCollapse(grid);
         initKiosk();
+        initArrange();
         initTiles(grid);
     }
 

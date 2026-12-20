@@ -743,3 +743,60 @@ html body table.table td > .btn-xs {
   padding: 2px 4px;
   margin: 0 1px;
 }
+
+html body .page-head .navbar-right .navbar-text:has(> #system_status) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin: 14px 6px 0 !important;
+  padding: 0;
+  border-radius: 999px;
+  background: rgba($jb-ink, 0.06);
+  border: 1px solid var(--jb-border);
+  line-height: 1;
+}
+html body .page-head .navbar-right .navbar-text > #system_status {
+  display: block;
+  font-size: 11px;
+  line-height: 1;
+}
+html body .page-head .navbar-right .navbar-text > #system_status:not(.text-success):not(.text-danger):not(.text-warning) { color: var(--jb-text-muted); }
+
+html body .page-content-head .btn-group-container {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  vertical-align: middle;
+}
+html body .page-content-head .btn-group-container > .btn,
+html body .page-content-head .btn-group-container > .btn-group > .btn {
+  height: 34px;
+  min-height: 34px;
+  margin: 0;
+}
+html body .page-content-head .btn-group-container > .jb-kiosk-btn { margin-right: 0; }
+html body .page-content-head .btn-group-container > .btn-group {
+  display: inline-flex;
+  gap: 6px;
+  float: none;
+}
+html body .page-content-head .btn-group-container > .btn-group > .btn {
+  float: none;
+  width: 38px;
+  padding: 0;
+  margin-left: 0 !important;
+  border-radius: 999px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+html body .page-content-head .btn-group-container > #save-grid {
+  width: auto;
+  min-width: 70px;
+  padding: 0 16px;
+  margin: 0;
+}
+html body .page-content-head .btn-group-container > #save-grid[style*="display: none"] { display: none !important; }

@@ -109,7 +109,8 @@ All screenshots are rendered from the real compiled **v1.13.0** CSS on OPNsense 
   and a status colour in the widget header
 - **Dashboard:** collapse any widget to its header (click the arrow or double-click the title, remembered per
   browser), a **wall mode** for a monitor (full screen, no menu, large clock, keeps the screen awake, Esc to leave,
-  bookmarkable as `/#kiosk`), numbers that count up smoothly, and overview tiles for CPU, memory, WAN, gateways,
+  bookmarkable as `/#kiosk`), an **Arrange** button that closes the gaps between the widgets and lines them up on even
+  columns (click Save to keep the new layout), numbers that count up smoothly, and overview tiles for CPU, memory, WAN, gateways,
   disk, uptime and states on phones
 - **Status dots in the menu** for available firmware updates and for gateways that are degraded or offline
 - **Toast notifications** for "Saved", "Changes applied" and errors. Input errors appear without a modal

@@ -16,6 +16,18 @@ rm -rf "${REPO}"
 mkdir -p "${REPO}"
 cp "${PKGS}"/*.pkg "${REPO}/"
 
+for PACKAGE in "${REPO}"/*.pkg; do
+	echo ">>> $(pkg query -F "${PACKAGE}" '%n %v, origin %o, abi %q')"
+	MANIFEST=$(pkg info -R -F "${PACKAGE}")
+	for NEED in 'jimmybones.php apply' 'run_migrations.php' 'jimmybones-status.json'; do
+		if ! printf '%s\n' "${MANIFEST}" | grep -q "${NEED}"; then
+			echo "Package scripts are missing: ${NEED}" >&2
+			exit 1
+		fi
+	done
+	echo ">>> $(printf '%s\n' "${MANIFEST}" | grep -c '/usr/local/') files, package scripts OK"
+done
+
 echo ">>> Signing the repository catalog"
 pkg repo -q "${REPO}" "rsa:${KEY}"
 for ARCHIVE in packagesite data; do

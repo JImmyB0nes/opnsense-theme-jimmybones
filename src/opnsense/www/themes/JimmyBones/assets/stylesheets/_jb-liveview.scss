@@ -1,6 +1,3 @@
-// JimmyBones 1.13: Firewall Live View polish (#livelog-table & .filters-bar)
-
-// --- Filter / Templates / Options bar ---
 html body .filters-bar {
   gap: 1.5rem;
   min-height: 0;
@@ -83,10 +80,7 @@ html body .filters-bar {
     }
   }
 }
-
-// --- Live View table (#livelog-table) ---
 html body #livelog-table {
-  // Refined translucent row tints + crisp left accent bar instead of heavy solid fills
   .tabulator-row.fw-block {
     background: rgba(255, 90, 79, if($jb-light, 0.06, 0.075)) !important;
     box-shadow: inset 3px 0 0 var(--jb-danger);
@@ -107,8 +101,6 @@ html body #livelog-table {
     box-shadow: inset 3px 0 0 var(--jb-info);
     &:hover { background: rgba(79, 168, 240, if($jb-light, 0.13, 0.14)) !important; }
   }
-
-  // Monospace + tabular numerals for timestamps, source & destination IP:port
   .tabulator-cell[tabulator-field="__timestamp__"],
   .tabulator-cell[tabulator-field="src"],
   .tabulator-cell[tabulator-field="dst"] {
@@ -117,8 +109,6 @@ html body #livelog-table {
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum" 1;
   }
-
-  // Styled action column with semantic dot & high-contrast label
   .tabulator-cell[tabulator-field="action"] {
     font-size: 11px;
     font-weight: 600;
@@ -151,10 +141,6 @@ html body #livelog-table {
     color: if($jb-light, #1d4ed8, var(--jb-info));
     &::before { background: var(--jb-info); }
   }
-
-  // Balanced column minimum widths on desktop so Interface, Protocol and full Time (with seconds) don't truncate
-  // Tabulator sets inline min-width on .tabulator-col, so !important is required on both
-  // header and body cells to keep column widths pixel-aligned.
   @media (min-width: 992px) {
     .tabulator-col[tabulator-field="interface"],
     .tabulator-cell[tabulator-field="interface"] { min-width: 102px !important; }

@@ -154,7 +154,6 @@ function jb_status()
         'status' => $result,
     ], JSON_UNESCAPED_SLASHES);
     if ($json === false) {
-        // Never overwrite the status file with an empty/corrupt payload.
         return;
     }
     jb_write(JB_STATUS, $json);

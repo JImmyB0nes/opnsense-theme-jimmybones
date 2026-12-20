@@ -1,12 +1,5 @@
 #!/bin/sh
 
-# Create the signed package repository from built packages and check that
-# pkg accepts it. Runs on OPNsense or plain FreeBSD.
-#
-#   sh packaging/sign.sh <repo dir> <package dir> [<private key> <public key>]
-#
-# Without a key the repository is created unsigned.
-
 set -eu
 
 REPO=${1:?usage: sign.sh <repo dir> <package dir> [<private key> <public key>]}

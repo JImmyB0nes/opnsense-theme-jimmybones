@@ -1,9 +1,5 @@
 #!/bin/sh
 
-# Add the signed JimmyBones package repository to OPNsense.
-#
-#   fetch -qo - https://raw.githubusercontent.com/JImmyB0nes/opnsense-theme-jimmybones/packages/install.sh | sh
-
 set -eu
 
 BASE_URL='https://raw.githubusercontent.com/JImmyB0nes/opnsense-theme-jimmybones/packages'

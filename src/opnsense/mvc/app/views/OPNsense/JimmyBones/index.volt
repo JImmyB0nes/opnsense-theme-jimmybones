@@ -275,3 +275,9 @@
 </div>
 
 {{ partial('layout_partials/base_apply_button', {'data_endpoint': '/api/jimmybones/settings/reconfigure', 'data_label': 'Save and apply'}) }}
+
+<div class="jb-copyright">
+    <span>JimmyBones Theme</span>
+    <span class="jb-copyright-sep" aria-hidden="true">·</span>
+    <span>&copy; <a href="https://jimmybones.de" target="_blank" rel="noopener noreferrer">JimmyBones.de</a></span>
+</div>

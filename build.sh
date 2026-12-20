@@ -77,8 +77,7 @@ update_build_id() {
       css_list="$css_list $f"
     fi
   done
-  # shellcheck disable=SC2086
-  bid=$(cat $css_list | cksum | cut -d' ' -f1)
+  bid=$(echo "$css_list" | xargs cat | cksum | cut -d' ' -f1)
   sed -i.bak "s/var BUILD_ID = '[^']*';/var BUILD_ID = '$bid';/" "$THEME/build/js/theme.js" && rm -f "$THEME/build/js/theme.js.bak"
   mkdir -p "$THEMES/JimmyBonesLight/build/js"
   cp "$THEME/build/js/theme.js" "$THEMES/JimmyBonesLight/build/js/theme.js"

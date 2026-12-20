@@ -4,7 +4,7 @@
     var DARK_DIR = '/themes/JimmyBones/';
     var LIGHT_DIR = '/themes/JimmyBonesLight/';
     var STORE_KEY = 'jimmybones-mode';
-    var BUILD_ID = '3110484154';
+    var BUILD_ID = '1033833643';
     var CUSTOM = '/ui/themes/JimmyBones/build/custom/';
     var IMAGES = '/ui/themes/JimmyBones/build/images/';
     var SET_KEY = 'jimmybones-settings';
@@ -137,6 +137,9 @@
             cpuTemp: 'CPU temp',
             cpuCores: '{n} CPU cores',
             ram: 'RAM',
+            diskK: 'Disk',
+            diskSpace: 'Disk space',
+            free: 'Free',
             disk: 'Disk',
             allNormal: 'All systems normal',
             problem1: '1 problem',
@@ -250,6 +253,9 @@
             cpuTemp: 'CPU-Temp.',
             cpuCores: '{n} CPU-Kerne',
             ram: 'RAM',
+            diskK: 'Disk',
+            diskSpace: 'Speicherplatz',
+            free: 'Frei',
             disk: 'Speicher',
             allNormal: 'Alle Systeme normal',
             problem1: '1 Problem',
@@ -475,7 +481,6 @@
             }
         }, 60);
     }
-    /* Display density: attribute on <html> (and <body> once available) so compact CSS applies before first paint */
     var DENSITY_PREVIEW = null;
     function densityValue(override) {
         var v = override !== undefined ? override : (DENSITY_PREVIEW !== null ? DENSITY_PREVIEW : (SETTINGS && SETTINGS.density));
@@ -643,7 +648,6 @@
                     } catch (e) { }
                 }
                 if (document.body && document.body.classList.contains('page-login') && loginCtx && !feat('loginstatus')) {
-                    // Remove a panel that was rendered from a stale cache before settings.json arrived.
                     var staleLs = loginCtx.content.parentNode && loginCtx.content.parentNode.querySelector('.jb-ls');
                     if (staleLs) {
                         staleLs.remove();
@@ -1125,7 +1129,6 @@
         try {
             return decodeURIComponent(value);
         } catch (e) {
-            // Malformed percent-encoding (e.g. "#interface=%E0%A4%A"): use the raw value.
             return value;
         }
     }
@@ -1536,6 +1539,32 @@
         }
         return out + '</svg>';
     }
+    function initUserChip() {
+        var el = document.querySelector('.page-head #menu_messages > .navbar-text');
+        if (!el || el.querySelector('.jb-av') || el.children.length) {
+            return;
+        }
+        var m = /^\s*([^@\s]+)@(\S+)\s*$/.exec(el.textContent || '');
+        if (!m) {
+            return;
+        }
+        el.classList.add('jb-userchip');
+        el.title = m[1] + '@' + m[2];
+        el.textContent = '';
+        var av = document.createElement('span');
+        av.className = 'jb-av';
+        av.setAttribute('aria-hidden', 'true');
+        av.textContent = m[1].charAt(0).toUpperCase();
+        var u = document.createElement('span');
+        u.className = 'jb-user';
+        u.textContent = m[1];
+        var h = document.createElement('span');
+        h.className = 'jb-host';
+        h.textContent = '@' + m[2];
+        el.appendChild(av);
+        el.appendChild(u);
+        el.appendChild(h);
+    }
     function initStats() {
         var nav = document.querySelector('.page-head .navbar-right');
         if (!feat('livebar') || !nav || document.body.classList.contains('page-login') ||
@@ -1559,6 +1588,10 @@
             '<span class="jb-pop-row"><span>' + t('used') + '</span><b class="jb-m-used">–</b></span>' +
             '<span class="jb-pop-row"><span>' + t('arc') + '</span><b class="jb-m-arc">–</b></span>' +
             '<span class="jb-pop-row"><span>' + t('total') + '</span><b class="jb-m-total">–</b></span></span></a>' +
+            '<a class="jb-stat jb-stat-disk" role="button" tabindex="0" aria-label="' + t('diskSpace') + '">' +
+            '<span class="jb-stat-k">' + t('diskK') + '</span><span class="jb-bar"><i></i></span><span class="jb-stat-v">–</span>' +
+            '<span class="jb-pop" role="tooltip"><span class="jb-pop-t">' + t('diskSpace') + '</span>' +
+            '<span class="jb-pop-bar"><i></i></span><span class="jb-d-rows"></span></span></a>' +
             '<a class="jb-stat jb-stat-net" href="/ui/diagnostics/traffic" aria-label="' + t('wanThroughput') + '">' +
             '<span class="jb-stat-k">WAN</span><span class="jb-spark-box"></span>' +
             '<span class="jb-down">▼</span><span class="jb-stat-v jb-rx">–</span>' +
@@ -1574,7 +1607,7 @@
         nav.insertBefore(li, first);
 
         var q = function (sel) { return li.querySelector(sel); };
-        var failed = { load: 0, mem: 0, net: 0 };
+        var failed = { load: 0, mem: 0, net: 0, disk: 0 };
         var timer = null;
         var tickNo = 0;
         var NET_KEY = 'jb-net';
@@ -1620,7 +1653,7 @@
                 }
                 setNumText(q('.jb-stat-mem > .jb-stat-v'), Math.round(pct) + ' %');
                 q('.jb-stat-mem .jb-bar > i').style.width = pct.toFixed(1) + '%';
-                q('.jb-pop-bar > i').style.width = pct.toFixed(1) + '%';
+                q('.jb-stat-mem .jb-pop-bar > i').style.width = pct.toFixed(1) + '%';
                 q('.jb-m-used').textContent = mb(used) + ' (' + Math.round(pct) + ' %)';
                 q('.jb-m-arc').textContent = arc ? mb(arc) : '–';
                 q('.jb-m-total').textContent = mb(m.total_frmt);
@@ -1640,6 +1673,53 @@
                 q('.jb-up-t').textContent = d.uptime || '–';
                 show();
             }).catch(function () { hideIfDead('load', q('.jb-stat-load')); });
+        }
+        function bytes(n) {
+            n = Number(n);
+            if (!isFinite(n) || n < 0) {
+                return '–';
+            }
+            var u = ['B', 'KB', 'MB', 'GB', 'TB'];
+            var i = 0;
+            while (n >= 1024 && i < u.length - 1) {
+                n /= 1024;
+                i++;
+            }
+            return (n >= 100 || i === 0 ? Math.round(n) : n.toFixed(1)) + ' ' + u[i];
+        }
+        function pollDisk() {
+            getJSON('/api/diagnostics/system/system_disk').then(function (d) {
+                var devs = d && Array.isArray(d.devices) ? d.devices.filter(function (x) {
+                    return x && x.mountpoint && isFinite(parseFloat(x.used_pct));
+                }) : [];
+                if (!devs.length) {
+                    throw new Error('n/a');
+                }
+                var root = devs.filter(function (x) { return x.mountpoint === '/'; })[0] || devs[0];
+                var pct = Math.max(0, Math.min(100, parseFloat(root.used_pct)));
+                var chip = q('.jb-stat-disk');
+                setNumText(chip.querySelector('.jb-stat-v'), Math.round(pct) + ' %');
+                chip.querySelector('.jb-bar > i').style.width = pct.toFixed(1) + '%';
+                chip.querySelector('.jb-pop-bar > i').style.width = pct.toFixed(1) + '%';
+                var rows = chip.querySelector('.jb-d-rows');
+                rows.textContent = '';
+                devs.slice(0, 8).forEach(function (x) {
+                    var row = document.createElement('span');
+                    row.className = 'jb-pop-row';
+                    var k = document.createElement('span');
+                    k.textContent = x.mountpoint;
+                    var v = document.createElement('b');
+                    var used = x.used_bytes !== undefined ? bytes(x.used_bytes) : (x.used || '–');
+                    var tot = x.total_bytes !== undefined ? bytes(x.total_bytes) : (x.size || '–');
+                    v.textContent = used + ' / ' + tot + ' (' + Math.round(parseFloat(x.used_pct)) + ' %)';
+                    row.appendChild(k);
+                    row.appendChild(v);
+                    rows.appendChild(row);
+                });
+                level(chip, pct);
+                failed.disk = 0;
+                show();
+            }).catch(function () { hideIfDead('disk', q('.jb-stat-disk')); });
         }
         function drawNet() {
             var s = net.s;
@@ -1767,6 +1847,9 @@
             if (tickNo % 3 === 0) {
                 pollSlow();
             }
+            if (tickNo % 12 === 0) {
+                pollDisk();
+            }
             tickNo++;
         }
         function start() {
@@ -1821,7 +1904,6 @@
         }
         grab('/jimmybones-status.php')
             .then(function (s) {
-                // settings.json may have arrived (and disabled the panel) while the status was loading.
                 if (!feat('loginstatus')) {
                     return;
                 }
@@ -3562,6 +3644,7 @@
         initRulesMenu();
         initMobileDrawer();
         initShortcuts();
+        initUserChip();
         initStats();
         initToasts();
         initCopy();

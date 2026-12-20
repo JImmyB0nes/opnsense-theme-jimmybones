@@ -156,7 +156,6 @@ td {
 }
 
 .canvas-container > canvas {
-    /* ChartJS v4 workaround: https://github.com/chartjs/Chart.js/issues/11005 */
     width: 100% !important;
     height: 100% !important;
 }
@@ -171,7 +170,7 @@ td {
 }
 
 .smoothie-chart-tooltip {
-  z-index: 1; /* necessary to force to foreground */
+  z-index: 1;
   background: rgba(50, 50, 50, 0.9);
   padding-left: 15px;
   padding-right: 15px;
@@ -254,15 +253,10 @@ td {
 #chartjs-toolip {
     z-index: 20;
 }
-
-/* CPU widget */
 .cpu-type {
     margin-bottom: 10px;
     margin-top: 10px;
 }
-/* ----- */
-
-/* Custom flex table */
 div {
     box-sizing: border-box;
 }
@@ -327,9 +321,6 @@ div {
 .column .flex-cell:not(:last-child) {
     border-bottom: solid 1px transparentize(map-get($colors, brand-primary), 0.85);
 }
-/* ----- */
-
-/* CSS grid responsive table */
 .grid-header-container {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
@@ -357,7 +348,6 @@ div {
     padding: 4px;
     text-align: center;
 }
-/* ----- */
 
 .ovpn-common-name {
     display: flex;

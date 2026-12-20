@@ -1,16 +1,10 @@
 @import "config/colors";
-
-/**
-* Main theming elements
-*/
 .tabulator {
     font-size: 15px;
     background-color: transparent;
     border: none;
     border-top: 1px solid map-get($colors, border-default);
 }
-
-/* theme: header */
 .tabulator .tabulator-header {
     background-color: transparent;
     border-bottom: none;
@@ -25,12 +19,9 @@
     background-color: map-get($colors, table-bg-accent);
 }
 .tabulator .tabulator-headers {
-    height: 100% !important; /* make sure the border below appears */
+    height: 100% !important;
     border-bottom: 1px solid map-get($colors, border-default);
 }
-/*------------*/
-
-/* theme: body */
 .tabulator .tabulator-tableholder .tabulator-table {
     background-color: transparent;
     border-left: 1px solid map-get($colors, border-default);
@@ -64,16 +55,12 @@
     background-color: #e3e8f0;
 }
 .tabulator .tabulator-alert .tabulator-alert-msg.tabulator-alert-state-msg {
-    color: map-get($colors, text-color); /* spinner icon */
+    color: map-get($colors, text-color);
 }
-
-/* Command column styles */
 .tabulator-col.tabulator-frozen.tabulator-frozen-right {
 }
 .tabulator-row .tabulator-cell.tabulator-frozen.tabulator-frozen-right {
 }
-
-/* Tabulator groupBy row styles */
 .tabulator-row.tabulator-group {
     border: none;
     pointer-events: none;
@@ -99,12 +86,10 @@
 }
 
 .tabulator-row.tabulator-group:has(> .tabulator-group-toggle:only-child) {
-    display: none; /* Trick to hide empty groupBy header rows */
+    display: none;
 }
-
-/* Checkbox column styles */
 .tabulator .tabulator-header .tabulator-frozen.tabulator-frozen-left {
-    border-right: 1px solid map-get($colors, border-default); /* separates checkbox column from table rows */
+    border-right: 1px solid map-get($colors, border-default);
     border-left: 1px solid map-get($colors, table-bg-accent);
 
 }
@@ -121,9 +106,6 @@
 .tabulator-row:last-child >
 .tabulator-cell.tabulator-row-header.tabulator-frozen.tabulator-frozen-left:first-child {
 }
-/*------------*/
-
-/* theme: cells */
 .tabulator-row .tabulator-cell {
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -132,9 +114,6 @@
     border-bottom: 1px solid rgba(map-get($colors, border-default), 0.5);
     border-right: 1px solid rgba(map-get($colors, border-default), 0.5);
 }
-/*-------------*/
-
-/* theme: footer */
 .tabulator .tabulator-footer {
     border-top: none;
     background-color: transparent;
@@ -172,9 +151,6 @@
     padding: 6px 12px;
     border: 1px solid map-get($colors, border-default);
 }
-/*----------*/
-
-/* end of main theming elements */
 
 .tabulator-paginator {
     flex: 0 !important;
@@ -197,7 +173,6 @@
     padding-left: 10px;
 }
 
-
 .opnsense-bootgrid-responsive {
     white-space: wrap !important;
     text-overflow: inherit !important;
@@ -210,7 +185,6 @@
     white-space: nowrap !important;
     text-overflow: ellipsis !important;
 }
-
 
 .tabulator-row > :first-child {
     padding-left: 10px;
@@ -241,8 +215,6 @@
     border-bottom-right-radius: 3px;
     border-top-right-radius: 3px;
 }
-
-/* border line corrections and hover/selection behavior */
 .tabulator-row:first-child >  .tabulator-cell {
     border-top: none;
 }
@@ -250,8 +222,6 @@
 .tabulator .tabulator-header .tabulator-col.tabulator-sortable .tabulator-col-title {
     padding: 0px;
 }
-
-/* Row highlight behavior */
 @keyframes highlight {
     0% {
         background: #ffff99;
@@ -263,8 +233,6 @@
 .highlight-bg {
     animation: highlight 2s;
 }
-
-/* Tabulator "loading" and "error" overrides */
 .tabulator .tabulator-alert {
     background: none;
 }

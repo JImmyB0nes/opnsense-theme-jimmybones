@@ -1,13 +1,3 @@
-// JimmyBones 1.13.2: mobile responsive polish (iPhone audit)
-// Loaded last so these rules win over the earlier mobile blocks in _jb-extras.scss.
-
-// ---------------------------------------------------------------------------
-// Login page: never clip the top of the card
-// ---------------------------------------------------------------------------
-// The card is centred with auto margins inside a flex column. Auto margins collapse to 0
-// when the card is taller than the viewport, so the top stays reachable by scrolling
-// (unlike align-items: center / negative offsets). Safe-area insets keep the card clear
-// of the iOS status bar / home indicator (standalone / viewport-fit=cover).
 html body.page-login > .container {
   display: flex;
   flex-direction: column;
@@ -25,8 +15,6 @@ html body.page-login .login-modal-container {
   margin-bottom: auto;
 }
 html body.page-login .login-foot:not([style*="none"]) { margin-bottom: auto; }
-
-// Safe areas for the app chrome (no-ops where the inset is 0)
 html body .page-head { padding-top: env(safe-area-inset-top, 0px); }
 html body .page-content { padding-bottom: env(safe-area-inset-bottom, 0px); }
 
@@ -40,7 +28,6 @@ html body .page-content { padding-bottom: env(safe-area-inset-bottom, 0px); }
     max-width: 420px;
     margin: auto 14px;
   }
-  // Greeting / clock block: stack the host pill neatly under the date on very narrow screens
   html body .login-modal-container .jb-login-info { row-gap: 10px; }
 
   html body #navigation.collapse.in,
@@ -57,11 +44,6 @@ html body .page-content { padding-bottom: env(safe-area-inset-bottom, 0px); }
     max-height: calc(100vh - 220px);
     max-height: calc(100dvh - 220px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   }
-
-  // -------------------------------------------------------------------------
-  // Standard OPNsense forms: stack label above control, keep one left inset,
-  // draw the separator only between rows (never between a label and its control)
-  // -------------------------------------------------------------------------
   #{$jb-form} {
     > tbody > tr,
     > tbody > tr:has(> td:nth-child(2) > input[type=checkbox]:first-child):not(#jb-never) {
@@ -93,31 +75,23 @@ html body .page-content { padding-bottom: env(safe-area-inset-bottom, 0px); }
     > tbody > tr > td:first-child:empty { display: none; }
   }
 }
-
-// ---------------------------------------------------------------------------
-// Tabulator / bootgrid tables on phones & small tablets: readable columns,
-// horizontal scrolling instead of crushed 40-80px columns
-// ---------------------------------------------------------------------------
 @media (max-width: 767px) {
   html body .tabulator .tabulator-tableholder {
     overflow-x: auto !important;
     -webkit-overflow-scrolling: touch;
   }
-  // Data columns never shrink below a readable width (Tabulator writes inline min-width).
   html body .tabulator .tabulator-header .tabulator-col[tabulator-field],
   html body .tabulator .tabulator-row .tabulator-cell[tabulator-field] {
     min-width: 104px !important;
   }
   html body .tabulator .tabulator-header .tabulator-col[tabulator-field="rnum"],
   html body .tabulator .tabulator-row .tabulator-cell[tabulator-field="rnum"] { min-width: 48px !important; }
-  // Icon-only columns (rules: category colour, enabled state, action icons) keep their compact width
   @each $f in (categories, enabled, icons, dir, action) {
     html body .tabulator .tabulator-header .tabulator-col[tabulator-field="#{$f}"],
     html body .tabulator .tabulator-row .tabulator-cell[tabulator-field="#{$f}"] { min-width: 44px !important; }
   }
   html body .tabulator .tabulator-header .tabulator-col[tabulator-field="icons"],
   html body .tabulator .tabulator-row .tabulator-cell[tabulator-field="icons"] { min-width: 96px !important; }
-  // Long free-text columns
   html body .tabulator .tabulator-header .tabulator-col[tabulator-field="line"],
   html body .tabulator .tabulator-row .tabulator-cell[tabulator-field="line"],
   html body .tabulator .tabulator-header .tabulator-col[tabulator-field="message"],
@@ -150,20 +124,13 @@ html body .page-content { padding-bottom: env(safe-area-inset-bottom, 0px); }
   html body .tabulator .tabulator-row .tabulator-cell[tabulator-field="gateways"] { min-width: 250px !important; }
   html body .tabulator .tabulator-header .tabulator-col[tabulator-field="hostname"],
   html body .tabulator .tabulator-row .tabulator-cell[tabulator-field="hostname"] { min-width: 140px !important; }
-
-  // Responsive (wrapping) cells: break at spaces / punctuation first, only split a
-  // single overlong token when it cannot fit at all.
   html body .tabulator .tabulator-cell.opnsense-bootgrid-responsive,
   html body .tabulator .tabulator-col.opnsense-bootgrid-responsive {
     word-break: normal !important;
     overflow-wrap: break-word !important;
   }
-  // Severity pills never spill into the next column
   html body .tabulator .tabulator-row .tabulator-cell[tabulator-field="severity"] { overflow: hidden !important; }
   html body .tabulator .tabulator-cell .jb-sev { max-width: 100%; }
-
-  // Select-all checkbox in the header: the column has 5px/10px padding and the content
-  // 10px side padding, leaving a 3px title box that clipped the checkbox to "(".
   html body .tabulator .tabulator-header .tabulator-col.tabulator-row-header {
     padding-left: 0 !important;
     padding-right: 0 !important;
@@ -191,8 +158,6 @@ html body .page-content { padding-bottom: env(safe-area-inset-bottom, 0px); }
     padding-right: 0 !important;
     text-align: center;
   }
-
-  // Bootgrid toolbars: let controls wrap instead of overflowing
   html body .bootgrid-header .actionBar {
     display: flex;
     flex-wrap: wrap;

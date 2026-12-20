@@ -35,6 +35,8 @@ settings page, live stats, notifications and more are included. Everything insta
 | 🔐 **Redesigned login** | Greeting by time of day, clock, host pill, show/hide password, Caps Lock warning and an optional status panel with a balanced grid of status tiles and meters. |
 | 🔥 **Refined Live View & tables** | Translucent row tints with left accent stripes, tabular monospace timestamps, sticky table headers and accent-aware hover/selection colours. |
 | 🌍 **German & English + 24h/12h clock** | Theme texts follow the OPNsense GUI language or can be pinned to German/English; clock format 24-hour or 12-hour, also on the login screen. |
+| 📊 **Modern header** | One live capsule for load, RAM, disk space and WAN throughput with detail pop-ups, a user chip with avatar and evenly sized controls. |
+| 🧩 **Arrange button** | Lines up all dashboard widgets on even columns and closes the gaps with one click. |
 | 📱 **Responsive** | Phone and tablet layout with a menu drawer, larger tap targets, swipeable tabs and dashboard overview tiles. |
 
 ## 🖼 Screenshots
@@ -45,7 +47,7 @@ All screenshots are rendered from the real compiled **v1.13.0** CSS on OPNsense 
 
 <table>
   <tr>
-    <td width="50%"><img src="screenshots/dashboard.png" alt="Dashboard in Ember dark"><br><sub><b>Dark</b> — Ember (anthracite)</sub></td>
+    <td width="50%"><img src="screenshots/dashboard.png" alt="Dashboard in Ember dark"><br><sub><b>Dark</b> — Ember (anthracite) with the live header and the Arrange button</sub></td>
     <td width="50%"><img src="screenshots/dashboard-light.png" alt="Dashboard in light mode"><br><sub><b>Light</b> — JimmyBonesLight</sub></td>
   </tr>
 </table>
@@ -69,7 +71,7 @@ All screenshots are rendered from the real compiled **v1.13.0** CSS on OPNsense 
   </tr>
   <tr>
     <td width="50%"><img src="screenshots/rules.png" alt="Firewall rules"><br><sub><b>Firewall rules</b> — sticky header, colour-coded actions, accent-aware selection, rules submenu</sub></td>
-    <td width="50%"><img src="screenshots/settings.png" alt="Theme settings"><br><sub><b>System → Settings → JimmyBones Theme</b> — palettes, accents, schedule, density, language, clock, features, logos</sub></td>
+    <td width="50%"><img src="screenshots/settings.png" alt="Theme settings"><br><sub><b>System → Settings → JimmyBones Theme</b> — palettes, accents, schedule, density, language, clock, features, logos and the © JimmyBones.de footer</sub></td>
   </tr>
   <tr>
     <td width="50%" align="center"><img src="screenshots/mobile.png" alt="Mobile dashboard" width="300"><br><sub><b>Mobile</b> — phone layout with overview tiles (390 × 844)</sub></td>
@@ -101,8 +103,10 @@ All screenshots are rendered from the real compiled **v1.13.0** CSS on OPNsense 
   and settings fit on screen.
 
 **Productivity**
-- **Live bar** in the header showing load, memory and WAN throughput with a sparkline. Hover for details: load
-  1/5/15 min, uptime, ARC, the current, average and peak WAN throughput, and a sparkline for every interface.
+- **Live bar** in the header: one capsule showing load, memory, disk space and WAN throughput with a sparkline.
+  Hover for details: load 1/5/15 min, uptime, ARC, used and total space per mount point, the current, average and
+  peak WAN throughput, and a sparkline for every interface. Next to it a user chip with an avatar and a framed
+  status dot.
 - **Pending changes:** pages with saved but not yet applied changes are listed in the header until you apply them
 - **Status in the browser tab:** the tab icon gets a red dot when a gateway is offline, a yellow one when degraded
 - **Widget KPIs:** CPU, memory, disk, swap, mbuf, states, traffic and gateways show their value, a ▲/▼ trend

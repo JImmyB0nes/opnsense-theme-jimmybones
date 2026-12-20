@@ -1,10 +1,5 @@
 #!/bin/sh
 
-# Build the os-theme-jimmybones package with the official OPNsense plugin
-# framework. Runs on OPNsense or plain FreeBSD (needs git, make and pkg).
-#
-#   sh packaging/build.sh <output dir>
-
 set -eu
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)

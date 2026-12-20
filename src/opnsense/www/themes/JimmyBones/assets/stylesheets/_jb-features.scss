@@ -329,8 +329,6 @@ html body .page-content-main .tabulator { overflow: clip; }
 html body .content-box:has(.open > .dropdown-menu, .dropdown-menu.show, .bootstrap-select.open, .tokenize-dropdown, .datepicker-dropdown),
 html body .page-content-main .tabulator:has(.open > .dropdown-menu, .bootstrap-select.open) { overflow: visible; }
 @media (min-width: 768px) {
-  /* top: 0, not --jb-head-h: .tabulator is its own containing block (overflow + transform),
-     so a 62px offset would push the header down over the first rows (e.g. IDS rulesets). */
   html:not(.jb-no-tabletools) body .page-content-main .tabulator > .tabulator-header {
     position: sticky;
     top: 0;
@@ -870,11 +868,6 @@ html:not(.jb-no-animations) .jb-ls.is-down .jb-ls-dot, html:not(.jb-no-animation
   .jb-ls-tile.is-down &::after { background: var(--jb-danger); }
 }
 @media (min-width: 381px) {
-  // Symmetric row layouts for every tile count (no single full-width orphan tile):
-  // 1 -> [6], 2 -> [3,3], 3 -> [2,2,2], 4 -> [3,3 / 3,3],
-  // 5 -> [3,3 / 2,2,2], 6 -> [2,2,2 / 2,2,2],
-  // 7 -> [3,3 / 3,3 / 2,2,2] (e.g. 4 status tiles 2x2 + 3 meter tiles 1x3),
-  // 8 -> [3,3 / 2,2,2 / 2,2,2], 9 -> [2,2,2 x 3]
   .jb-ls-grid[data-n="1"] .jb-ls-tile { grid-column: 1 / -1; }
   .jb-ls-grid[data-n="2"] .jb-ls-tile,
   .jb-ls-grid[data-n="4"] .jb-ls-tile { grid-column: span 3; }

@@ -619,9 +619,14 @@ html body .alert:has(button[name="apply"]) {
 html body .page-head .navbar-right > li.jb-stats {
   display: flex;
   align-items: center;
-  gap: 6px;
-  height: 62px;
-  margin-right: 8px;
+  gap: 0;
+  height: 34px;
+  margin: 14px 10px 0 0;
+  padding: 0 3px;
+  border-radius: 999px;
+  border: 1px solid var(--jb-border);
+  background: rgba($jb-ink, .04);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, if($jb-light, .6, .04));
 }
 .jb-stat,
 html body .page-head .navbar-right > li.jb-stats > a.jb-stat {
@@ -668,7 +673,7 @@ html body .page-head .navbar-right > li.jb-stats > a.jb-stat {
   .jb-up { color: var(--jb-accent); opacity: 1; }
 }
 @media (max-width: 1399px) { .jb-stat .jb-bar { display: none; } }
-@media (max-width: 1199px) { html body .page-head .navbar-right > li.jb-stats .jb-stat-load { display: none; } }
+@media (max-width: 1199px) { html body .page-head .navbar-right > li.jb-stats .jb-stat-load, html body .page-head .navbar-right > li.jb-stats .jb-stat-disk { display: none; } }
 @media (max-width: 991px)  { html body .page-head .navbar-right > li.jb-stats { display: none; } }
 html body .page-head .navbar-header > .jb-mode-mobile { display: none; }
 @media (max-width: 767px) {
@@ -811,4 +816,88 @@ html body .bootstrap-select:has(> select.backups) {
   > .dropdown-toggle .filter-option-inner-inner { overflow: visible; white-space: normal; overflow-wrap: anywhere; padding-right: 16px; }
   > .dropdown-toggle .filter-option-inner-inner small { display: block; white-space: normal; }
   .dropdown-menu { min-width: 100%; }
+}
+
+html body .page-head #menu_messages > .navbar-text.jb-userchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  margin: 14px 10px 0 0;
+  padding: 0 14px 0 4px;
+  border-radius: 999px;
+  border: 1px solid var(--jb-border);
+  background: rgba($jb-ink, .04);
+  line-height: 1;
+  white-space: nowrap;
+  .jb-av {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    background: var(--jb-gradient);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    box-shadow: 0 0 0 2px rgba($jb-ink, .06), 0 4px 12px var(--jb-accent-soft);
+  }
+  .jb-user { color: var(--jb-text); font-weight: 600; font-size: 13px; }
+  .jb-host { margin-left: -8px; color: var(--jb-text-muted); font-size: 12.5px; }
+}
+@media (max-width: 1499px) { html body .page-head #menu_messages > .navbar-text.jb-userchip .jb-host { display: none; } }
+
+html body .page-head .navbar-right > li.jb-stats > a.jb-stat {
+  height: 26px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  &:hover, &:focus-visible { background: rgba($jb-ink, .07); outline: none; }
+  & + a.jb-stat::before {
+    content: "";
+    position: absolute;
+    left: -.5px;
+    top: 7px;
+    bottom: 7px;
+    width: 1px;
+    background: var(--jb-border);
+    pointer-events: none;
+  }
+  &:hover::before, &:hover + a.jb-stat::before, &:focus-visible::before, &:focus-visible + a.jb-stat::before { opacity: 0; }
+}
+@media (max-width: 1279px) {
+  html body .page-head #menu_messages > .navbar-text.jb-userchip { padding-right: 4px; gap: 0; }
+  html body .page-head #menu_messages > .navbar-text.jb-userchip .jb-user { display: none; }
+  html body .page-head .navbar-right > li.jb-stats .jb-spark-box { display: none; }
+}
+@media (max-width: 1099px) {
+  html body .page-head .navbar-form .input-group > .form-control { width: 170px !important; }
+}
+@media (max-width: 1023px) {
+  html body .page-head .navbar-form .input-group > .form-control { width: 120px !important; }
+  html body .page-head .navbar-form .jb-kbd { display: none; }
+}
+
+.jb-copyright {
+  clear: both;
+  width: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 44px 15px 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--jb-border);
+  color: var(--jb-text-muted);
+  font-size: 12.5px;
+  letter-spacing: .02em;
+  a {
+    color: var(--jb-accent);
+    font-weight: 600;
+    text-decoration: none;
+    &:hover, &:focus-visible { color: var(--jb-accent-hover); text-decoration: underline; }
+  }
+  .jb-copyright-sep { opacity: .5; }
 }

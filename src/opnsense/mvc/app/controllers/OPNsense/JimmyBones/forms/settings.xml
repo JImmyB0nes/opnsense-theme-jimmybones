@@ -123,6 +123,30 @@
         <help>Remembers pages with changes that were saved but not applied yet and lists them in the header until they are applied.</help>
     </field>
     <field>
+        <id>jimmybones.alerts</id>
+        <label>Alerts in header</label>
+        <type>checkbox</type>
+        <help>A bell in the header collects firmware updates, offline or slow gateways, expiring certificates, nearly full disks and system messages.</help>
+    </field>
+    <field>
+        <id>jimmybones.logtools</id>
+        <label>Live View tools</label>
+        <type>checkbox</type>
+        <help>Click a source or destination address in Firewall → Log Files → Live View to filter by it, look up its hostname, copy it or open a prefilled firewall rule.</help>
+    </field>
+    <field>
+        <id>jimmybones.zebra</id>
+        <label>Striped table rows</label>
+        <type>checkbox</type>
+        <help>Alternating row shading in tables, plus a button that resets column widths and hidden columns of a table.</help>
+    </field>
+    <field>
+        <id>jimmybones.updatecheck</id>
+        <label>Theme update check</label>
+        <type>checkbox</type>
+        <help>Checks GitHub for a newer JimmyBones release and shows it with its release notes on this page.</help>
+    </field>
+    <field>
         <id>jimmybones.favstatus</id>
         <label>Status in browser tab</label>
         <type>checkbox</type>

@@ -4,14 +4,14 @@
     var DARK_DIR = '/themes/JimmyBones/';
     var LIGHT_DIR = '/themes/JimmyBonesLight/';
     var STORE_KEY = 'jimmybones-mode';
-    var BUILD_ID = '1033833643';
+    var BUILD_ID = '1757905280';
     var CUSTOM = '/ui/themes/JimmyBones/build/custom/';
     var IMAGES = '/ui/themes/JimmyBones/build/images/';
     var SET_KEY = 'jimmybones-settings';
     var FEAT_DEFAULT = {
         livebar: true, badges: true, toasts: true, transitions: true, animations: true, kpi: true,
         tabletools: true, mono: true, loglevels: true, shortcuts: true, loginstatus: false, pwa: true,
-        pending: true, favstatus: true, loginmood: true
+        pending: true, favstatus: true, loginmood: true, alerts: true, logtools: true, zebra: true, updatecheck: true
     };
     var SETTINGS = null;
     try {
@@ -140,6 +140,35 @@
             diskK: 'Disk',
             diskSpace: 'Disk space',
             free: 'Free',
+            alerts: 'Alerts',
+            noAlerts: 'All clear, nothing needs your attention.',
+            alFw: 'Firmware update available',
+            alFwText: 'Open System → Firmware → Updates to install it.',
+            alGwDown: 'Gateway {name} is offline',
+            alGwSlow: 'Gateway {name}: {state}',
+            alCert: 'Certificate {name} expires in {n} days',
+            alCertGone: 'Certificate {name} has expired',
+            alDisk: 'Disk {mount} is {pct} % full',
+            checkedAt: 'checked {time}',
+            gwLatency: 'Latency',
+            gwLoss: 'Loss',
+            lvOnly: 'Show only this address',
+            lvHide: 'Hide this address',
+            lvLookup: 'Look up hostname',
+            lvLooking: 'Looking up…',
+            lvNoName: 'No hostname found',
+            lvCopy: 'Copy address',
+            lvRule: 'Create firewall rule…',
+            lvBlock: 'Block this source…',
+            ruleFilled: 'Rule prefilled from the log entry. Check it and click Save.',
+            ruleFailed: 'Could not open the rule dialog.',
+            resetCols: 'Reset columns',
+            resetColsTip: 'Restore the default column widths and visible columns of this table',
+            updNew: 'JimmyBones {v} is available',
+            updCur: 'You are running {v}.',
+            updHow: 'Update via System → Firmware → Updates.',
+            updNotes: 'Release notes',
+            updOk: 'JimmyBones is up to date ({v}).',
             disk: 'Disk',
             allNormal: 'All systems normal',
             problem1: '1 problem',
@@ -256,6 +285,35 @@
             diskK: 'Disk',
             diskSpace: 'Speicherplatz',
             free: 'Frei',
+            alerts: 'Hinweise',
+            noAlerts: 'Alles in Ordnung, nichts zu tun.',
+            alFw: 'Firmware-Update verfügbar',
+            alFwText: 'Unter System → Firmware → Updates installieren.',
+            alGwDown: 'Gateway {name} ist offline',
+            alGwSlow: 'Gateway {name}: {state}',
+            alCert: 'Zertifikat {name} läuft in {n} Tagen ab',
+            alCertGone: 'Zertifikat {name} ist abgelaufen',
+            alDisk: 'Datenträger {mount} ist zu {pct} % voll',
+            checkedAt: 'geprüft {time}',
+            gwLatency: 'Latenz',
+            gwLoss: 'Verlust',
+            lvOnly: 'Nur diese Adresse zeigen',
+            lvHide: 'Diese Adresse ausblenden',
+            lvLookup: 'Hostname nachschlagen',
+            lvLooking: 'Suche…',
+            lvNoName: 'Kein Hostname gefunden',
+            lvCopy: 'Adresse kopieren',
+            lvRule: 'Firewall-Regel erstellen…',
+            lvBlock: 'Diese Quelle blockieren…',
+            ruleFilled: 'Regel aus dem Log-Eintrag vorausgefüllt. Prüfen und auf Speichern klicken.',
+            ruleFailed: 'Der Regel-Dialog konnte nicht geöffnet werden.',
+            resetCols: 'Spalten zurücksetzen',
+            resetColsTip: 'Spaltenbreiten und sichtbare Spalten dieser Tabelle auf Standard setzen',
+            updNew: 'JimmyBones {v} ist verfügbar',
+            updCur: 'Installiert ist {v}.',
+            updHow: 'Update über System → Firmware → Updates.',
+            updNotes: 'Änderungen',
+            updOk: 'JimmyBones ist aktuell ({v}).',
             disk: 'Speicher',
             allNormal: 'Alle Systeme normal',
             problem1: '1 Problem',
@@ -1601,7 +1659,7 @@
             '<span class="jb-pop-grid"><span></span><em>' + t('now') + '</em><em>' + t('avg') + '</em><em>' + t('peak') + '</em>' +
             '<span class="jb-down">▼ ' + t('download') + '</span><b class="jb-n-rx-now">–</b><b class="jb-n-rx-avg">–</b><b class="jb-n-rx-max">–</b>' +
             '<span class="jb-up">▲ ' + t('upload') + '</span><b class="jb-n-tx-now">–</b><b class="jb-n-tx-avg">–</b><b class="jb-n-tx-max">–</b>' +
-            '</span><span class="jb-pop-ifs"></span></span></a>';
+            '</span><span class="jb-pop-ifs"></span><span class="jb-pop-gw"></span></span></a>';
         li.style.display = 'none';
         var first = nav.querySelector('#menu_messages') || nav.firstChild;
         nav.insertBefore(li, first);
@@ -1743,6 +1801,7 @@
             q('.jb-spark-box').innerHTML = sparkSvg([rx.slice(-18), tx.slice(-18)], 40, 16, 'jb-spark');
             q('.jb-pop-chart').innerHTML = sparkSvg([rx, tx], 248, 64, 'jb-spark-big');
             drawIfs();
+            drawGw();
             show();
             var tw = widgetOf('traffic');
             if (tw) {
@@ -1805,6 +1864,72 @@
                 }
             });
         }
+        function gwNum(v) {
+            var n = parseFloat(String(v === undefined || v === null ? '' : v).replace(',', '.'));
+            return isFinite(n) ? n : null;
+        }
+        function drawGw() {
+            var box = q('.jb-pop-gw');
+            var gws = net.gw || {};
+            var keys = Object.keys(gws);
+            if (!keys.length) {
+                box.innerHTML = '';
+                box.style.display = 'none';
+                return;
+            }
+            var rank = function (k) {
+                var st = gws[k].st;
+                return st === 'down' ? 0 : (st === 'none' ? 2 : 1);
+            };
+            keys.sort(function (x, y) {
+                return rank(x) - rank(y) || x.localeCompare(y);
+            });
+            var html = '<span class="jb-pop-ifs-t">' + t('gateways') +
+                '<small>' + t('gwLatency') + ' · ' + t('gwLoss') + '</small></span>';
+            keys.slice(0, 4).forEach(function (k) {
+                var g = gws[k];
+                var last = g.s[g.s.length - 1] || [0, null, null];
+                var lvl = g.st === 'down' || g.st === 'force_down' ? 'down' :
+                    (g.st === 'none' ? 'ok' : 'warn');
+                var span = document.createElement('span');
+                span.textContent = k;
+                var name = span.innerHTML;
+                var series = g.s.map(function (x) { return x[1] || 0; });
+                html += '<span class="jb-gw-row jb-gw-' + lvl + '"><i class="jb-gw-dot"></i>' +
+                    '<span class="jb-if-n" title="' + name.replace(/"/g, '&quot;') + '">' + name + '</span>' +
+                    (series.length > 1 ? sparkSvg([series], 64, 18, 'jb-spark-gw') : '<span class="jb-spark-gw"></span>') +
+                    '<b>' + (last[1] === null ? '–' : last[1].toFixed(1) + ' ms') + '</b>' +
+                    '<b class="jb-gw-loss">' + (last[2] === null ? '–' : Math.round(last[2]) + ' %') + '</b></span>';
+            });
+            box.innerHTML = html;
+            box.style.display = '';
+        }
+        function pollGw() {
+            if (failed.gw > 2) {
+                return;
+            }
+            getJSON('/api/routes/gateway/status').then(function (d) {
+                var items = d && Array.isArray(d.items) ? d.items : [];
+                var now = Math.round(Date.now() / 1000);
+                var next = {};
+                items.forEach(function (g) {
+                    if (!g || !g.name) {
+                        return;
+                    }
+                    var old = (net.gw || {})[g.name] || { s: [] };
+                    var st = String(g.status || 'none').toLowerCase();
+                    var s = old.s.concat([[now, gwNum(g.delay), gwNum(g.loss)]]).filter(function (x) {
+                        return now - x[0] <= 180;
+                    });
+                    next[g.name] = { st: st, s: s };
+                });
+                net.gw = next;
+                failed.gw = 0;
+                drawGw();
+            }).catch(function () {
+                failed.gw = (failed.gw || 0) + 1;
+            });
+        }
         function pollNet() {
             getJSON('/api/diagnostics/traffic/interface').then(function (d) {
                 var ifs = d && d.interfaces;
@@ -1844,6 +1969,9 @@
                 return;
             }
             pollNet();
+            if (tickNo % 2 === 0) {
+                pollGw();
+            }
             if (tickNo % 3 === 0) {
                 pollSlow();
             }
@@ -3634,6 +3762,512 @@
         queue();
     }
 
+    var BELL = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" ' +
+        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>' +
+        '<path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
+    function esc(v) {
+        var d = document.createElement('span');
+        d.textContent = v === undefined || v === null ? '' : String(v);
+        return d.innerHTML.replace(/"/g, '&quot;');
+    }
+    function initAlerts() {
+        var nav = document.querySelector('.page-head .navbar-right');
+        if (!feat('alerts') || !nav || !window.fetch || document.body.classList.contains('page-login') ||
+                document.querySelector('.jb-alerts')) {
+            return;
+        }
+        var KEY = 'jb-alerts';
+        var RANK = { crit: 0, warn: 1, info: 2 };
+        var cache = {};
+        try {
+            cache = JSON.parse(window.sessionStorage.getItem(KEY) || '{}') || {};
+        } catch (e) {
+            cache = {};
+        }
+        var li = document.createElement('li');
+        li.className = 'jb-alerts';
+        li.innerHTML = '<button type="button" class="jb-al-btn" aria-haspopup="true" aria-expanded="false" ' +
+            'aria-label="' + esc(t('alerts')) + '" title="' + esc(t('alerts')) + '">' + BELL +
+            '<span class="jb-al-n" hidden></span></button>' +
+            '<div class="jb-al-pop" role="dialog" aria-label="' + esc(t('alerts')) + '" hidden>' +
+            '<div class="jb-al-head"><b>' + esc(t('alerts')) + '</b><small class="jb-al-time"></small></div>' +
+            '<div class="jb-al-list"></div></div>';
+        var stats = nav.querySelector('.jb-stats');
+        var ref = stats ? stats.nextSibling : (nav.querySelector('#menu_messages') || nav.firstChild);
+        nav.insertBefore(li, ref);
+        var btn = li.querySelector('.jb-al-btn');
+        var pop = li.querySelector('.jb-al-pop');
+
+        function save() {
+            try {
+                window.sessionStorage.setItem(KEY, JSON.stringify(cache));
+            } catch (e) { }
+        }
+        function fresh(key, ms) {
+            return cache[key] && Date.now() - cache[key].t < ms;
+        }
+        function store(key, items) {
+            cache[key] = { t: Date.now(), items: items };
+        }
+        function source(key, ms, url, parse) {
+            if (fresh(key, ms)) {
+                return Promise.resolve();
+            }
+            return getJSON(url).then(function (d) {
+                store(key, parse(d) || []);
+            }, function () {
+                store(key, []);
+            });
+        }
+        function pollAll() {
+            return Promise.all([
+                source('fw', 15 * 60000, '/api/core/firmware/status', function (d) {
+                    var st = d && d.status;
+                    return st === 'update' || st === 'upgrade' ?
+                        [{ l: 'info', h: t('alFw'), x: t('alFwText'), u: '/ui/core/firmware#updates' }] : [];
+                }),
+                source('gw', 55000, '/api/routes/gateway/status', function (d) {
+                    var out = [];
+                    (d && Array.isArray(d.items) ? d.items : []).forEach(function (g) {
+                        var s = String(g.status || '').toLowerCase();
+                        if (s === 'down') {
+                            out.push({ l: 'crit', h: t('alGwDown', { name: g.name }), x: g.address || '',
+                                u: '/ui/routing/configuration' });
+                        } else if (s === 'delay' || s === 'loss' || s === 'delay+loss') {
+                            out.push({ l: 'warn', h: t('alGwSlow', { name: g.name, state: g.status_translated || s }),
+                                x: [g.delay, g.loss].filter(function (v) { return v && v !== '~'; }).join(' · '),
+                                u: '/ui/routing/configuration' });
+                        }
+                    });
+                    return out;
+                }),
+                source('cert', 30 * 60000, '/api/trust/cert/search', function (d) {
+                    var out = [];
+                    var now = Date.now();
+                    (d && Array.isArray(d.rows) ? d.rows : []).forEach(function (c) {
+                        var to = parseInt(c.valid_to, 10) * 1000;
+                        if (!isFinite(to) || !to) {
+                            return;
+                        }
+                        var days = Math.ceil((to - now) / 86400000);
+                        var name = c.descr || c.commonname || '';
+                        if (days <= 0) {
+                            out.push({ l: 'crit', h: t('alCertGone', { name: name }), x: c.commonname || '',
+                                u: '/ui/trust/cert' });
+                        } else if (days <= 30) {
+                            out.push({ l: days <= 7 ? 'crit' : 'warn', h: t('alCert', { name: name, n: days }),
+                                x: c.commonname || '', u: '/ui/trust/cert' });
+                        }
+                    });
+                    return out;
+                }),
+                source('disk', 5 * 60000, '/api/diagnostics/system/system_disk', function (d) {
+                    var out = [];
+                    (d && Array.isArray(d.devices) ? d.devices : []).forEach(function (m) {
+                        var pct = parseFloat(m.used_pct);
+                        if (pct >= 90) {
+                            out.push({ l: pct >= 95 ? 'crit' : 'warn', h: t('alDisk', { mount: m.mountpoint, pct: Math.round(pct) }),
+                                x: (m.used || '') + (m.size ? ' / ' + m.size : '') });
+                        }
+                    });
+                    return out;
+                }),
+                source('sys', 2 * 60000, '/api/core/system/status', function (d) {
+                    var out = [];
+                    Object.keys(d || {}).forEach(function (k) {
+                        var s = d[k];
+                        if (k === 'metadata' || !s || typeof s !== 'object' || s.isBanner) {
+                            return;
+                        }
+                        var code = parseInt(s.statusCode, 10);
+                        if (code === 2 || isNaN(code)) {
+                            return;
+                        }
+                        out.push({ l: code < 0 ? 'crit' : (code === 0 ? 'warn' : 'info'), h: s.title || k,
+                            x: String(s.message || '').replace(/<[^>]*>/g, '').slice(0, 220), u: s.location || '' });
+                    });
+                    return out;
+                })
+            ]).then(save);
+        }
+        function all() {
+            var list = [];
+            ['sys', 'gw', 'cert', 'disk', 'fw'].forEach(function (k) {
+                if (cache[k] && Array.isArray(cache[k].items)) {
+                    list = list.concat(cache[k].items);
+                }
+            });
+            list.sort(function (a, b) {
+                return (a.l in RANK ? RANK[a.l] : 3) - (b.l in RANK ? RANK[b.l] : 3);
+            });
+            return list;
+        }
+        function render() {
+            var list = all();
+            var n = li.querySelector('.jb-al-n');
+            var top = list.length ? list[0].l : '';
+            li.classList.remove('jb-al-crit', 'jb-al-warn', 'jb-al-info');
+            if (top) {
+                li.classList.add('jb-al-' + top);
+            }
+            n.hidden = !list.length;
+            n.textContent = list.length > 9 ? '9+' : String(list.length);
+            btn.setAttribute('aria-label', t('alerts') + (list.length ? ' (' + list.length + ')' : ''));
+            var box = li.querySelector('.jb-al-list');
+            if (!list.length) {
+                box.innerHTML = '<div class="jb-al-empty">' + esc(t('noAlerts')) + '</div>';
+            } else {
+                box.innerHTML = list.map(function (a) {
+                    var safe = a.u && /^\/(?!\/)/.test(a.u) ? a.u : '';
+                    var tag = safe ? 'a href="' + esc(safe) + '"' : 'div';
+                    return '<' + tag + ' class="jb-al-item jb-al-' + a.l + '"><i class="jb-al-dot"></i><span>' +
+                        '<b>' + esc(a.h) + '</b>' + (a.x ? '<small>' + esc(a.x) + '</small>' : '') + '</span></' +
+                        (safe ? 'a' : 'div') + '>';
+                }).join('');
+            }
+            var stamp = Math.max.apply(null, Object.keys(cache).map(function (k) { return cache[k].t || 0; }).concat([0]));
+            li.querySelector('.jb-al-time').textContent = stamp ? t('checkedAt', {
+                time: new Date(stamp).toLocaleTimeString(resolveLocale(), { hour: '2-digit', minute: '2-digit' })
+            }) : '';
+        }
+        function open(on) {
+            pop.hidden = !on;
+            btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+            li.classList.toggle('open', on);
+        }
+        btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            open(pop.hidden);
+        });
+        document.addEventListener('click', function (e) {
+            if (!pop.hidden && !li.contains(e.target)) {
+                open(false);
+            }
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !pop.hidden) {
+                open(false);
+                btn.focus();
+            }
+        });
+        function tick() {
+            if (!document.hidden) {
+                pollAll().then(render, render);
+            }
+        }
+        render();
+        tick();
+        setInterval(tick, 60000);
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) {
+                tick();
+            }
+        });
+    }
+
+    var RULE_KEY = 'jb-rule-prefill';
+    function ruleFromLog() {
+        var raw = null;
+        try {
+            raw = JSON.parse(window.sessionStorage.getItem(RULE_KEY) || 'null');
+            window.sessionStorage.removeItem(RULE_KEY);
+        } catch (e) {
+            raw = null;
+        }
+        var $ = window.jQuery;
+        if (!raw || !$ || Date.now() - raw.t > 120000) {
+            return;
+        }
+        var done = false;
+        function setField(id, val) {
+            var el = document.getElementById(id);
+            if (!el || val === undefined || val === null) {
+                return;
+            }
+            var $el = $(el);
+            if (el.tagName === 'SELECT') {
+                var want = [].concat(val).filter(function (v) {
+                    return $el.find('option').filter(function () { return this.value === v; }).length;
+                });
+                if (!want.length) {
+                    return;
+                }
+                $el.val(el.multiple ? want : want[0]);
+                if ($.fn.selectpicker && $el.data('selectpicker')) {
+                    $el.selectpicker('refresh');
+                }
+            } else if (el.type === 'checkbox') {
+                el.checked = !!val;
+            } else {
+                $el.val(val);
+            }
+            $el.trigger('change');
+        }
+        function fill() {
+            if (done) {
+                return;
+            }
+            done = true;
+            var r = raw.rule;
+            setField('rule.action', r.action);
+            setField('rule.interface', r.interface);
+            setField('rule.direction', r.direction);
+            setField('rule.ipprotocol', r.ipprotocol);
+            setField('rule.protocol', r.protocol);
+            setField('rule.source_net', r.source_net);
+            setField('rule.destination_net', r.destination_net);
+            setField('rule.destination_port', r.destination_port);
+            setField('rule.description', r.description);
+            toast(t('ruleFilled'), 'info');
+        }
+        $(document).on('opnsense_bootgrid_mapped.jbrule', function (e, act) {
+            if (act === 'add' && document.getElementById('rule.source_net')) {
+                $(document).off('opnsense_bootgrid_mapped.jbrule');
+                setTimeout(fill, 80);
+            }
+        });
+        var tries = 0;
+        var iv = setInterval(function () {
+            var add = document.querySelector('.command-add');
+            if (add && add.offsetParent !== null) {
+                clearInterval(iv);
+                add.click();
+                setTimeout(function () {
+                    var dlg = document.getElementById('rule.source_net');
+                    if (!done && dlg && dlg.closest('.modal.in, .modal.show')) {
+                        fill();
+                    } else if (!done) {
+                        toast(t('ruleFailed'), 'error');
+                    }
+                }, 5000);
+            } else if (++tries > 80) {
+                clearInterval(iv);
+                toast(t('ruleFailed'), 'error');
+            }
+        }, 250);
+    }
+    function initLogTools() {
+        if (!feat('logtools')) {
+            return;
+        }
+        var path = window.location.pathname.replace(/\/+$/, '');
+        if (path === '/ui/firewall/filter') {
+            ruleFromLog();
+            return;
+        }
+        if (path.indexOf('/ui/diagnostics/firewall/log') !== 0 || !document.getElementById('livelog-table')) {
+            return;
+        }
+        var ifKeys = null;
+        function loadIfKeys() {
+            if (ifKeys) {
+                return Promise.resolve(ifKeys);
+            }
+            return getJSON('/api/interfaces/overview/interfaces_info').then(function (d) {
+                ifKeys = {};
+                (d && Array.isArray(d.rows) ? d.rows : []).forEach(function (r) {
+                    if (r.device && r.identifier) {
+                        ifKeys[r.device] = r.identifier;
+                    }
+                });
+                return ifKeys;
+            }, function () {
+                ifKeys = {};
+                return ifKeys;
+            });
+        }
+        var menu = null;
+        function close() {
+            if (menu) {
+                menu.remove();
+                menu = null;
+            }
+        }
+        function applyFilter(field, op, value) {
+            var $ = window.jQuery;
+            var f = document.getElementById('filter-field');
+            var o = document.getElementById('filter-operator');
+            var v = document.getElementById('filter-value');
+            var go = document.getElementById('apply-filter');
+            if (!$ || !f || !o || !v || !go) {
+                return;
+            }
+            $(f).val(field);
+            $(o).val(op);
+            if ($.fn.selectpicker) {
+                $(f).selectpicker('refresh');
+                $(o).selectpicker('refresh');
+            }
+            $(f).trigger('change');
+            $(o).trigger('change');
+            v.value = value;
+            $(v).trigger('input').trigger('change');
+            go.click();
+        }
+        function makeRule(row, mode) {
+            loadIfKeys().then(function (keys) {
+                var v6 = String(row.ipversion) === '6';
+                var proto = String(row.protoname || '').toUpperCase();
+                var rule = {
+                    action: mode === 'block' ? 'block' : 'pass',
+                    interface: keys[row.interface] ? [keys[row.interface]] : null,
+                    direction: row.dir === 'out' ? 'out' : 'in',
+                    ipprotocol: v6 ? 'inet6' : 'inet',
+                    source_net: row.src || null,
+                    description: (mode === 'block' ? 'Block ' + row.src : 'Allow ' + row.src + ' → ' + row.dst) +
+                        ' (Live View)'
+                };
+                if (mode !== 'block') {
+                    rule.protocol = ['TCP', 'UDP', 'ICMP', 'IPV6-ICMP'].indexOf(proto) !== -1 ? proto : null;
+                    rule.destination_net = row.dst || null;
+                    rule.destination_port = (proto === 'TCP' || proto === 'UDP') && row.dstport ? String(row.dstport) : null;
+                }
+                try {
+                    window.sessionStorage.setItem(RULE_KEY, JSON.stringify({ t: Date.now(), rule: rule }));
+                } catch (e) { }
+                var hash = rule.interface ? '#interface=' + encodeURIComponent(rule.interface[0]) : '';
+                window.open('/ui/firewall/filter' + hash, '_blank', 'noopener');
+            });
+        }
+        function show(ev, row, side) {
+            close();
+            var ip = row[side];
+            if (!ip) {
+                return;
+            }
+            menu = document.createElement('div');
+            menu.className = 'jb-lv-menu';
+            menu.setAttribute('role', 'menu');
+            var items = [
+                ['only', t('lvOnly')], ['hide', t('lvHide')], ['lookup', t('lvLookup')], ['copy', t('lvCopy')],
+                ['sep'], ['block', t('lvBlock')], ['rule', t('lvRule')]
+            ];
+            menu.innerHTML = '<div class="jb-lv-head"><b>' + esc(ip) + '</b><small class="jb-lv-name"></small></div>' +
+                items.map(function (it) {
+                    return it[0] === 'sep' ? '<hr>' :
+                        '<button type="button" role="menuitem" data-act="' + it[0] + '">' + esc(it[1]) + '</button>';
+                }).join('');
+            document.body.appendChild(menu);
+            var x = Math.min(ev.clientX, window.innerWidth - menu.offsetWidth - 8);
+            var y = Math.min(ev.clientY + 6, window.innerHeight - menu.offsetHeight - 8);
+            menu.style.left = Math.max(8, x) + 'px';
+            menu.style.top = Math.max(8, y) + 'px';
+            var first = menu.querySelector('button');
+            if (first) {
+                first.focus();
+            }
+            menu.addEventListener('click', function (e) {
+                var b = e.target.closest('button[data-act]');
+                if (!b) {
+                    return;
+                }
+                var act = b.getAttribute('data-act');
+                if (act === 'only' || act === 'hide') {
+                    applyFilter(side, act === 'only' ? '=' : '!=', ip);
+                    close();
+                } else if (act === 'copy') {
+                    copyText(ip);
+                    close();
+                } else if (act === 'lookup') {
+                    var out = menu.querySelector('.jb-lv-name');
+                    out.textContent = t('lvLooking');
+                    getJSON('/api/diagnostics/dns/reverse_lookup?address=' + encodeURIComponent(ip)).then(function (d) {
+                        var name = d && d[ip];
+                        if (out.isConnected) {
+                            out.textContent = name && name !== ip ? name : t('lvNoName');
+                        }
+                    }, function () {
+                        if (out.isConnected) {
+                            out.textContent = t('lvNoName');
+                        }
+                    });
+                } else if (act === 'block' || act === 'rule') {
+                    makeRule(row, act);
+                    close();
+                }
+            });
+        }
+        document.addEventListener('mousedown', function (e) {
+            if (menu && !menu.contains(e.target)) {
+                close();
+            }
+        }, true);
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                close();
+            }
+        });
+        window.addEventListener('scroll', close, true);
+        var tries = 0;
+        var iv = setInterval(function () {
+            var T = window.Tabulator;
+            var el = document.getElementById('livelog-table');
+            var table = T && typeof T.findTable === 'function' && el ? (T.findTable(el) || [])[0] : null;
+            if (table && typeof table.on === 'function') {
+                clearInterval(iv);
+                document.body.classList.add('jb-lv-tools');
+                table.on('cellClick', function (e, cell) {
+                    var f = cell.getField ? cell.getField() : '';
+                    var side = f === 'src' || f === 'srchostname' ? 'src' : (f === 'dst' || f === 'dsthostname' ? 'dst' : '');
+                    if (!side || (e.target && e.target.closest && e.target.closest('.jb-copy'))) {
+                        return;
+                    }
+                    show(e, cell.getRow().getData(), side);
+                });
+            } else if (++tries > 120) {
+                clearInterval(iv);
+            }
+        }, 250);
+    }
+
+    function initUpdateCheck() {
+        if (!feat('updatecheck') || window.location.pathname.replace(/\/+$/, '') !== '/ui/jimmybones') {
+            return;
+        }
+        var box = document.querySelector('#frm_jimmybones');
+        var anchor = box ? box.closest('.content-box') : null;
+        if (!anchor || document.querySelector('.jb-update')) {
+            return;
+        }
+        getJSON('/api/jimmybones/settings/release').then(function (d) {
+            if (!d || !d.latest) {
+                return;
+            }
+            var foot = document.querySelector('.jb-copyright');
+            if (!d.update) {
+                if (foot && !foot.querySelector('.jb-upd-ok') && d.installed) {
+                    var ok = document.createElement('span');
+                    ok.className = 'jb-upd-ok';
+                    ok.textContent = t('updOk', { v: d.installed });
+                    var sep = document.createElement('span');
+                    sep.className = 'jb-copyright-sep';
+                    sep.setAttribute('aria-hidden', 'true');
+                    sep.textContent = '·';
+                    foot.appendChild(sep);
+                    foot.appendChild(ok);
+                }
+                return;
+            }
+            var lines = String(d.notes || '').split(/\r?\n/).map(function (l) {
+                return l.replace(/^\s*[-*]\s+/, '').replace(/[*_`#]+/g, '').trim();
+            }).filter(function (l) {
+                return l && !/^generated with|^https?:\/\//i.test(l);
+            }).slice(0, 8);
+            var card = document.createElement('div');
+            card.className = 'jb-update';
+            card.setAttribute('role', 'status');
+            card.innerHTML = '<div class="jb-upd-icon" aria-hidden="true">' + svgIcon('<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>', 20) +
+                '</div><div class="jb-upd-body"><b>' + esc(t('updNew', { v: d.latest })) + '</b>' +
+                '<span>' + esc(d.installed ? t('updCur', { v: d.installed }) + ' ' : '') + esc(t('updHow')) + '</span>' +
+                (lines.length ? '<ul>' + lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' : '') +
+                '</div><div class="jb-upd-act"><a class="btn btn-primary btn-sm" href="/ui/core/firmware#updates">' +
+                esc(t('firmware')) + '</a>' + (d.url ? '<a class="btn btn-default btn-sm" href="' + esc(d.url) +
+                '" target="_blank" rel="noopener noreferrer">' + esc(t('updNotes')) + '</a>' : '') + '</div>';
+            anchor.parentNode.insertBefore(card, anchor);
+        }, function () { });
+    }
+
     function onReady() {
         initLogin();
         swapNodes(document);
@@ -3646,6 +4280,9 @@
         initShortcuts();
         initUserChip();
         initStats();
+        initAlerts();
+        initLogTools();
+        initUpdateCheck();
         initToasts();
         initCopy();
         initCpuKpi();

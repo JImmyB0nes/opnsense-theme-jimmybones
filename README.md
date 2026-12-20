@@ -12,7 +12,7 @@
 [![GitHub](https://img.shields.io/badge/GitHub-JImmyB0nes-181717?logo=github)](https://github.com/JImmyB0nes/opnsense-theme-jimmybones)
 [![Forgejo Mirror](https://img.shields.io/badge/Forgejo-mirror-F05032?logo=forgejo&logoColor=white)](https://git.jimmybones.de/jimmybones/opnsense-theme-jimmybones)
 
-<img src="screenshots/dashboard-v2.png" alt="JimmyBones dashboard in the Ember dark palette" width="100%">
+<img src="screenshots/dashboard-v3.png" alt="JimmyBones dashboard in the Ember dark palette" width="100%">
 
 <sub>Dashboard · Ember dark palette · v1.13.0</sub>
 
@@ -37,18 +37,21 @@ settings page, live stats, notifications and more are included. Everything insta
 | 🌍 **German & English + 24h/12h clock** | Theme texts follow the OPNsense GUI language or can be pinned to German/English; clock format 24-hour or 12-hour, also on the login screen. |
 | 📊 **Modern header** | One live capsule for load, RAM, disk space and WAN throughput with detail pop-ups, a user chip with avatar and evenly sized controls. |
 | 🧩 **Arrange button** | Lines up all dashboard widgets on even columns and closes the gaps with one click. |
+| 🔔 **Alerts bell** | Firmware updates, offline or slow gateways, expiring certificates, nearly full disks and system messages in one place. |
+| 🛡 **Live View tools** | Click an address in the firewall Live View to filter by it, look up its hostname or open a prefilled block or allow rule. |
+| 🧱 **New dashboard widgets** | Top Talkers, VPN Overview (WireGuard, OpenVPN and IPsec together) and Network Devices. |
 | 📱 **Responsive** | Phone and tablet layout with a menu drawer, larger tap targets, swipeable tabs and dashboard overview tiles. |
 
 ## 🖼 Screenshots
 
-All screenshots are rendered from the real compiled **v1.13.0** CSS on OPNsense 26.7.
+All screenshots are rendered from the real compiled theme CSS on OPNsense 26.7.
 
 ### Dark vs. Light
 
 <table>
   <tr>
-    <td width="50%"><img src="screenshots/dashboard-v2.png" alt="Dashboard in Ember dark"><br><sub><b>Dark</b> — Ember (anthracite) with the live header and the Arrange button</sub></td>
-    <td width="50%"><img src="screenshots/dashboard-light-v2.png" alt="Dashboard in light mode"><br><sub><b>Light</b> — JimmyBonesLight</sub></td>
+    <td width="50%"><img src="screenshots/dashboard-v3.png" alt="Dashboard in Ember dark"><br><sub><b>Dark</b> — Ember (anthracite) with the live header and the Arrange button</sub></td>
+    <td width="50%"><img src="screenshots/dashboard-light-v3.png" alt="Dashboard in light mode"><br><sub><b>Light</b> — JimmyBonesLight</sub></td>
   </tr>
 </table>
 
@@ -56,9 +59,24 @@ All screenshots are rendered from the real compiled **v1.13.0** CSS on OPNsense 
 
 <table>
   <tr>
-    <td width="33%"><img src="screenshots/dashboard-v2.png" alt="Ember palette"><br><sub><b>Ember</b> — warm anthracite</sub></td>
-    <td width="33%"><img src="screenshots/dashboard-glass-v2.png" alt="Glass palette"><br><sub><b>Glass</b> — deep slate, translucent panels, ambient glow</sub></td>
-    <td width="33%"><img src="screenshots/dashboard-carbon-v2.png" alt="Carbon palette"><br><sub><b>Carbon</b> — pure black, flat</sub></td>
+    <td width="33%"><img src="screenshots/dashboard-v3.png" alt="Ember palette"><br><sub><b>Ember</b> — warm anthracite</sub></td>
+    <td width="33%"><img src="screenshots/dashboard-glass-v3.png" alt="Glass palette"><br><sub><b>Glass</b> — deep slate, translucent panels, ambient glow</sub></td>
+    <td width="33%"><img src="screenshots/dashboard-carbon-v3.png" alt="Carbon palette"><br><sub><b>Carbon</b> — pure black, flat</sub></td>
+  </tr>
+</table>
+
+### New in 1.16
+
+<table>
+  <tr>
+    <td width="50%"><img src="screenshots/alerts.png" alt="Alerts bell"><br><sub><b>Alerts bell</b> — gateways, system messages, expiring certificates and firmware updates in one list</sub></td>
+    <td width="50%"><img src="screenshots/gateways.png" alt="Gateway history in the WAN pop-up"><br><sub><b>WAN pop-up</b> — latency and packet loss history of every gateway</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="screenshots/widgets.png" alt="New dashboard widgets"><br><sub><b>Dashboard widgets</b> — Top Talkers, VPN Overview and Network Devices</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="screenshots/liveview-tools.png" alt="Live View tools"><br><sub><b>Live View tools</b> — click an address to filter, look up the hostname, copy it or open a prefilled rule</sub></td>
   </tr>
 </table>
 
@@ -105,8 +123,23 @@ All screenshots are rendered from the real compiled **v1.13.0** CSS on OPNsense 
 **Productivity**
 - **Live bar** in the header: one capsule showing load, memory, disk space and WAN throughput with a sparkline.
   Hover for details: load 1/5/15 min, uptime, ARC, used and total space per mount point, the current, average and
-  peak WAN throughput, and a sparkline for every interface. Next to it a user chip with an avatar and a framed
-  status dot.
+  peak WAN throughput, a sparkline for every interface and the latency and packet loss history of every gateway
+  for the last three minutes. Next to it a user chip with an avatar and a framed status dot. On smaller screens
+  the capsule drops load, disk and the sparkline step by step, so the header always stays on one line.
+- **Alerts bell (1.16):** one place for everything that needs attention: available firmware updates, offline or
+  slow gateways, certificates that expire within 30 days, disks that are 90 % full or more and the messages of the
+  OPNsense system status. The badge takes the colour of the most serious alert, and every entry links to the
+  page where you can fix it.
+- **Live View tools (1.16):** in Firewall → Log Files → Live View, click a source or destination address to show
+  only that address, hide it, look up its hostname or copy it. **Block this source…** and **Create firewall rule…**
+  open the rules page in a new tab with the add dialog already filled in (interface, direction, protocol, source,
+  destination and port). Nothing is saved until you check the rule and click Save.
+- **Dashboard widgets (1.16):** three extra widgets under **Add widget**: **Top Talkers** (the busiest hosts right
+  now with download and upload rate), **VPN Overview** (WireGuard peers, OpenVPN and IPsec tunnels with an
+  online count per type) and **Network Devices** (all devices from the ARP table with hostnames from the DHCP
+  leases, vendor and a filter box). They also work with the stock OPNsense theme.
+- **Theme update check (1.16):** the settings page shows when a newer JimmyBones release is on GitHub, with its
+  release notes and a button to the firmware page.
 - **Pending changes:** pages with saved but not yet applied changes are listed in the header until you apply them
 - **Status in the browser tab:** the tab icon gets a red dot when a gateway is offline, a yellow one when degraded
 - **Widget KPIs:** CPU, memory, disk, swap, mbuf, states, traffic and gateways show their value, a ▲/▼ trend
@@ -123,7 +156,9 @@ All screenshots are rendered from the real compiled **v1.13.0** CSS on OPNsense 
   grows automatically when its buttons do not fit. Since 1.12 tables use tabular figures (numbers line up across
   rows), clearer zebra striping, a stronger header line, hover and selection colours that follow the accent colour,
   opaque frozen Tabulator columns, tidier bootgrid/Tabulator toolbars and subtle edge shadows that show when a
-  table can be scrolled sideways. Content boxes clip with overflow: clip, which keeps the rounded corners without
+  table can be scrolled sideways. Striped rows can be turned off on the settings page (1.16). OPNsense remembers
+  changed column widths and hidden columns per table; the reset button of a table is highlighted while it has
+  such changes, so you can return to the default layout with one click. Content boxes clip with overflow: clip, which keeps the rounded corners without
   breaking sticky headers; dropdown menus still open freely.
 - **1.12.1:** fixed sticky table headers that floated over the first rows of tables inside scrollable
   containers (for example Intrusion Detection, Download, Rulesets). Tabulator headers now stick to the top
@@ -230,7 +265,7 @@ configuration and are therefore part of your backups. **Save and apply** writes 
 | Colours | Custom colour (`accentcolor`) | Colour value | Used when the accent is *Custom colour* |
 | Colours | Schedule: dark mode starts (`sched_dark_start`) | Time, e.g. `20:00` | Start of dark mode in scheduled mode |
 | Colours | Schedule: light mode starts (`sched_dark_end`) | Time, e.g. `07:00` | Start of light mode in scheduled mode |
-| Features | Live bar in header, Status dots in menu, Toast notifications, Smooth page transitions, Animations, Widget KPIs, Table tools, Monospace for IPs and MACs, Coloured log levels, Keyboard shortcuts, Pending changes in header, Status in browser tab, Rules submenu | Checkbox | Switch each extra on or off |
+| Features | Live bar in header, Status dots in menu, Toast notifications, Smooth page transitions, Animations, Widget KPIs, Table tools, Monospace for IPs and MACs, Coloured log levels, Keyboard shortcuts, Alerts in header, Live View tools, Striped table rows, Theme update check, Pending changes in header, Status in browser tab, Rules submenu | Checkbox | Switch each extra on or off |
 | Login and app | Status on login page (`loginstatus`) | Checkbox | Optional status panel below the login form |
 | Login and app | Login status: internal networks only (`ls_lanonly`) | Checkbox | Show the status only to clients from internal networks |
 | Login and app | Login status: gateways, updates, CPU temperature, load and memory, disk usage, reboot required | Checkbox | Tiles shown in the login status grid |
@@ -282,6 +317,7 @@ Other parts of the plugin:
 | `src/opnsense/mvc/app/models/OPNsense/JimmyBones/Menu/Menu.php` | Firewall → Rules submenu |
 | `src/opnsense/mvc/app/*/OPNsense/JimmyBones/` | settings page (model, API, form, view) |
 | `src/opnsense/scripts/OPNsense/JimmyBones/jimmybones.php` | writes the logos, `settings.json`, the app manifest and the login status |
+| `src/opnsense/www/js/widgets/Jb*.js`, `Metadata/JimmyBones.xml`, `jb-widgets.css` | dashboard widgets Top Talkers, VPN Overview and Network Devices |
 
 Rebuild the CSS with Dart Sass **1.x** (`npm i -g sass@^1.90.0` — Dart Sass 2.x is incompatible with the bundled Bootstrap 3 Sass mixins):
 

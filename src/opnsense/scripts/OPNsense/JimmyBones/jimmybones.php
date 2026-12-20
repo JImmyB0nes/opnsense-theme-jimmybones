@@ -21,7 +21,7 @@ function jb_settings()
         'logo' => '', 'logolight' => '', 'icon' => '',
         'ls_gateways' => '1', 'ls_update' => '1', 'ls_temp' => '1', 'ls_load' => '1', 'ls_disk' => '1',
         'ls_reboot' => '1', 'pending' => '1', 'favstatus' => '1', 'accent' => 'ember', 'accentcolor' => '',
-        'ls_lanonly' => '1', 'loginmood' => '1',
+        'ls_lanonly' => '1', 'loginmood' => '1', 'alerts' => '1', 'logtools' => '1', 'zebra' => '1', 'updatecheck' => '1',
         'variant' => 'ember', 'density' => 'normal', 'language' => 'auto', 'clock_format' => 'auto', 'sched_dark_start' => '20:00', 'sched_dark_end' => '07:00',
     ];
     $out = [];
@@ -266,7 +266,7 @@ function jb_apply()
     $s = jb_settings();
     $features = [];
     foreach (['livebar', 'badges', 'toasts', 'transitions', 'animations', 'kpi', 'tabletools', 'mono',
-        'loglevels', 'shortcuts', 'loginstatus', 'pwa', 'pending', 'favstatus', 'loginmood'] as $key) {
+        'loglevels', 'shortcuts', 'loginstatus', 'pwa', 'pending', 'favstatus', 'loginmood', 'alerts', 'logtools', 'zebra', 'updatecheck'] as $key) {
         $features[$key] = $s[$key] === '1';
     }
     $images = [];
@@ -340,8 +340,72 @@ function jb_apply()
     echo "OK\n";
 }
 
+function jb_installed_version()
+{
+    $info = @json_decode((string)@file_get_contents('/usr/local/opnsense/version/theme-jimmybones'), true);
+    $ver = is_array($info) ? (string)($info['product_version'] ?? '') : '';
+    return preg_replace('/_\d+$/', '', $ver);
+}
+
+function jb_fetch($url)
+{
+    if (function_exists('curl_init')) {
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CONNECTTIMEOUT => 5,
+            CURLOPT_TIMEOUT => 10,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_USERAGENT => 'os-theme-jimmybones',
+            CURLOPT_HTTPHEADER => ['Accept: application/vnd.github+json'],
+        ]);
+        $body = curl_exec($ch);
+        $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        return ($body !== false && $code === 200) ? $body : null;
+    }
+    $ctx = stream_context_create(['http' => [
+        'timeout' => 10,
+        'header' => "User-Agent: os-theme-jimmybones\r\nAccept: application/vnd.github+json\r\n",
+    ]]);
+    $body = @file_get_contents($url, false, $ctx);
+    return $body === false ? null : $body;
+}
+
+function jb_release()
+{
+    $cache = '/tmp/jimmybones_release.json';
+    $out = null;
+    if (is_file($cache)) {
+        $old = @json_decode((string)@file_get_contents($cache), true);
+        $age = time() - (int)@filemtime($cache);
+        if (is_array($old) && ($age < 6 * 3600 || (empty($old['latest']) && $age < 3600))) {
+            $out = $old;
+        }
+    }
+    if ($out === null) {
+        $out = ['latest' => '', 'url' => '', 'notes' => '', 'published' => '', 'checked' => time()];
+        $body = jb_fetch('https://api.github.com/repos/JImmyB0nes/opnsense-theme-jimmybones/releases/latest');
+        $rel = $body !== null ? @json_decode($body, true) : null;
+        if (is_array($rel) && !empty($rel['tag_name'])) {
+            $out['latest'] = ltrim((string)$rel['tag_name'], 'vV');
+            $url = (string)($rel['html_url'] ?? '');
+            $out['url'] = strpos($url, 'https://github.com/') === 0 ? $url : '';
+            $out['notes'] = substr((string)($rel['body'] ?? ''), 0, 4000);
+            $out['published'] = (string)($rel['published_at'] ?? '');
+        }
+        @file_put_contents($cache, json_encode($out));
+    }
+    $out['installed'] = jb_installed_version();
+    $out['update'] = $out['latest'] !== '' && $out['installed'] !== '' &&
+        version_compare($out['latest'], $out['installed'], '>');
+    echo json_encode($out, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
+}
+
 $action = $argv[1] ?? 'apply';
-if ($action === 'status') {
+if ($action === 'release') {
+    jb_release();
+} elseif ($action === 'status') {
     if (is_dir(JB_DIR)) {
         jb_status();
     }

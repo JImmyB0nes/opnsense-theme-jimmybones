@@ -20,4 +20,10 @@ class SettingsController extends ApiMutableModelControllerBase
         $backend->configdRun('cron restart');
         return ['status' => (strpos($out, 'OK') !== false) ? 'ok' : 'failed', 'message' => $out];
     }
+
+    public function releaseAction()
+    {
+        $data = json_decode(trim((new Backend())->configdRun('jimmybones release')), true);
+        return is_array($data) ? $data : ['latest' => '', 'installed' => '', 'update' => false];
+    }
 }

@@ -146,7 +146,58 @@ All screenshots are rendered from the real compiled **v1.13.0** CSS on OPNsense 
 
 ## 📦 Installation
 
-Run these commands as root on the firewall. Use SSH, or option **8) Shell** in the console menu.
+JimmyBones comes from its own signed package repository. Once the repository is added, OPNsense treats the
+theme like any other plugin: install it from the GUI, and updates arrive with the normal firmware updates.
+
+**1. Add the repository.** Run this once as root on the firewall (SSH, or option **8) Shell** in the console
+menu):
+
+```sh
+fetch -qo - https://raw.githubusercontent.com/JImmyB0nes/opnsense-theme-jimmybones/packages/install.sh | sh
+```
+
+The script adds the repository (`/usr/local/etc/pkg/repos/jimmybones.conf`) and its public signing key
+(`/usr/local/etc/pkg/keys/jimmybones-repository.pub`).
+
+**2. Install the plugin** under **System → Firmware → Plugins** (`os-theme-jimmybones`), or on the shell:
+
+```sh
+pkg install os-theme-jimmybones
+```
+
+**3. Select the theme** under **System → Settings → General → Theme**: choose **JimmyBones**, save and reload
+the page with `Ctrl+F5`.
+
+### 🔄 Updating
+
+New versions show up under **System → Firmware → Updates** together with the OPNsense updates. Install them
+there, or run `pkg upgrade os-theme-jimmybones`. Browsers fetch the new theme files automatically; if a page
+still looks outdated, reload it with `Ctrl+F5`.
+
+> **Installed with `install.sh` before?** Just run step 1. The package from the repository replaces the
+> self-built one with the next update, and `/root/theme-jimmybones` is no longer needed.
+
+### 🗑 Uninstalling
+
+First switch the theme back to `opnsense` under **System → Settings → General**, then remove the plugin under
+**System → Firmware → Plugins** or with:
+
+```sh
+pkg delete os-theme-jimmybones
+```
+
+This also removes the rules submenu, the settings page and any uploaded logos. To remove the repository as
+well:
+
+```sh
+rm /usr/local/etc/pkg/repos/jimmybones.conf /usr/local/etc/pkg/keys/jimmybones-repository.pub
+```
+
+### 🧰 Building from source
+
+To build the package yourself on the firewall instead, clone the repository and run `install.sh`. It
+fetches the official plugin build system (`opnsense-code plugins`), builds a real `os-theme-jimmybones` package
+with `make upgrade` and installs it:
 
 ```sh
 pkg install -y git
@@ -154,32 +205,7 @@ git clone https://github.com/JImmyB0nes/opnsense-theme-jimmybones.git /root/them
 sh /root/theme-jimmybones/install.sh
 ```
 
-On its first run, the script fetches the official plugin build system (`opnsense-code plugins`). It then
-builds a real `os-theme-jimmybones` package with `make upgrade` and installs it. Afterwards the plugin is
-listed as installed under **System → Firmware → Plugins**.
-
-Next, go to **System → Settings → General → Theme**, select **JimmyBones**, save and reload the page
-with `Ctrl+F5`.
-
-### 🔄 Updating
-
-```sh
-cd /root/theme-jimmybones && git pull && sh install.sh
-```
-
-Installing or updating the plugin makes browsers fetch the new theme files automatically. If a page still looks
-outdated, reload it with `Ctrl+F5`. The theme survives OPNsense updates. If something looks odd after a
-major OPNsense upgrade, run `install.sh` again.
-
-### 🗑 Uninstalling
-
-First switch the theme back to `opnsense` under **System → Settings → General**, then run:
-
-```sh
-pkg delete os-theme-jimmybones
-```
-
-This also removes the rules submenu, the settings page and any uploaded logos.
+Update a source install with `cd /root/theme-jimmybones && git pull && sh install.sh`.
 
 ## ⚙️ Settings
 
@@ -262,6 +288,39 @@ This writes `build/css/*.css` for all variants and syncs `theme.js`. Then run `i
 ### Releases & CI
 
 A Forgejo Actions workflow ([`.forgejo/workflows/ci.yml`](.forgejo/workflows/ci.yml)) validates PHP, XML, JS, shell scripts and verifies that committed CSS matches the SCSS sources with pinned Dart Sass `1.90.0`. Pushing a `v*` tag triggers [`.forgejo/workflows/release.yml`](.forgejo/workflows/release.yml), which publishes a release tarball and `SHA256SUMS`. To build a `.pkg` directly on OPNsense, run `sh install.sh` (or `make package PLUGIN_DEVEL=` inside `/usr/plugins/misc/theme-jimmybones`).
+
+### Package repository
+
+The GitHub workflow [`.github/workflows/packages.yml`](.github/workflows/packages.yml) builds the package in a
+FreeBSD VM with the official OPNsense plugin framework ([`packaging/build.sh`](packaging/build.sh)), signs the
+repository catalog ([`packaging/sign.sh`](packaging/sign.sh)), checks it with `pkg` and publishes it on the
+[`packages`](https://github.com/JImmyB0nes/opnsense-theme-jimmybones/tree/packages) branch. The package is
+built with `PLUGIN_NO_ABI`, so one package serves every OPNsense version.
+
+- **Pull requests** build and verify the package with a throwaway key and attach it to the run. Nothing is
+  published.
+- **Pushes to `main`** publish a new release when `PLUGIN_VERSION` in the `Makefile` changed. If the plugin
+  changed but the version did not, the workflow fails on purpose: firewalls only update to a higher version.
+- **Run workflow** under **Actions → Package repository** publishes the current state again.
+
+**One-time setup of the signing key.** The private key signs every release and stays secret: it lives only in
+a GitHub secret and in your own backup, never in the repository.
+
+1. Create the key on any machine with OpenSSL (the firewall works too):
+
+   ```sh
+   openssl genrsa -out jimmybones-repository.key 4096
+   cat jimmybones-repository.key
+   ```
+
+2. On GitHub open **Settings → Secrets and variables → Actions → New repository secret**, name it
+   `PKG_SIGNING_KEY` and paste the whole output including the `BEGIN` and `END` lines.
+3. Keep `jimmybones-repository.key` in a safe place (for example your password manager) and delete it from the
+   machine you created it on.
+4. Start the first release under **Actions → Package repository → Run workflow**.
+
+The workflow derives the public key from the secret and publishes it with the repository. If you ever replace
+the key, every firewall has to run the repository installer from step 1 of the installation again.
 
 ## Licenses
 

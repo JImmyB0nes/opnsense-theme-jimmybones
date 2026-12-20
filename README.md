@@ -5,6 +5,8 @@
 **A modern, polished web GUI theme for OPNsense — anthracite surfaces, glowing orange accents, three dark palettes and a matching light mode.**
 
 [![Release](https://img.shields.io/github/v/release/JImmyB0nes/opnsense-theme-jimmybones?label=release&color=ff6a33)](https://github.com/JImmyB0nes/opnsense-theme-jimmybones/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/JImmyB0nes/opnsense-theme-jimmybones/total?label=downloads&color=ff6a33)](https://github.com/JImmyB0nes/opnsense-theme-jimmybones/releases)
+[![Views](https://hits.sh/github.com/JImmyB0nes/opnsense-theme-jimmybones.svg?label=views&color=ff6a33)](https://hits.sh/github.com/JImmyB0nes/opnsense-theme-jimmybones/)
 [![OPNsense](https://img.shields.io/badge/OPNsense-25.x%20%2F%2026.x-D94F00)](https://opnsense.org/)
 [![License](https://img.shields.io/badge/license-BSD--2--Clause-blue)](LICENSE)
 [![GitHub](https://img.shields.io/badge/GitHub-JImmyB0nes-181717?logo=github)](https://github.com/JImmyB0nes/opnsense-theme-jimmybones)
@@ -303,6 +305,8 @@ built with `PLUGIN_NO_ABI`, so one package serves every OPNsense version.
 - **Pushes to `main`** publish a new release when `PLUGIN_VERSION` in the `Makefile` changed. If the plugin
   changed but the version did not, the workflow fails on purpose: firewalls only update to a higher version.
 - **Run workflow** under **Actions → Package repository** publishes the current state again.
+- Every published package is also attached to the matching GitHub release (`v<version>`, created if missing),
+  which is what the **downloads** badge counts. Installs through the package repository are not counted.
 
 **Signing (recommended).** Without the `PKG_SIGNING_KEY` secret the workflow publishes an unsigned repository
 (with a warning): packages still come over HTTPS from GitHub, but `pkg` cannot check that they were built by

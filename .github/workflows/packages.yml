@@ -61,32 +61,27 @@ jobs:
               exit 1
             fi
           fi
-          if [ "${SKIP}" = "false" ] && [ "${PUBLISH}" = "true" ] && [ -z "${SIGNING_KEY}" ]; then
-            if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
-              echo "::error::The repository secret PKG_SIGNING_KEY is missing. See 'Package repository' in the README."
-              exit 1
-            fi
-            echo "::warning::Nothing was published: the repository secret PKG_SIGNING_KEY is missing. See 'Package repository' in the README."
-            SKIP=true
-          fi
           echo "skip=${SKIP}" >> "$GITHUB_OUTPUT"
           [ "${SKIP}" = "true" ] && exit 0
 
           mkdir -p .ci
           umask 077
-          if [ "${PUBLISH}" = "true" ]; then
-            if [ -z "${SIGNING_KEY}" ]; then
-              echo "::error::The repository secret PKG_SIGNING_KEY is missing. See 'Package repository' in the README."
-              exit 1
-            fi
+          SIGNED=true
+          if [ "${PUBLISH}" = "true" ] && [ -n "${SIGNING_KEY}" ]; then
             printf '%s\n' "${SIGNING_KEY}" > .ci/signing.key
+          elif [ "${PUBLISH}" = "true" ]; then
+            echo "::warning::The repository secret PKG_SIGNING_KEY is not set: publishing an unsigned repository. See 'Package repository' in the README."
+            SIGNED=false
           else
             echo "Pull request: signing with a throwaway test key"
             openssl genrsa -out .ci/signing.key 4096 2> /dev/null
           fi
-          openssl pkey -in .ci/signing.key -noout
-          openssl pkey -in .ci/signing.key -pubout -out .ci/jimmybones-repository.pub
-          chmod 0644 .ci/jimmybones-repository.pub
+          if [ "${SIGNED}" = "true" ]; then
+            openssl pkey -in .ci/signing.key -noout
+            openssl pkey -in .ci/signing.key -pubout -out .ci/jimmybones-repository.pub
+            chmod 0644 .ci/jimmybones-repository.pub
+          fi
+          echo "signed=${SIGNED}" >> "$GITHUB_OUTPUT"
 
       - name: Build and sign on FreeBSD
         if: steps.prep.outputs.skip != 'true'
@@ -100,15 +95,29 @@ jobs:
           run: |
             set -eu
             sh packaging/build.sh .ci/dist
-            sh packaging/sign.sh .ci/feed/repo .ci/dist .ci/signing.key .ci/jimmybones-repository.pub
-            rm -f .ci/signing.key
+            if [ -f .ci/signing.key ]; then
+              sh packaging/sign.sh .ci/feed/repo .ci/dist .ci/signing.key .ci/jimmybones-repository.pub
+              rm -f .ci/signing.key
+            else
+              sh packaging/sign.sh .ci/feed/repo .ci/dist
+            fi
+            if [ "${{ github.event_name }}" = "pull_request" ]; then
+              sh packaging/sign.sh .ci/unsigned-test .ci/dist
+              rm -rf .ci/unsigned-test
+            fi
 
       - name: Assemble the repository branch
         if: steps.prep.outputs.skip != 'true'
         run: |
           set -eu
           rm -f .ci/signing.key
-          cp packaging/install.sh packaging/jimmybones.conf .ci/jimmybones-repository.pub .ci/feed/
+          cp packaging/install.sh .ci/feed/
+          if [ "${{ steps.prep.outputs.signed }}" = "true" ]; then
+            cp packaging/jimmybones.conf .ci/jimmybones-repository.pub .ci/feed/
+          else
+            sed -e 's/signature_type: "pubkey"/signature_type: "none"/' -e '/pubkey:/d' packaging/jimmybones.conf > .ci/feed/jimmybones.conf
+          fi
+          cat .ci/feed/jimmybones.conf
           cp packaging/feed-README.md .ci/feed/README.md
           printf 'version=%s\nsource=%s\ncommit=%s\n' "${{ steps.prep.outputs.version }}" \
             "${{ steps.prep.outputs.source }}" "${GITHUB_SHA}" > .ci/feed/source.txt

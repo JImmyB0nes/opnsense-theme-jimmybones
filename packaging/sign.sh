@@ -3,14 +3,20 @@
 # Create the signed package repository from built packages and check that
 # pkg accepts it. Runs on OPNsense or plain FreeBSD.
 #
-#   sh packaging/sign.sh <repo dir> <package dir> <private key> <public key>
+#   sh packaging/sign.sh <repo dir> <package dir> [<private key> <public key>]
+#
+# Without a key the repository is created unsigned.
 
 set -eu
 
-REPO=${1:?usage: sign.sh <repo dir> <package dir> <private key> <public key>}
+REPO=${1:?usage: sign.sh <repo dir> <package dir> [<private key> <public key>]}
 PKGS=${2:?missing package dir}
-KEY=${3:?missing private key}
-PUB=${4:?missing public key}
+KEY=${3:-}
+PUB=${4:-}
+if [ -n "${KEY}" ] && [ -z "${PUB}" ]; then
+	echo 'A public key is needed with the private key.' >&2
+	exit 1
+fi
 
 rm -rf "${REPO}"
 mkdir -p "${REPO}"
@@ -28,27 +34,36 @@ for PACKAGE in "${REPO}"/*.pkg; do
 	echo ">>> $(printf '%s\n' "${MANIFEST}" | grep -c '/usr/local/') files, package scripts OK"
 done
 
-echo ">>> Signing the repository catalog"
-pkg repo -q "${REPO}" "rsa:${KEY}"
+if [ -n "${KEY}" ]; then
+	echo ">>> Creating the signed repository catalog"
+	pkg repo -q "${REPO}" "rsa:${KEY}"
+else
+	echo ">>> Creating the unsigned repository catalog"
+	pkg repo -q "${REPO}"
+fi
 for ARCHIVE in packagesite data; do
 	if [ -f "${REPO}/${ARCHIVE}.pkg" ]; then
 		cp "${REPO}/${ARCHIVE}.pkg" "${REPO}/${ARCHIVE}.tzst"
 	fi
 done
 
-echo ">>> Checking the signed repository with pkg"
+echo ">>> Checking the repository with pkg"
 TEST=$(mktemp -d /tmp/jimmybones-repotest.XXXXXX)
 trap 'rm -rf "${TEST}"' EXIT
 mkdir -p "${TEST}/repos" "${TEST}/db" "${TEST}/cache" "${TEST}/root"
 REPO_ABS=$(cd "${REPO}" && pwd)
-PUB_ABS=$(cd "$(dirname "${PUB}")" && pwd)/$(basename "${PUB}")
+if [ -n "${KEY}" ]; then
+	PUB_ABS=$(cd "$(dirname "${PUB}")" && pwd)/$(basename "${PUB}")
+	SIGNATURE="signature_type: \"pubkey\", pubkey: \"${PUB_ABS}\","
+else
+	SIGNATURE='signature_type: "none",'
+fi
 cat > "${TEST}/repos/test.conf" <<EOF
 FreeBSD: { enabled: no }
 FreeBSD-kmods: { enabled: no }
 JimmyBones: {
   url: "file://${REPO_ABS}",
-  signature_type: "pubkey",
-  pubkey: "${PUB_ABS}",
+  ${SIGNATURE}
   enabled: yes
 }
 EOF

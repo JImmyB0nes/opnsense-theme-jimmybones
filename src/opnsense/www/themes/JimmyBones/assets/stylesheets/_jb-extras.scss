@@ -800,3 +800,15 @@ html body .page-content-head .btn-group-container > #save-grid {
   margin: 0;
 }
 html body .page-content-head .btn-group-container > #save-grid[style*="display: none"] { display: none !important; }
+
+html body .bootstrap-select:has(> select.backups) {
+  width: auto !important;
+  min-width: min(440px, 100%);
+  max-width: 100%;
+  margin: 0 8px 8px 0;
+  vertical-align: top;
+  > .dropdown-toggle { height: auto; padding-top: 8px; padding-bottom: 8px; white-space: normal; }
+  > .dropdown-toggle .filter-option-inner-inner { overflow: visible; white-space: normal; overflow-wrap: anywhere; padding-right: 16px; }
+  > .dropdown-toggle .filter-option-inner-inner small { display: block; white-space: normal; }
+  .dropdown-menu { min-width: 100%; }
+}

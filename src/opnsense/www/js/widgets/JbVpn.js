@@ -61,11 +61,13 @@ export default class JbVpn extends BaseWidget {
         const now = Date.now() / 1000;
         const items = [];
         ((wg && wg.rows) || []).filter(r => r.type === 'peer').forEach(r => {
-            const hs = Number(r['latest-handshake-epoch'] || r['latest-handshake'] || 0);
+            const age = r['latest-handshake-age'];
+            const raw = Number(r['latest-handshake']) || 0;
+            const ago = age !== null && age !== undefined && age !== '' && isFinite(Number(age)) ? Number(age) : (raw > 0 ? now - raw : -1);
             items.push({
                 type: 'WireGuard', name: r.name || r['public-key'] || '', on: r['peer-status'] === 'online',
                 warn: r['peer-status'] === 'stale',
-                sub: (r.if ? r.if + ' · ' : '') + (hs > 0 ? this.tr('handshake', { t: this.ago(now - hs) }) : this.tr('never')),
+                sub: ((r.ifname || r.if) ? (r.ifname || r.if) + ' · ' : '') + (ago >= 0 ? this.tr('handshake', { t: this.ago(ago) }) : this.tr('never')),
                 link: '/ui/wireguard/diagnostics'
             });
         });

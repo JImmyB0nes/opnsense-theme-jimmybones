@@ -1,5 +1,5 @@
 const DE = {
-    title: 'Netzwerkgeräte',
+    title: 'JB Netzwerkgeräte',
     search: 'Geräte filtern…',
     none: 'Keine Geräte gefunden.',
     unknown: 'Unbekanntes Gerät',

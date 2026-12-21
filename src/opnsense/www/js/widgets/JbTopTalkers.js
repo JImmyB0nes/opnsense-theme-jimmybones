@@ -1,5 +1,5 @@
 const DE = {
-    title: 'Top-Talker',
+    title: 'JB Top-Talker',
     idle: 'Gerade kein Verkehr.',
     error: 'Verkehrsdaten sind nicht verfügbar.',
     hosts: '{n} aktive Hosts'

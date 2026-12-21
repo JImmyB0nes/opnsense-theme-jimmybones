@@ -1,5 +1,5 @@
 const DE = {
-    title: 'VPN-Übersicht',
+    title: 'JB VPN-Übersicht',
     none: 'Es sind keine VPN-Tunnel eingerichtet.',
     online: 'online',
     offline: 'offline',

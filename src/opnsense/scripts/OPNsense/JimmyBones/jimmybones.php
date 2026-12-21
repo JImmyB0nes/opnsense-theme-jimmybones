@@ -391,15 +391,16 @@ function jb_release()
             $out['latest'] = ltrim((string)$rel['tag_name'], 'vV');
             $url = (string)($rel['html_url'] ?? '');
             $out['url'] = strpos($url, 'https://github.com/') === 0 ? $url : '';
-            $out['notes'] = substr((string)($rel['body'] ?? ''), 0, 4000);
+            $body = (string)($rel['body'] ?? '');
+            $out['notes'] = function_exists('mb_substr') ? mb_substr($body, 0, 4000, 'UTF-8') : substr($body, 0, 4000);
             $out['published'] = (string)($rel['published_at'] ?? '');
         }
-        @file_put_contents($cache, json_encode($out));
+        @file_put_contents($cache, json_encode($out, JSON_INVALID_UTF8_SUBSTITUTE));
     }
     $out['installed'] = jb_installed_version();
     $out['update'] = $out['latest'] !== '' && $out['installed'] !== '' &&
         version_compare($out['latest'], $out['installed'], '>');
-    echo json_encode($out, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
+    echo json_encode($out, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) . "\n";
 }
 
 $action = $argv[1] ?? 'apply';

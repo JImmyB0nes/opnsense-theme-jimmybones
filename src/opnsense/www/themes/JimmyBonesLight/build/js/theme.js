@@ -159,7 +159,7 @@
             lvNoName: 'No hostname found',
             lvCopy: 'Copy address',
             lvRule: 'Create firewall rule…',
-            lvBlock: 'Block this source…',
+            lvBlock: 'Block this address…',
             ruleFilled: 'Rule prefilled from the log entry. Check it and click Save.',
             ruleFailed: 'Could not open the rule dialog.',
             resetCols: 'Reset columns',
@@ -304,7 +304,7 @@
             lvNoName: 'Kein Hostname gefunden',
             lvCopy: 'Adresse kopieren',
             lvRule: 'Firewall-Regel erstellen…',
-            lvBlock: 'Diese Quelle blockieren…',
+            lvBlock: 'Diese Adresse blockieren…',
             ruleFilled: 'Regel aus dem Log-Eintrag vorausgefüllt. Prüfen und auf Speichern klicken.',
             ruleFailed: 'Der Regel-Dialog konnte nicht geöffnet werden.',
             resetCols: 'Spalten zurücksetzen',
@@ -1879,7 +1879,7 @@
             }
             var rank = function (k) {
                 var st = gws[k].st;
-                return st === 'down' ? 0 : (st === 'none' ? 2 : 1);
+                return st === 'down' || st === 'force_down' ? 0 : (st === 'none' ? 2 : 1);
             };
             keys.sort(function (x, y) {
                 return rank(x) - rank(y) || x.localeCompare(y);
@@ -3770,6 +3770,13 @@
         d.textContent = v === undefined || v === null ? '' : String(v);
         return d.innerHTML.replace(/"/g, '&quot;');
     }
+    function plain(html) {
+        try {
+            return (new DOMParser().parseFromString(String(html || ''), 'text/html').body.textContent || '').replace(/\s+/g, ' ').trim();
+        } catch (e) {
+            return String(html || '').replace(/<[^>]*>/g, '');
+        }
+    }
     function initAlerts() {
         var nav = document.querySelector('.page-head .navbar-right');
         if (!feat('alerts') || !nav || !window.fetch || document.body.classList.contains('page-login') ||
@@ -3874,8 +3881,9 @@
                 }),
                 source('sys', 2 * 60000, '/api/core/system/status', function (d) {
                     var out = [];
-                    Object.keys(d || {}).forEach(function (k) {
-                        var s = d[k];
+                    var subs = d && d.subsystems && typeof d.subsystems === 'object' ? d.subsystems : (d || {});
+                    Object.keys(subs).forEach(function (k) {
+                        var s = subs[k];
                         if (k === 'metadata' || !s || typeof s !== 'object' || s.isBanner) {
                             return;
                         }
@@ -3884,7 +3892,7 @@
                             return;
                         }
                         out.push({ l: code < 0 ? 'crit' : (code === 0 ? 'warn' : 'info'), h: s.title || k,
-                            x: String(s.message || '').replace(/<[^>]*>/g, '').slice(0, 220), u: s.location || '' });
+                            x: plain(s.message).slice(0, 220), u: s.location || '' });
                     });
                     return out;
                 })
@@ -3970,8 +3978,8 @@
     function ruleFromLog() {
         var raw = null;
         try {
-            raw = JSON.parse(window.sessionStorage.getItem(RULE_KEY) || 'null');
-            window.sessionStorage.removeItem(RULE_KEY);
+            raw = JSON.parse(window.localStorage.getItem(RULE_KEY) || 'null');
+            window.localStorage.removeItem(RULE_KEY);
         } catch (e) {
             raw = null;
         }
@@ -4105,7 +4113,7 @@
             $(v).trigger('input').trigger('change');
             go.click();
         }
-        function makeRule(row, mode) {
+        function makeRule(row, mode, side) {
             loadIfKeys().then(function (keys) {
                 var v6 = String(row.ipversion) === '6';
                 var proto = String(row.protoname || '').toUpperCase();
@@ -4118,13 +4126,18 @@
                     description: (mode === 'block' ? 'Block ' + row.src : 'Allow ' + row.src + ' → ' + row.dst) +
                         ' (Live View)'
                 };
+                if (mode === 'block' && side === 'dst') {
+                    rule.source_net = null;
+                    rule.destination_net = row.dst || null;
+                    rule.description = 'Block → ' + row.dst + ' (Live View)';
+                }
                 if (mode !== 'block') {
                     rule.protocol = ['TCP', 'UDP', 'ICMP', 'IPV6-ICMP'].indexOf(proto) !== -1 ? proto : null;
                     rule.destination_net = row.dst || null;
                     rule.destination_port = (proto === 'TCP' || proto === 'UDP') && row.dstport ? String(row.dstport) : null;
                 }
                 try {
-                    window.sessionStorage.setItem(RULE_KEY, JSON.stringify({ t: Date.now(), rule: rule }));
+                    window.localStorage.setItem(RULE_KEY, JSON.stringify({ t: Date.now(), rule: rule }));
                 } catch (e) { }
                 var hash = rule.interface ? '#interface=' + encodeURIComponent(rule.interface[0]) : '';
                 window.open('/ui/firewall/filter' + hash, '_blank', 'noopener');
@@ -4149,6 +4162,7 @@
                         '<button type="button" role="menuitem" data-act="' + it[0] + '">' + esc(it[1]) + '</button>';
                 }).join('');
             document.body.appendChild(menu);
+            loadIfKeys();
             var x = Math.min(ev.clientX, window.innerWidth - menu.offsetWidth - 8);
             var y = Math.min(ev.clientY + 6, window.innerHeight - menu.offsetHeight - 8);
             menu.style.left = Math.max(8, x) + 'px';
@@ -4183,7 +4197,7 @@
                         }
                     });
                 } else if (act === 'block' || act === 'rule') {
-                    makeRule(row, act);
+                    makeRule(row, act, side);
                     close();
                 }
             });
@@ -4207,6 +4221,7 @@
             if (table && typeof table.on === 'function') {
                 clearInterval(iv);
                 document.body.classList.add('jb-lv-tools');
+                loadIfKeys();
                 table.on('cellClick', function (e, cell) {
                     var f = cell.getField ? cell.getField() : '';
                     var side = f === 'src' || f === 'srchostname' ? 'src' : (f === 'dst' || f === 'dsthostname' ? 'dst' : '');
@@ -4262,7 +4277,7 @@
                 '<span>' + esc(d.installed ? t('updCur', { v: d.installed }) + ' ' : '') + esc(t('updHow')) + '</span>' +
                 (lines.length ? '<ul>' + lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' : '') +
                 '</div><div class="jb-upd-act"><a class="btn btn-primary btn-sm" href="/ui/core/firmware#updates">' +
-                esc(t('firmware')) + '</a>' + (d.url ? '<a class="btn btn-default btn-sm" href="' + esc(d.url) +
+                esc(t('firmware')) + '</a>' + (/^https:\/\/github\.com\//.test(String(d.url || '')) ? '<a class="btn btn-default btn-sm" href="' + esc(d.url) +
                 '" target="_blank" rel="noopener noreferrer">' + esc(t('updNotes')) + '</a>' : '') + '</div>';
             anchor.parentNode.insertBefore(card, anchor);
         }, function () { });

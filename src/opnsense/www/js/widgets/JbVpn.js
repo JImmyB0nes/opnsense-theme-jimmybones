@@ -41,7 +41,16 @@ export default class JbVpn extends BaseWidget {
             $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css">');
         }
         this.$root = $('<div class="jbw jbw-vpn"><div class="jbw-head"></div><div class="jbw-list"><div class="jbw-empty">…</div></div></div>');
+        this.$root.attr('id', 'jbw-' + this.id);
         return this.$root;
+    }
+
+    async onMarkupRendered() {
+        const id = 'jbw-' + this.id;
+        const el = document.getElementById(id);
+        if (el) {
+            this.$root = $(el);
+        }
     }
 
     async safe(url, body = null) {

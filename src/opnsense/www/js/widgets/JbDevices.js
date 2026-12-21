@@ -43,11 +43,20 @@ export default class JbDevices extends BaseWidget {
         this.$root = $('<div class="jbw jbw-dev"><div class="jbw-head"></div>' +
             '<input type="search" class="jbw-search" autocomplete="off">' +
             '<div class="jbw-list"><div class="jbw-empty">…</div></div></div>');
-        this.$root.find('.jbw-search').attr('placeholder', this.tr('search')).on('input', (e) => {
+        this.$root.attr('id', 'jbw-' + this.id);
+        return this.$root;
+    }
+
+    async onMarkupRendered() {
+        const id = 'jbw-' + this.id;
+        const el = document.getElementById(id);
+        if (el) {
+            this.$root = $(el);
+        }
+        this.$root.find('.jbw-search').attr('placeholder', this.tr('search')).off('input.jbw').on('input.jbw', (e) => {
             this.query = String(e.target.value || '').toLowerCase().trim();
             this.render();
         });
-        return this.$root;
     }
 
     async safe(url, body = null) {

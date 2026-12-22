@@ -39,7 +39,7 @@ settings page, live stats, notifications and more are included. Everything insta
 | 🧩 **Arrange button** | Lines up all dashboard widgets on even columns and closes the gaps with one click. |
 | 🔔 **Alerts bell** | Firmware updates, offline or slow gateways, expiring certificates, nearly full disks and system messages in one place. |
 | 🛡 **Live View tools** | Click an address in the firewall Live View to filter by it, look up its hostname or open a prefilled block or allow rule. |
-| 🧱 **Fourteen dashboard widgets** | JB Firewall Map, JB IP Check, JB Picture, JB System Overview, JB CPU, JB Firewall, JB Firewall States, JB Traffic Graph, JB vnStat Traffic, JB Gateways, JB Services, JB Top Talkers, JB VPN Overview and JB Network Devices. |
+| 🧱 **Fifteen dashboard widgets** | JB Speedtest, JB Firewall Map, JB IP Check, JB Picture, JB System Overview, JB CPU, JB Firewall, JB Firewall States, JB Traffic Graph, JB vnStat Traffic, JB Gateways, JB Services, JB Top Talkers, JB VPN Overview and JB Network Devices. |
 | 📱 **Responsive** | Phone and tablet layout with a menu drawer, larger tap targets, swipeable tabs and dashboard overview tiles. |
 
 ## 🖼 Screenshots
@@ -74,6 +74,9 @@ All screenshots are rendered from the real compiled theme CSS on OPNsense 26.7.
   </tr>
   <tr>
     <td colspan="2"><img src="screenshots/widgets4.png" alt="JB Firewall Map, JB IP Check and JB Picture"><br><sub><b>Dashboard widgets (1.19)</b> — JB Firewall Map with live connections, JB IP Check and JB Picture</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="screenshots/widgets5.png" alt="JB Speedtest and JB IP Check"><br><sub><b>Dashboard widgets (1.20)</b> — JB Speedtest with Ookla and JB IP Check with proxycheck.io</sub></td>
   </tr>
   <tr>
     <td colspan="2"><img src="screenshots/widgets3.png" alt="JB System Overview, JB CPU, JB Firewall States and JB Firewall"><br><sub><b>Dashboard widgets (1.18)</b> — JB System Overview, JB CPU, JB Firewall States and JB Firewall</sub></td>
@@ -161,6 +164,13 @@ All screenshots are rendered from the real compiled theme CSS on OPNsense 26.7.
   charts show a tooltip under the mouse.
 - **Active gateway (1.18):** JB Gateways marks the gateway that is currently used as default route with an
   "Active" badge per IP version and lists it first, so a failover is visible at a glance.
+- **JB Speedtest (1.20):** runs the official [Ookla Speedtest CLI](https://www.speedtest.net/apps/cli) on the
+  firewall at the press of a button. Download and upload gauges with the difference to your average, ping, jitter,
+  packet loss and loaded ping, the server and provider, a link to the result on speedtest.net and a history chart of
+  the last tests with hover details. Schedule tests under **System ▸ Settings ▸ Cron** with the command
+  **JimmyBones: run speedtest**. If the CLI is missing, the widget shows the install command
+  (`pkg add "https://install.speedtest.net/app/cli/ookla-speedtest-1.2.0-freebsd13-x86_64.pkg"`); the Python
+  `speedtest-cli` package works as a fallback.
 - **JB Firewall Map (1.19):** a world map of the firewall. **Live** draws every active connection as an animated
   arc from your own location: green for outbound, orange for inbound, grey for both directions. Countries that also
   show up as blocked in the firewall log get a yellow ring. **Blocked** and **Passed** colour the countries by hits
@@ -363,8 +373,8 @@ Other parts of the plugin:
 | `src/opnsense/mvc/app/models/OPNsense/JimmyBones/Menu/Menu.php` | Firewall → Rules submenu |
 | `src/opnsense/mvc/app/*/OPNsense/JimmyBones/` | settings page (model, API, form, view) |
 | `src/opnsense/scripts/OPNsense/JimmyBones/jimmybones.php` | writes the logos, `settings.json`, the app manifest and the login status; runs the IP check |
-| `src/opnsense/scripts/OPNsense/JimmyBones/geomap.py`, `Api/WidgetsController.php` | country index from the GeoIP aliases, firewall log and pf states for JB Firewall Map; API for JB IP Check and JB Firewall Map |
-| `src/opnsense/www/js/widgets/Jb*.js`, `Metadata/JimmyBones.xml`, `jb-widgets.css` | dashboard widgets JB Firewall Map (with `jb-world.js`, Natural Earth, public domain), JB IP Check, JB Picture, JB System Overview, JB CPU, JB Firewall, JB Firewall States, JB Traffic Graph, JB vnStat Traffic, JB Gateways, JB Services, JB Top Talkers, JB VPN Overview and JB Network Devices |
+| `src/opnsense/scripts/OPNsense/JimmyBones/geomap.py`, `speedtest.py`, `Api/WidgetsController.php` | country index from the GeoIP aliases, firewall log and pf states for JB Firewall Map; speedtest runner and history; API for JB IP Check, JB Firewall Map and JB Speedtest |
+| `src/opnsense/www/js/widgets/Jb*.js`, `Metadata/JimmyBones.xml`, `jb-widgets.css` | dashboard widgets JB Speedtest, JB Firewall Map (with `jb-world.js`, Natural Earth, public domain), JB IP Check, JB Picture, JB System Overview, JB CPU, JB Firewall, JB Firewall States, JB Traffic Graph, JB vnStat Traffic, JB Gateways, JB Services, JB Top Talkers, JB VPN Overview and JB Network Devices |
 
 Rebuild the CSS with Dart Sass **1.x** (`npm i -g sass@^1.90.0` — Dart Sass 2.x is incompatible with the bundled Bootstrap 3 Sass mixins):
 

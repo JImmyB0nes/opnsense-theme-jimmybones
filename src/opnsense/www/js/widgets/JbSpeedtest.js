@@ -56,12 +56,12 @@ export default class JbSpeedtest extends BaseWidget {
     tr(key, vars = {}) {
         const de = window.jbLocale && window.jbLocale.getLang() === 'de';
         let s = (de && DE[key]) || this.translations[key] || key;
-        Object.keys(vars).forEach(k => { s = s.replace('{' + k + '}', vars[k]); });
+        Object.keys(vars).forEach(k => { s = s.replace('{' + k + '}', () => vars[k]); });
         return s;
     }
 
     esc(v) {
-        return $('<span>').text(v === undefined || v === null ? '' : String(v)).html();
+        return $('<span>').text(v === undefined || v === null ? '' : String(v)).html().replace(/"/g, '&quot;');
     }
 
     de() {
@@ -190,7 +190,12 @@ export default class JbSpeedtest extends BaseWidget {
         this.data.started = Math.floor(Date.now() / 1000);
         this.data.now = this.data.started;
         this.button();
-        await this.load(true);
+        while (this.busy) {
+            await this.sleep(100);
+        }
+        if (!this.closed) {
+            await this.load(true);
+        }
     }
 
     hist() {

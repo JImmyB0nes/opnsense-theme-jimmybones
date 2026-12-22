@@ -60,12 +60,12 @@ export default class JbIpCheck extends BaseWidget {
     tr(key, vars = {}) {
         const de = window.jbLocale && window.jbLocale.getLang() === 'de';
         let s = (de && DE[key]) || this.translations[key] || key;
-        Object.keys(vars).forEach(k => { s = s.replace('{' + k + '}', vars[k]); });
+        Object.keys(vars).forEach(k => { s = s.replace('{' + k + '}', () => vars[k]); });
         return s;
     }
 
     esc(v) {
-        return $('<span>').text(v === undefined || v === null ? '' : String(v)).html();
+        return $('<span>').text(v === undefined || v === null ? '' : String(v)).html().replace(/"/g, '&quot;');
     }
 
     getMarkup() {

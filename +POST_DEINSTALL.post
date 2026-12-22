@@ -2,6 +2,9 @@ if [ ! -f /usr/local/opnsense/scripts/OPNsense/JimmyBones/jimmybones.php ]; then
 	rm -f /var/run/jimmybones-status.json
 	rm -rf /usr/local/opnsense/www/themes/JimmyBones/build/custom
 fi
+if [ -x /usr/local/sbin/pluginctl ]; then
+	/usr/local/sbin/pluginctl -s cron restart > /dev/null 2>&1 || true
+fi
 if [ -f /usr/local/opnsense/www/index.php ]; then
 	touch /usr/local/opnsense/www/index.php
 fi

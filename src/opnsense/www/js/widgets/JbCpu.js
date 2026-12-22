@@ -36,12 +36,12 @@ export default class JbCpu extends BaseWidget {
     tr(key, vars = {}) {
         const de = window.jbLocale && window.jbLocale.getLang() === 'de';
         let s = (de && DE[key]) || this.translations[key] || key;
-        Object.keys(vars).forEach(k => { s = s.replace('{' + k + '}', vars[k]); });
+        Object.keys(vars).forEach(k => { s = s.replace('{' + k + '}', () => vars[k]); });
         return s;
     }
 
     esc(v) {
-        return $('<span>').text(v === undefined || v === null ? '' : String(v)).html();
+        return $('<span>').text(v === undefined || v === null ? '' : String(v)).html().replace(/"/g, '&quot;');
     }
 
     num(v) {
@@ -76,6 +76,11 @@ export default class JbCpu extends BaseWidget {
         return this.$root;
     }
 
+    onWidgetClose() {
+        this.closed = true;
+        super.onWidgetClose();
+    }
+
     async onMarkupRendered() {
         await pace(this);
         const el = document.getElementById('jbw-' + this.id);
@@ -106,6 +111,9 @@ export default class JbCpu extends BaseWidget {
             this.$root.find('.jbw-cores').text(m ? this.tr('cores', { c: m[2], t: m[3] }) : '');
         } catch (e) {
             this.threads = 0;
+        }
+        if (this.closed) {
+            return;
         }
         super.openEventSource('/api/diagnostics/cpu_usage/stream', ev => {
             if (!ev) {

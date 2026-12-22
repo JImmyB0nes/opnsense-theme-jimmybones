@@ -382,7 +382,7 @@
         var s = dict[key] !== undefined ? dict[key] : (I18N.en[key] || key);
         if (vars) {
             Object.keys(vars).forEach(function (k) {
-                s = s.replace(new RegExp('\\{' + k + '\\}', 'g'), String(vars[k]));
+                s = s.replace(new RegExp('\\{' + k + '\\}', 'g'), function () { return String(vars[k]); });
             });
         }
         return s;
@@ -690,6 +690,9 @@
         }
         fetch(CUSTOM + 'settings.json', { cache: 'no-store', credentials: 'same-origin' })
             .then(function (r) {
+                if (!r.ok && r.status !== 404) {
+                    throw new Error(r.status);
+                }
                 return r.ok ? r.json() : null;
             })
             .then(function (s) {
@@ -1693,6 +1696,11 @@
                 el.style.display = 'none';
             }
         }
+        function alive(key, el) {
+            failed[key] = 0;
+            el.style.display = '';
+            show();
+        }
         function mb(v) {
             var n = parseInt(v, 10);
             return isFinite(n) ? (n >= 10240 ? (n / 1024).toFixed(1) + ' GB' : n + ' MB') : '–';
@@ -1716,7 +1724,7 @@
                 q('.jb-m-arc').textContent = arc ? mb(arc) : '–';
                 q('.jb-m-total').textContent = mb(m.total_frmt);
                 level(q('.jb-stat-mem'), pct);
-                show();
+                alive('mem', q('.jb-stat-mem'));
             }).catch(function () { hideIfDead('mem', q('.jb-stat-mem')); });
 
             getJSON('/api/diagnostics/system/system_time').then(function (d) {
@@ -1729,7 +1737,7 @@
                 q('.jb-l5').textContent = parts[1] || '–';
                 q('.jb-l15').textContent = parts[2] || '–';
                 q('.jb-up-t').textContent = d.uptime || '–';
-                show();
+                alive('load', q('.jb-stat-load'));
             }).catch(function () { hideIfDead('load', q('.jb-stat-load')); });
         }
         function bytes(n) {
@@ -1775,8 +1783,7 @@
                     rows.appendChild(row);
                 });
                 level(chip, pct);
-                failed.disk = 0;
-                show();
+                alive('disk', chip);
             }).catch(function () { hideIfDead('disk', q('.jb-stat-disk')); });
         }
         function drawNet() {
@@ -1905,7 +1912,7 @@
             box.style.display = '';
         }
         function pollGw() {
-            if (failed.gw > 2) {
+            if (failed.gw > 2 && tickNo % 12 !== 0) {
                 return;
             }
             getJSON('/api/routes/gateway/status').then(function (d) {
@@ -1961,6 +1968,8 @@
                 try {
                     window.sessionStorage.setItem(NET_KEY, JSON.stringify(net));
                 } catch (e) { }
+                failed.net = 0;
+                q('.jb-stat-net').style.display = '';
                 drawNet();
             }).catch(function () { hideIfDead('net', q('.jb-stat-net')); });
         }
@@ -3021,7 +3030,16 @@
         function wake() {
             if (navigator.wakeLock && !document.hidden && html.classList.contains('jb-kiosk')) {
                 navigator.wakeLock.request('screen').then(function (l) {
+                    if (!html.classList.contains('jb-kiosk')) {
+                        l.release();
+                        return;
+                    }
                     lock = l;
+                    l.addEventListener('release', function () {
+                        if (lock === l) {
+                            lock = null;
+                        }
+                    });
                 }).catch(function () { });
             }
         }

@@ -47,12 +47,12 @@ export default class JbServices extends BaseWidget {
     tr(key, vars = {}) {
         const de = window.jbLocale && window.jbLocale.getLang() === 'de';
         let s = (de && DE[key]) || this.translations[key] || key;
-        Object.keys(vars).forEach(k => { s = s.replace('{' + k + '}', vars[k]); });
+        Object.keys(vars).forEach(k => { s = s.replace('{' + k + '}', () => vars[k]); });
         return s;
     }
 
     esc(v) {
-        return $('<span>').text(v === undefined || v === null ? '' : String(v)).html();
+        return $('<span>').text(v === undefined || v === null ? '' : String(v)).html().replace(/"/g, '&quot;');
     }
 
     getMarkup() {
@@ -160,14 +160,14 @@ export default class JbServices extends BaseWidget {
         const on = this.rows.filter(r => r.on).length;
         const off = this.rows.length - on;
         const locked = this.rows.filter(r => r.locked).length;
+        if (this.only && !off) {
+            this.only = false;
+        }
         this.$root.find('.jbw-head').html(
             `<button type="button" class="jbw-chip jbw-pick${this.only ? '' : ' on'}" data-filter="all">${this.esc(this.tr('all'))} <b>${this.rows.length}</b></button>` +
             `<span class="jbw-chip"><i class="jbw-dot ok"></i>${this.esc(this.tr('running', { n: on }))}</span>` +
             (off ? `<button type="button" class="jbw-chip jbw-pick${this.only ? ' on' : ''}" data-filter="stopped"><i class="jbw-dot bad"></i>${this.esc(this.tr('stopped', { n: off }))}</button>` : '') +
             (locked ? `<span class="jbw-chip"><svg class="jbw-lock" viewBox="0 0 24 24" aria-hidden="true">${ICONS.lock}</svg>${this.esc(this.tr('locked', { n: locked }))}</span>` : ''));
-        if (this.only && !off) {
-            this.only = false;
-        }
         const q = this.query;
         const list = this.rows.filter(r => (!this.only || !r.on) &&
             (!q || (r.desc + ' ' + r.name).toLowerCase().indexOf(q) !== -1));

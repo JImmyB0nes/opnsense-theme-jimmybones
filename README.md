@@ -146,6 +146,9 @@ All screenshots are rendered from the real compiled theme CSS on OPNsense 26.7.
   month and total; needs the os-vnstat plugin), **JB Gateways** (status, latency sparkline and packet loss of every
   gateway) and **JB Services** (all services with filter, start, stop and restart; stop and restart ask for a second
   click to confirm).
+- **Widget cards (1.17.1):** gateways and VPN tunnels are shown as cards with status pill, key figures (RTT, RTTd,
+  loss; download, upload, handshake or connection time) and a latency trend. Traffic Graph and vnStat Traffic show a
+  tooltip with time, download and upload under the mouse.
 - **Theme update check (1.16):** the settings page shows when a newer JimmyBones release is on GitHub, with its
   release notes and a button to the firmware page.
 - **Pending changes:** pages with saved but not yet applied changes are listed in the header until you apply them

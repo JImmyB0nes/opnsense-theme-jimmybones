@@ -10,13 +10,18 @@ const DE = {
     stop: 'Stoppen',
     restart: 'Neu starten',
     sure: 'Sicher?',
-    failed: 'Aktion fehlgeschlagen'
+    failed: 'Aktion fehlgeschlagen',
+    locked: '{n} gesperrt',
+    isRunning: 'Läuft',
+    isStopped: 'Gestoppt',
+    lockTip: 'Gesperrt: kann nur neu gestartet werden'
 };
 
 const ICONS = {
     start: '<path d="M8 5.5v13l10.5-6.5z"/>',
     stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2"/>',
-    restart: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4.2h-4.2"/>'
+    restart: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4.2h-4.2"/>',
+    lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
 };
 
 export default class JbServices extends BaseWidget {
@@ -48,7 +53,7 @@ export default class JbServices extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=3054263987">');
         }
         this.$root = $('<div class="jbw jbw-svc"><div class="jbw-head"></div>' +
             '<input type="search" class="jbw-search" autocomplete="off">' +
@@ -149,10 +154,12 @@ export default class JbServices extends BaseWidget {
         }
         const on = this.rows.filter(r => r.on).length;
         const off = this.rows.length - on;
+        const locked = this.rows.filter(r => r.locked).length;
         this.$root.find('.jbw-head').html(
             `<button type="button" class="jbw-chip jbw-pick${this.only ? '' : ' on'}" data-filter="all">${this.esc(this.tr('all'))} <b>${this.rows.length}</b></button>` +
             `<span class="jbw-chip"><i class="jbw-dot ok"></i>${this.esc(this.tr('running', { n: on }))}</span>` +
-            (off ? `<button type="button" class="jbw-chip jbw-pick${this.only ? ' on' : ''}" data-filter="stopped"><i class="jbw-dot bad"></i>${this.esc(this.tr('stopped', { n: off }))}</button>` : ''));
+            (off ? `<button type="button" class="jbw-chip jbw-pick${this.only ? ' on' : ''}" data-filter="stopped"><i class="jbw-dot bad"></i>${this.esc(this.tr('stopped', { n: off }))}</button>` : '') +
+            (locked ? `<span class="jbw-chip"><svg class="jbw-lock" viewBox="0 0 24 24" aria-hidden="true">${ICONS.lock}</svg>${this.esc(this.tr('locked', { n: locked }))}</span>` : ''));
         if (this.only && !off) {
             this.only = false;
         }
@@ -176,9 +183,10 @@ export default class JbServices extends BaseWidget {
                 }
             }
             const sub = this.failed === r.id ? `<span class="jbw-sub jbw-err">${this.esc(this.tr('failed'))}</span>` :
-                `<span class="jbw-sub">${this.esc(r.name)}</span>`;
-            return `<div class="jbw-row"><i class="jbw-dot ${r.on ? 'ok' : 'bad'}"></i><div class="jbw-main">` +
-                `<span class="jbw-name" title="${this.esc(r.desc)}">${this.esc(r.desc)}</span>${sub}</div>` +
+                `<span class="jbw-sub">${this.esc(r.id)}</span>`;
+            const lock = r.locked ? `<svg class="jbw-lock" viewBox="0 0 24 24" role="img" aria-label="${this.esc(this.tr('lockTip'))}"><title>${this.esc(this.tr('lockTip'))}</title>${ICONS.lock}</svg>` : '';
+            return `<div class="jbw-srow${r.on ? '' : ' off'}"><span class="jbw-pill ${r.on ? 'ok' : 'bad'}">${this.esc(this.tr(r.on ? 'isRunning' : 'isStopped'))}</span>` +
+                `<div class="jbw-main"><span class="jbw-name" title="${this.esc(r.desc)}">${this.esc(r.desc)}${lock}</span>${sub}</div>` +
                 `<div class="jbw-acts">${acts}</div></div>`;
         }).join(''));
     }

@@ -59,7 +59,7 @@ export default class JbVnstat extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=3054263987">');
         }
         this.$root = $('<div class="jbw jbw-vn"><div class="jbw-head jbw-ifs"></div><div class="jbw-tabs"></div>' +
             '<div class="jbw-stats"></div><div class="jbw-bars"><div class="jbw-empty">…</div></div></div>');
@@ -81,6 +81,10 @@ export default class JbVnstat extends BaseWidget {
             if (!this.data[this.sel]) {
                 this.load(this.sel).then(() => this.render());
             }
+        }).on('mouseenter.jbw', '.jbw-col', (e) => {
+            this.tip(e.currentTarget);
+        }).on('mouseleave.jbw', '.jbw-cols', () => {
+            this.$root.find('.jbw-vtip').removeClass('on');
         }).on('click.jbw', '[data-mode]', (e) => {
             this.mode = e.currentTarget.getAttribute('data-mode');
             try {
@@ -174,6 +178,26 @@ export default class JbVnstat extends BaseWidget {
         return String(p.d.getDate());
     }
 
+    tip(col) {
+        const p = (this.shown || [])[Number(col.getAttribute('data-i'))];
+        const $t = this.$root.find('.jbw-vtip');
+        if (!p || !$t.length) {
+            return;
+        }
+        const box = col.parentNode.parentNode.getBoundingClientRect();
+        const r = col.getBoundingClientRect();
+        const x = r.left - box.left + r.width / 2;
+        $t.html(`<b>${this.esc(this.label(p))}</b>` +
+            `<span><i class="jbw-sw in"></i>${this.esc(this.tr('rx'))}<em>${this.bytes(p.rx)}</em></span>` +
+            `<span><i class="jbw-sw out"></i>${this.esc(this.tr('tx'))}<em>${this.bytes(p.tx)}</em></span>` +
+            `<span class="tot">${this.esc(this.tr('total'))}<em>${this.bytes(p.rx + p.tx)}</em></span>`)
+            .addClass('on');
+        const w = $t.outerWidth() || 0;
+        $t.css('left', Math.min(Math.max(x, w / 2), Math.max(w / 2, box.width - w / 2)) + 'px');
+        this.$root.find('.jbw-col.hot').removeClass('hot');
+        col.classList.add('hot');
+    }
+
     render() {
         if (!this.$root) {
             return;
@@ -210,11 +234,12 @@ export default class JbVnstat extends BaseWidget {
         }
         const max = list.reduce((m, p) => Math.max(m, p.rx + p.tx), 0) || 1;
         const every = Math.ceil(list.length / 8);
-        $bars.html('<div class="jbw-cols">' + list.map((p, i) => {
+        this.shown = list;
+        $bars.html('<div class="jbw-vtip"></div><div class="jbw-cols">' + list.map((p, i) => {
             const hr = (p.rx / max * 100).toFixed(1);
             const ht = (p.tx / max * 100).toFixed(1);
             const tip = `${this.label(p)} · ${this.tr('rx')} ${this.bytes(p.rx)} · ${this.tr('tx')} ${this.bytes(p.tx)}`;
-            return `<div class="jbw-col" title="${this.esc(tip)}"><div class="jbw-stack">` +
+            return `<div class="jbw-col" data-i="${i}" aria-label="${this.esc(tip)}"><div class="jbw-stack">` +
                 `<i class="jbw-tx" style="height:${ht}%"></i><i class="jbw-rx" style="height:${hr}%"></i></div>` +
                 `<span>${(list.length - 1 - i) % every === 0 ? this.esc(this.tick(p)) : ''}</span></div>`;
         }).join('') + '</div>' +

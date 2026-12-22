@@ -38,7 +38,7 @@ export default class JbDevices extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=3054263987">');
         }
         this.$root = $('<div class="jbw jbw-dev"><div class="jbw-head"></div>' +
             '<input type="search" class="jbw-search" autocomplete="off">' +
@@ -117,7 +117,11 @@ export default class JbDevices extends BaseWidget {
         }
         $box.html(list.slice(0, 200).map(d => {
             const title = d.name || d.vendor || this.tr('unknown');
-            return `<div class="jbw-row nodot"><div class="jbw-main"><span class="jbw-name" title="${this.esc(title)}">${this.esc(title)}</span>` +
+            const ch = (String(title).match(/[A-Za-z0-9ÄÖÜäöü]/) || ['?'])[0].toUpperCase();
+            let hue = 0;
+            for (const c of String(d.mac || title)) hue = (hue * 31 + c.charCodeAt(0)) % 360;
+            return `<div class="jbw-row jbw-devrow"><span class="jbw-av" style="--h:${hue}">${this.esc(ch)}</span>` +
+                `<div class="jbw-main"><span class="jbw-name" title="${this.esc(title)}">${this.esc(title)}</span>` +
                 `<span class="jbw-sub">${this.esc([d.mac, d.name ? d.vendor : ''].filter(Boolean).join(' · '))}</span></div>` +
                 `<div class="jbw-side">${this.esc(d.ip)}<small>${this.esc(d.intf)}</small></div></div>`;
         }).join(''));

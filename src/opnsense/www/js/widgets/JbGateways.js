@@ -38,7 +38,7 @@ export default class JbGateways extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=3054263987">');
         }
         this.$root = $('<div class="jbw jbw-gw"><div class="jbw-head"></div><div class="jbw-list"><div class="jbw-empty">…</div></div></div>');
         this.$root.attr('id', 'jbw-' + this.id);
@@ -52,26 +52,27 @@ export default class JbGateways extends BaseWidget {
         }
     }
 
-    spark(vals, cls) {
+    spark(vals) {
         const pts = vals.filter(v => v !== null);
         if (pts.length < 2) {
-            return '<span class="jbw-spark"></span>';
+            return '';
         }
-        const W = 72;
-        const H = 22;
+        const W = 200;
+        const H = 40;
         const max = Math.max.apply(null, pts) || 1;
         const min = Math.min.apply(null, pts);
         const rng = max - min || max || 1;
         const step = W / (vals.length - 1);
-        let d = '';
+        const xy = [];
         vals.forEach((v, i) => {
-            if (v === null) {
-                return;
+            if (v !== null) {
+                xy.push([(i * step).toFixed(1), (H - 3 - (v - min) / rng * (H - 8)).toFixed(1)]);
             }
-            const y = (H - 2 - (v - min) / rng * (H - 4)).toFixed(1);
-            d += (d ? 'L' : 'M') + (i * step).toFixed(1) + ' ' + y + ' ';
         });
-        return `<svg class="jbw-spark ${cls}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/></svg>`;
+        const line = xy.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ');
+        const area = line + ` L${xy[xy.length - 1][0]} ${H} L${xy[0][0]} ${H} Z`;
+        return `<svg class="jbw-tspark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">` +
+            `<path class="a" d="${area}"/><path class="l" d="${line}"/></svg>`;
     }
 
     async onWidgetTick() {
@@ -116,17 +117,23 @@ export default class JbGateways extends BaseWidget {
             `<span class="jbw-chip"><i class="jbw-dot ok"></i>${this.esc(this.tr('online', { n: cnt.ok }))}</span>` +
             (cnt.warn ? `<span class="jbw-chip"><i class="jbw-dot warn"></i>${this.esc(this.tr('issues', { n: cnt.warn }))}</span>` : '') +
             (cnt.bad ? `<span class="jbw-chip"><i class="jbw-dot bad"></i>${this.esc(this.tr('offline', { n: cnt.bad }))}</span>` : ''));
-        $box.html(rows.map(r => {
+        $box.html('<div class="jbw-tiles">' + rows.map(r => {
             const g = r.g;
             const state = r.lvl === 'off' ? this.tr('disabled') : (g.status_translated || g.status || '');
-            const sub = [g.address && g.address !== '~' ? g.address : '', g.monitor && g.monitor !== g.address ? '⟶ ' + g.monitor : '', state]
-                .filter(Boolean).join(' · ');
-            return `<div class="jbw-row jbw-gwrow"><i class="jbw-dot ${r.lvl === 'off' ? '' : r.lvl}"></i>` +
-                `<div class="jbw-main"><span class="jbw-name" title="${this.esc(g.name)}">${this.esc(g.name)}</span>` +
-                `<span class="jbw-sub">${this.esc(sub)}</span></div>` +
-                this.spark(r.h, r.lvl) +
-                `<div class="jbw-side"><b>${r.delay === null ? '–' : r.delay.toFixed(1) + ' ms'}</b>` +
-                `<small>${this.esc(this.tr('loss'))} ${r.loss === null ? '–' : Math.round(r.loss) + ' %'}</small></div></div>`;
-        }).join(''));
+            const sub = [g.address && g.address !== '~' ? g.address : '', g.monitor && g.monitor !== g.address ? '⟶ ' + g.monitor : '']
+                .filter(Boolean).join('  ');
+            const sd = r.lvl === 'bad' || r.lvl === 'off' ? null : this.num(g.stddev);
+            const m = (k, v) => `<div><small>${k}</small><b>${v}</b></div>`;
+            return `<div class="jbw-tile jbw-t-${r.lvl}">` +
+                `<div class="jbw-tile-top"><i class="jbw-dot ${r.lvl === 'off' ? '' : r.lvl}"></i>` +
+                `<span class="jbw-name" title="${this.esc(g.name)}">${this.esc(g.name)}</span>` +
+                `<span class="jbw-pill ${r.lvl}">${this.esc(state)}</span></div>` +
+                `<span class="jbw-sub" title="${this.esc(sub)}">${this.esc(sub)}</span>` +
+                '<div class="jbw-metrics">' +
+                m('RTT', r.delay === null ? '–' : r.delay.toFixed(1) + ' ms') +
+                m('RTTd', sd === null ? '–' : sd.toFixed(1) + ' ms') +
+                m(this.esc(this.tr('loss')), r.loss === null ? '–' : r.loss.toFixed(1) + ' %') +
+                '</div>' + this.spark(r.h) + '</div>';
+        }).join('') + '</div>');
     }
 }

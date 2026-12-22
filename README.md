@@ -98,7 +98,7 @@ All screenshots are rendered from the real compiled theme CSS on OPNsense 26.7.
   </tr>
   <tr>
     <td width="50%"><img src="screenshots/rules-v2.png" alt="Firewall rules"><br><sub><b>Firewall rules</b> — sticky header, colour-coded actions, accent-aware selection, rules submenu</sub></td>
-    <td width="50%"><img src="screenshots/settings-v2.png" alt="Theme settings"><br><sub><b>System → Settings → JimmyBones Theme</b> — palettes, accents, schedule, density, language, clock, features, logos and the © JimmyBones.de footer</sub></td>
+    <td width="50%"><img src="screenshots/settings-v3.png" alt="Theme settings"><br><sub><b>System → Settings → JimmyBones Theme</b> — tabs for colours, header and menu, pages and tables, login and app, and logo and icon</sub></td>
   </tr>
   <tr>
     <td width="50%" align="center"><img src="screenshots/mobile.png" alt="Mobile dashboard" width="300"><br><sub><b>Mobile</b> — phone layout with overview tiles (390 × 844)</sub></td>

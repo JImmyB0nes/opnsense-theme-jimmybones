@@ -174,11 +174,11 @@ All screenshots are rendered from the real compiled theme CSS on OPNsense 26.7.
 - **Chart fixes (1.19):** the charts of JB System Overview, JB CPU and JB Firewall States show a time axis and their
   tooltip again, JB Gateways shows time, RTT and loss when hovering the latency trend, and JB Firewall States shows
   new and removed states per second again.
-- **JB IP Check (1.19):** your public IPv4 and IPv6 address (click to copy) with location, provider, ASN and
-  hostname. The firewall finds its addresses with [ipify](https://www.ipify.org) and looks them up at
-  [ipapi.is](https://ipapi.is) at most every 30 minutes (or when you press reload); the browser makes no external
-  calls. A risk score and VPN, proxy, Tor, data center and abuse flags are shown when the service returns them; its
-  free tier currently does not.
+- **JB IP Check (1.19):** your public IPv4 and IPv6 address (click to copy) with a risk ring from 0 to 100,
+  connection type, proxy, VPN, Tor, hosting and attack flags, provider and ASN, organisation, network range, hostname,
+  location with postcode and time zone, and the attack history when there is one. The firewall finds its addresses
+  with [ipify](https://www.ipify.org) and looks them up at [proxycheck.io](https://proxycheck.io) at most once an
+  hour (or when you press reload); the browser makes no external calls.
 - **JB Picture (1.19):** the dashboard picture from **System ▸ Settings ▸ General** with a blurred backdrop and a
   full-size view on click.
 - **Widget cards (1.17.1):** gateways and VPN tunnels are shown as cards with status pill, key figures (RTT, RTTd,

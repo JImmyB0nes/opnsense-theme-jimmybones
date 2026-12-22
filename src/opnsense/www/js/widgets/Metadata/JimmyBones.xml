@@ -278,8 +278,8 @@
             <vpn>VPN</vpn>
             <proxy>Proxy</proxy>
             <tor>Tor</tor>
-            <datacenter>Data center</datacenter>
-            <abuser>Abuse</abuser>
+            <datacenter>Hosting</datacenter>
+            <abuser>Attacks</abuser>
             <isp>ISP</isp>
             <asn>ASN</asn>
             <host>Hostname</host>
@@ -289,6 +289,15 @@
             <government>Government</government>
             <banking>Banking</banking>
             <mobile>Mobile</mobile>
+            <residential>Residential</residential>
+            <wireless>Wireless</wireless>
+            <organisation>Org.</organisation>
+            <operator>VPN operator</operator>
+            <attacks>Attacks</attacks>
+            <low>Low</low>
+            <high>High</high>
+            <dangerous>Dangerous</dangerous>
+            <source>Data: {s}</source>
         </translations>
     </jbipcheck>
     <jbmap>

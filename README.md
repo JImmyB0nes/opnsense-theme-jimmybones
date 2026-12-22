@@ -185,7 +185,7 @@ All screenshots are rendered from the real compiled theme CSS on OPNsense 26.7.
   tooltip again, JB Gateways shows time, RTT and loss when hovering the latency trend, and JB Firewall States shows
   new and removed states per second again.
 - **JB IP Check (1.19):** your public IPv4 and IPv6 address (click to copy) with a risk ring from 0 to 100,
-  connection type, proxy, VPN, Tor, hosting and attack flags, provider and ASN, organisation, network range, hostname,
+  connection type, proxy, VPN, Tor, hosting and attack flags, provider and ASN, organisation, network range, reverse DNS (PTR, resolved on the firewall),
   location with postcode and time zone, and the attack history when there is one. The firewall finds its addresses
   with [ipify](https://www.ipify.org) and looks them up at [proxycheck.io](https://proxycheck.io) at most once an
   hour (or when you press reload); the browser makes no external calls.

@@ -316,7 +316,7 @@
             <abuser>Attacks</abuser>
             <isp>ISP</isp>
             <asn>ASN</asn>
-            <host>Hostname</host>
+            <host>PTR</host>
             <business>Business</business>
             <hosting>Hosting</hosting>
             <education>Education</education>

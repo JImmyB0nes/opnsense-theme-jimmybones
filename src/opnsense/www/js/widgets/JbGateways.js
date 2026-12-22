@@ -6,7 +6,9 @@ const DE = {
     issues: '{n} mit Problemen',
     offline: '{n} offline',
     disabled: 'deaktiviert',
-    loss: 'Verlust'
+    loss: 'Verlust',
+    active: 'Aktiv',
+    activeTip: 'Aktuelles Standard-Gateway ({p})'
 };
 
 export default class JbGateways extends BaseWidget {
@@ -14,6 +16,8 @@ export default class JbGateways extends BaseWidget {
         super();
         this.tickTimeout = 10;
         this.hist = {};
+        this.def = {};
+        this.n = 0;
     }
 
     getGridOptions() {
@@ -38,7 +42,7 @@ export default class JbGateways extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=3054263987">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=4098172877">');
         }
         this.$root = $('<div class="jbw jbw-gw"><div class="jbw-head"></div><div class="jbw-list"><div class="jbw-empty">…</div></div></div>');
         this.$root.attr('id', 'jbw-' + this.id);
@@ -75,7 +79,25 @@ export default class JbGateways extends BaseWidget {
             `<path class="a" d="${area}"/><path class="l" d="${line}"/></svg>`;
     }
 
+    async loadDefaults() {
+        try {
+            const r = await this.ajaxCall('/api/routing/settings/search_gateway');
+            const def = {};
+            (r && Array.isArray(r.rows) ? r.rows : []).forEach(g => {
+                if (g && g.name && (g.defaultgw === true || g.defaultgw === '1' || g.defaultgw === 1)) {
+                    def[g.name] = String(g.ipprotocol || '') === 'inet6' ? 'IPv6' : 'IPv4';
+                }
+            });
+            this.def = def;
+        } catch (e) {
+            this.def = this.def || {};
+        }
+    }
+
     async onWidgetTick() {
+        if (this.n++ % 3 === 0) {
+            await this.loadDefaults();
+        }
         let d = null;
         try {
             d = await this.ajaxCall('/api/routes/gateway/status');
@@ -102,7 +124,7 @@ export default class JbGateways extends BaseWidget {
             const h = (this.hist[g.name] || []).concat([delay]).slice(-30);
             this.hist[g.name] = h;
             seen[g.name] = true;
-            return { g: g, lvl: lvl, delay: delay, loss: this.num(g.loss), h: h };
+            return { g: g, lvl: lvl, delay: delay, loss: this.num(g.loss), h: h, act: this.def[g.name] || '' };
         });
         Object.keys(this.hist).forEach(k => {
             if (!seen[k]) {
@@ -110,7 +132,7 @@ export default class JbGateways extends BaseWidget {
             }
         });
         const rank = { bad: 0, warn: 1, ok: 2, off: 3 };
-        rows.sort((a, b) => rank[a.lvl] - rank[b.lvl] || String(a.g.name).localeCompare(String(b.g.name)));
+        rows.sort((a, b) => (b.act ? 1 : 0) - (a.act ? 1 : 0) || rank[a.lvl] - rank[b.lvl] || String(a.g.name).localeCompare(String(b.g.name)));
         const cnt = { ok: 0, warn: 0, bad: 0 };
         rows.forEach(r => { if (r.lvl in cnt) cnt[r.lvl]++; });
         $head.html(
@@ -124,9 +146,10 @@ export default class JbGateways extends BaseWidget {
                 .filter(Boolean).join('  ');
             const sd = r.lvl === 'bad' || r.lvl === 'off' ? null : this.num(g.stddev);
             const m = (k, v) => `<div><small>${k}</small><b>${v}</b></div>`;
-            return `<div class="jbw-tile jbw-t-${r.lvl}">` +
+            return `<div class="jbw-tile jbw-t-${r.lvl}${r.act ? ' jbw-active' : ''}">` +
                 `<div class="jbw-tile-top"><i class="jbw-dot ${r.lvl === 'off' ? '' : r.lvl}"></i>` +
                 `<span class="jbw-name" title="${this.esc(g.name)}">${this.esc(g.name)}</span>` +
+                (r.act ? `<span class="jbw-act-badge" title="${this.esc(this.tr('activeTip', { p: r.act }))}">${this.esc(this.tr('active'))} · ${this.esc(r.act)}</span>` : '') +
                 `<span class="jbw-pill ${r.lvl}">${this.esc(state)}</span></div>` +
                 `<span class="jbw-sub" title="${this.esc(sub)}">${this.esc(sub)}</span>` +
                 '<div class="jbw-metrics">' +

@@ -36,12 +36,12 @@ export default class JbVnstat extends BaseWidget {
     tr(key, vars = {}) {
         const de = window.jbLocale && window.jbLocale.getLang() === 'de';
         let s = (de && DE[key]) || this.translations[key] || key;
-        Object.keys(vars).forEach(k => { s = s.replace('{' + k + '}', vars[k]); });
+        Object.keys(vars).forEach(k => { s = s.replace('{' + k + '}', () => vars[k]); });
         return s;
     }
 
     esc(v) {
-        return $('<span>').text(v === undefined || v === null ? '' : String(v)).html();
+        return $('<span>').text(v === undefined || v === null ? '' : String(v)).html().replace(/"/g, '&quot;');
     }
 
     bytes(b) {
@@ -88,6 +88,7 @@ export default class JbVnstat extends BaseWidget {
             this.tip(e.currentTarget);
         }).on('mouseleave.jbw', '.jbw-cols', () => {
             this.$root.find('.jbw-vtip').removeClass('on');
+            this.$root.find('.jbw-col.hot').removeClass('hot');
         }).on('click.jbw', '[data-mode]', (e) => {
             this.mode = e.currentTarget.getAttribute('data-mode');
             try {

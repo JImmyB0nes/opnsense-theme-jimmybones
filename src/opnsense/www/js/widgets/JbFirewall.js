@@ -47,12 +47,12 @@ export default class JbFirewall extends BaseWidget {
     tr(key, vars = {}) {
         const de = window.jbLocale && window.jbLocale.getLang() === 'de';
         let s = (de && DE[key]) || this.translations[key] || key;
-        Object.keys(vars).forEach(k => { s = s.replace('{' + k + '}', vars[k]); });
+        Object.keys(vars).forEach(k => { s = s.replace('{' + k + '}', () => vars[k]); });
         return s;
     }
 
     esc(v) {
-        return $('<span>').text(v === undefined || v === null ? '' : String(v)).html();
+        return $('<span>').text(v === undefined || v === null ? '' : String(v)).html().replace(/"/g, '&quot;');
     }
 
     plain(v) {
@@ -120,6 +120,9 @@ export default class JbFirewall extends BaseWidget {
         } catch (e) {
             this.ifMap = {};
         }
+        if (this.closed) {
+            return;
+        }
         this.drawBars();
         super.openEventSource('/api/diagnostics/firewall/stream_log', ev => this.onEvent(ev));
         this.timer = setInterval(() => {
@@ -131,6 +134,7 @@ export default class JbFirewall extends BaseWidget {
     }
 
     onWidgetClose() {
+        this.closed = true;
         clearInterval(this.timer);
         super.onWidgetClose();
     }

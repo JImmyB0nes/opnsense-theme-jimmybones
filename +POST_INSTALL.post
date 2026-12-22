@@ -1,6 +1,9 @@
 if [ -f /usr/local/opnsense/scripts/OPNsense/JimmyBones/jimmybones.php ]; then
 	/usr/local/bin/php /usr/local/opnsense/scripts/OPNsense/JimmyBones/jimmybones.php apply > /dev/null 2>&1 || true
 fi
+if [ -x /usr/local/sbin/pluginctl ]; then
+	/usr/local/sbin/pluginctl -s cron restart > /dev/null 2>&1 || true
+fi
 if [ -f /usr/local/opnsense/www/index.php ]; then
 	touch /usr/local/opnsense/www/index.php
 fi

@@ -42,12 +42,12 @@ export default class JbNewDevices extends BaseWidget {
 
     tr(key, vars = {}) {
         let s = (this.de() && DE[key]) || this.translations[key] || key;
-        Object.keys(vars).forEach(k => { s = s.replace('{' + k + '}', vars[k]); });
+        Object.keys(vars).forEach(k => { s = s.replace('{' + k + '}', () => vars[k]); });
         return s;
     }
 
     esc(v) {
-        return $('<span>').text(v === undefined || v === null ? '' : String(v)).html();
+        return $('<span>').text(v === undefined || v === null ? '' : String(v)).html().replace(/"/g, '&quot;');
     }
 
     getMarkup() {
@@ -97,8 +97,13 @@ export default class JbNewDevices extends BaseWidget {
     }
 
     async ack(mac) {
-        if (!mac || this.busy) {
+        if (!mac || this.acking) {
             return;
+        }
+        this.acking = true;
+        this.$root.find('.jbw-ndall, .jbw-ndack').prop('disabled', true);
+        while (this.busy) {
+            await this.sleep(100);
         }
         this.busy = true;
         this.$root.find('.jbw-ndall, .jbw-ndack').prop('disabled', true);
@@ -109,6 +114,7 @@ export default class JbNewDevices extends BaseWidget {
             d = null;
         }
         this.busy = false;
+        this.acking = false;
         if (this.closed) {
             return;
         }

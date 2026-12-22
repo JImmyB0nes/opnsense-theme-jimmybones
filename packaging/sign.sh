@@ -18,7 +18,7 @@ cp "${PKGS}"/*.pkg "${REPO}/"
 for PACKAGE in "${REPO}"/*.pkg; do
 	echo ">>> $(pkg query -F "${PACKAGE}" '%n %v, origin %o, abi %q')"
 	MANIFEST=$(pkg info -R -F "${PACKAGE}")
-	for NEED in 'jimmybones.php apply' 'run_migrations.php' 'jimmybones-status.json'; do
+	for NEED in 'jimmybones.php apply' 'pluginctl -s cron restart' 'run_migrations.php' 'jimmybones-status.json'; do
 		if ! printf '%s\n' "${MANIFEST}" | grep -q "${NEED}"; then
 			echo "Package scripts are missing: ${NEED}" >&2
 			exit 1

@@ -46,12 +46,12 @@ export default class JbSystem extends BaseWidget {
     tr(key, vars = {}) {
         const de = window.jbLocale && window.jbLocale.getLang() === 'de';
         let s = (de && DE[key]) || this.translations[key] || key;
-        Object.keys(vars).forEach(k => { s = s.replace('{' + k + '}', vars[k]); });
+        Object.keys(vars).forEach(k => { s = s.replace('{' + k + '}', () => vars[k]); });
         return s;
     }
 
     esc(v) {
-        return $('<span>').text(v === undefined || v === null ? '' : String(v)).html();
+        return $('<span>').text(v === undefined || v === null ? '' : String(v)).html().replace(/"/g, '&quot;');
     }
 
     num(v) {
@@ -129,6 +129,11 @@ export default class JbSystem extends BaseWidget {
         return this.$root;
     }
 
+    onWidgetClose() {
+        this.closed = true;
+        super.onWidgetClose();
+    }
+
     async onMarkupRendered() {
         await pace(this);
         const el = document.getElementById('jbw-' + this.id);
@@ -158,6 +163,9 @@ export default class JbSystem extends BaseWidget {
             this.$root.find('.jbw-cputype').text(s.replace(/\s+/g, ' ')).attr('title', s);
         } catch (e) {
             this.threads = 0;
+        }
+        if (this.closed) {
+            return;
         }
         super.openEventSource('/api/diagnostics/cpu_usage/stream', ev => {
             if (!ev) {
@@ -300,7 +308,7 @@ export default class JbSystem extends BaseWidget {
             const l = this.num(pf.limit);
             const p = c !== null && l ? c / l * 100 : null;
             this.setGauge('states', p, c === null ? '–' : this.fmt(c),
-                l ? (p < 10 ? p.toFixed(1) : Math.round(p)) + ' % · ' + this.fmt(l) : '', this.level(p, 60, 80));
+                p !== null ? (p < 10 ? p.toFixed(1) : Math.round(p)) + ' % · ' + this.fmt(l) : '', this.level(p, 60, 80));
         }
         if (time) {
             this.setFact('uptime', String(time.uptime || '–').replace(/,\s*/, ' · '), time.boottime ? this.tr('boot', { d: this.cfgDate(time.boottime) }) : '');

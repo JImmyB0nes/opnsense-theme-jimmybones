@@ -20,6 +20,7 @@ UPTIME = os.path.join(DB_DIR, 'uptime.json')
 DEVICES = os.path.join(DB_DIR, 'devices.json')
 OUTAGES = os.path.join(DB_DIR, 'outages.json')
 LOCK = '/tmp/jimmybones_monitor.lock'
+DEV_LOCK = os.path.join(DB_DIR, 'devices.lock')
 STAMP = '/tmp/jimmybones_monitor.stamp'
 GW_STATUS = '/usr/local/opnsense/scripts/routes/gateway_status.php'
 DAY = 86400
@@ -243,7 +244,7 @@ def iface_names():
     try:
         import xml.etree.ElementTree as ET
         root = ET.parse('/conf/config.xml').getroot()
-        for node in list(root.find('interfaces') or []):
+        for node in root.findall('interfaces/*'):
             dev = (node.findtext('if') or '').strip()
             if dev:
                 names[dev] = (node.findtext('descr') or '').strip() or node.tag.upper()
@@ -253,15 +254,21 @@ def iface_names():
 
 
 def do_devices(now):
-    db = read_json(DEVICES, {})
-    known = db.get('devices') if isinstance(db.get('devices'), dict) else {}
     seen = neighbours()
     if not seen:
         return
-    first_run = not db.get('baseline')
     names = leases()
-    vendors = None
     ifn = iface_names()
+    with open(DEV_LOCK, 'w') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        merge_devices(now, seen, names, ifn)
+
+
+def merge_devices(now, seen, names, ifn):
+    db = read_json(DEVICES, {})
+    known = db.get('devices') if isinstance(db.get('devices'), dict) else {}
+    first_run = not db.get('baseline')
+    vendors = None
     changed = first_run
     for mac, info in seen.items():
         rec = known.get(mac)
@@ -298,7 +305,8 @@ def gateways():
             continue
         st = str(g.get('status') or '')
         six = ':' in str(g.get('monitor') or '') or ':' in str(g.get('address') or '')
-        gws[str(name)[:64]] = {'down': st == 'down', 'forced': st == 'force_down', 'v6': six}
+        gws[str(name)[:64]] = {'down': st == 'down', 'forced': st == 'force_down', 'v6': six,
+                              'silent': st == 'down' and g.get('loss') in (None, '', '~')}
     return gws
 
 
@@ -310,29 +318,35 @@ def do_outages(now):
     events = db.get('events') if isinstance(db.get('events'), list) else []
     open_ = db.get('open') if isinstance(db.get('open'), dict) else {}
     last = db.get('last') if isinstance(db.get('last'), int) else 0
+    pend = db.get('pend') if isinstance(db.get('pend'), dict) else {}
     start = db.get('start') if isinstance(db.get('start'), int) else now
     if last and now - last > 300:
         events.append({'kind': 'gap', 'start': last, 'end': now})
         for key, since in list(open_.items()):
             events.append({'kind': 'net' if key == '*' else 'gw', 'gw': None if key == '*' else key, 'start': since, 'end': last})
         open_ = {}
+        pend = {}
     active = {k: v for k, v in gws.items() if not v['forced']}
+    waiting = {}
     for name, g in active.items():
+        if g.get('silent') and name not in open_ and name not in pend:
+            waiting[name] = now
+            g['down'] = False
         if g['down'] and name not in open_:
-            open_[name] = now
+            open_[name] = pend.get(name, now)
         elif not g['down'] and name in open_:
             events.append({'kind': 'gw', 'gw': name, 'start': open_.pop(name), 'end': now})
     for name in [k for k in open_ if k != '*' and k not in active]:
         events.append({'kind': 'gw', 'gw': name, 'start': open_.pop(name), 'end': now})
-    v4 = [g for g in active.values() if not g['v6']]
-    pool = v4 or list(active.values())
-    net_down = bool(pool) and all(g['down'] for g in pool)
+    v4 = [name for name, g in active.items() if not g['v6']]
+    pool = v4 or list(active)
+    net_down = bool(pool) and all(active[name]['down'] for name in pool)
     if net_down and '*' not in open_:
-        open_['*'] = now
+        open_['*'] = max(open_.get(name, now) for name in pool)
     elif not net_down and '*' in open_:
         events.append({'kind': 'net', 'gw': None, 'start': open_.pop('*'), 'end': now})
     events = [e for e in events if isinstance(e, dict) and now - e.get('end', now) < 90 * DAY][-MAX_EVENTS:]
-    write_json(OUTAGES, {'start': start, 'last': now, 'open': open_, 'events': events,
+    write_json(OUTAGES, {'start': start, 'last': now, 'open': open_, 'pend': waiting, 'events': events,
                          'gateways': sorted(gws.keys()), 'down': sorted(k for k, g in gws.items() if g['down'])})
 
 
@@ -434,6 +448,13 @@ def status_outages():
 
 
 def ack(mac):
+    os.makedirs(DB_DIR, mode=0o700, exist_ok=True)
+    with open(DEV_LOCK, 'w') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        clear_new(mac)
+
+
+def clear_new(mac):
     db = read_json(DEVICES, {})
     devs = db.get('devices') if isinstance(db.get('devices'), dict) else {}
     hit = False

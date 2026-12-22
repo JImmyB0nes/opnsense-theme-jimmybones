@@ -153,29 +153,64 @@ def collect_flows(idx):
     return flows, total
 
 
+def public_ip():
+    stamp = os.path.join(INDEX_DIR, 'public_ip')
+    try:
+        if time.time() - os.path.getmtime(stamp) < 86400:
+            with open(stamp) as fh:
+                addr = public(fh.read().strip())
+            if addr:
+                return addr
+    except OSError:
+        pass
+    try:
+        import urllib.request
+        req = urllib.request.Request('https://api.ipify.org?format=json', headers={'User-Agent': 'os-theme-jimmybones'})
+        with urllib.request.urlopen(req, timeout=6) as resp:
+            addr = public(json.loads(resp.read().decode()).get('ip'))
+    except (OSError, ValueError, AttributeError):
+        return None
+    if addr:
+        try:
+            os.makedirs(INDEX_DIR, mode=0o700, exist_ok=True)
+            with open(stamp, 'w') as fh:
+                fh.write(str(addr))
+        except OSError:
+            pass
+    return addr
+
+
 def home_country(idx):
+    if not idx:
+        return None
+    cands = []
     try:
         with open(IPCHECK) as fh:
             data = json.load(fh)
         for k in ('v4', 'v6'):
-            cc = (data.get(k) or {}).get('cc')
-            if cc and len(cc) == 2:
-                return cc.upper()
+            info = data.get(k) or {}
+            cc = str(info.get('cc') or '').upper()
+            if len(cc) == 2:
+                return cc
+            cands.append(info.get('ip'))
     except (OSError, ValueError, AttributeError):
         pass
     try:
-        out = subprocess.run(['/sbin/ifconfig', '-a', 'inet'], capture_output=True, text=True, timeout=10).stdout
+        out = subprocess.run(['/sbin/ifconfig', '-a'], capture_output=True, text=True, timeout=10).stdout
         for line in out.splitlines():
             parts = line.split()
-            if len(parts) > 1 and parts[0] == 'inet':
-                addr = public(parts[1])
-                if addr and idx:
-                    cc = lookup(idx, addr)
-                    if cc:
-                        return cc
+            if len(parts) > 1 and parts[0] in ('inet', 'inet6'):
+                cands.append(parts[1].split('%')[0])
     except (subprocess.SubprocessError, OSError):
         pass
-    return None
+    for c in cands:
+        addr = public(c)
+        if addr:
+            cc = lookup(idx, addr)
+            if cc:
+                return cc
+    addr = public_ip()
+    return lookup(idx, addr) if addr else None
 
 
 def main():

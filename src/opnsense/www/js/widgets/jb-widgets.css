@@ -318,7 +318,7 @@ a.jbw-row { color: inherit; text-decoration: none; }
 .jbw-flag.on i { background: var(--jbw-bad); }
 .jbw-iprow { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding-top: 6px; border-top: 1px solid var(--jbw-line); font-size: 12px; }
 .jbw-iprow small { color: var(--jbw-muted); font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; }
-.jbw-iprow b { font-weight: 600; overflow-wrap: anywhere; }
+.jbw-iprow b { font-weight: 600; overflow-wrap: break-word; hyphens: auto; }
 .jbw-iprow span { color: var(--jbw-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
 .jbw-map .jbw-head { justify-content: space-between; }
 .jbw-map { --m-out: var(--jbw-ok); --m-in: var(--jbw-ac); --m-both: color-mix(in srgb, var(--jbw-muted) 80%, transparent); --m-flag: var(--jbw-warn); }
@@ -327,7 +327,9 @@ a.jbw-row { color: inherit; text-decoration: none; }
 .jbw-world.live { --t: var(--jbw-ac); }
 .jbw-world > svg { display: block; width: 100%; height: auto; touch-action: none; }
 .jbw-world.zoomed > svg { cursor: grab; }
-.jbw-world.zoomed > svg:active { cursor: grabbing; }
+.jbw-world.zoomed > svg:active, .jbw-world.dragging > svg { cursor: grabbing; }
+.jbw-world > svg { user-select: none; -webkit-user-select: none; }
+.jbw-world.dragging .jbw-mtip { display: none; }
 .jbw-land path, .jbw-arc path, .jbw-pin circle, .jbw-home * { vector-effect: non-scaling-stroke; }
 .jbw-arc { cursor: pointer; }
 .jbw-arc path { fill: none; stroke-linecap: round; }
@@ -392,3 +394,24 @@ a.jbw-row { color: inherit; text-decoration: none; }
 .jbw-mrow.hot { background: color-mix(in srgb, var(--jbw-line) 40%, transparent); }
 .jbw-mrow .jbw-no { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 6px; background: color-mix(in srgb, var(--jbw-line) 60%, transparent); font-size: 11px; font-weight: 700; }
 .jbw-mrow:nth-child(-n+3) .jbw-no { background: color-mix(in srgb, var(--jbw-ac) 18%, transparent); color: var(--jbw-ac); }
+.jbw-ipproto { gap: 8px; }
+.jbw-ipproto .jbw-pill { margin-left: auto; }
+.jbw-iptype { padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--jbw-tc, var(--jbw-muted)) 14%, transparent); color: var(--jbw-tc, var(--jbw-muted)); font-size: 10px; letter-spacing: 0.04em; }
+.jbw-iptop { display: flex; gap: 10px; align-items: flex-start; }
+.jbw-ipmain { display: flex; flex: 1 1 auto; flex-direction: column; gap: 5px; min-width: 0; }
+.jbw-tz { color: var(--jbw-muted); font-size: 11px; }
+.jbw-place span:last-child { min-width: 0; }
+.jbw-riskring { --rc: var(--jbw-ok); position: relative; display: flex; flex: 0 0 auto; flex-direction: column; gap: 3px; align-items: center; width: 64px; }
+.jbw-riskring.warn { --rc: var(--jbw-warn); }
+.jbw-riskring.bad { --rc: var(--jbw-bad); }
+.jbw-riskring svg { width: 50px; height: 50px; transform: rotate(-90deg); }
+.jbw-riskring circle { fill: none; stroke-width: 4; stroke-linecap: round; }
+.jbw-riskring .t { stroke: var(--jbw-line); }
+.jbw-riskring .v { stroke: var(--rc); transition: stroke-dasharray 0.6s ease; }
+.jbw-riskring b { position: absolute; top: 0; left: 0; right: 0; height: 50px; display: flex; align-items: center; justify-content: center; font-size: 15px; line-height: 1; font-variant-numeric: tabular-nums; }
+.jbw-riskring small { max-width: 64px; overflow: hidden; color: var(--rc); font-size: 9px; font-weight: 700; letter-spacing: 0.04em; text-align: center; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+.jbw-attacks { display: flex; flex-direction: column; gap: 3px; padding: 7px 9px; border: 1px solid color-mix(in srgb, var(--jbw-bad) 35%, transparent); border-radius: 9px; background: color-mix(in srgb, var(--jbw-bad) 8%, transparent); font-size: 11.5px; }
+.jbw-attacks small { color: var(--jbw-bad); font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+.jbw-attacks span { display: flex; gap: 8px; color: var(--jbw-muted); }
+.jbw-attacks em { margin-left: auto; color: var(--jb-text, inherit); font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; }
+.jbw-ipc .jbw-foot { margin-top: 6px; }

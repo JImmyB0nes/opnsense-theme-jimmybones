@@ -423,45 +423,50 @@ function jb_fetch_ip($url, $resolve)
     return ($body !== false && $code === 200) ? $body : null;
 }
 
-function jb_score($v)
+function jb_ipinfo($ip, $d)
 {
-    return preg_match('/^\s*([0-9.]+)/', (string)$v, $m) ? (float)$m[1] : null;
-}
-
-function jb_ipinfo($d)
-{
-    $asn = is_array($d['asn'] ?? null) ? $d['asn'] : [];
-    $co = is_array($d['company'] ?? null) ? $d['company'] : [];
-    $loc = is_array($d['location'] ?? null) ? $d['location'] : [];
-    $flag = function ($k) use ($d) {
-        return !empty($d[$k]);
-    };
-    $score = jb_score($co['abuser_score'] ?? ($asn['abuser_score'] ?? ''));
-    $label = preg_match('/\(([^)]+)\)/', (string)($co['abuser_score'] ?? ($asn['abuser_score'] ?? '')), $m) ? $m[1] : '';
     $str = function ($v, $n = 120) {
-        $v = trim((string)$v);
+        $v = is_scalar($v) ? trim((string)$v) : '';
         return function_exists('mb_substr') ? mb_substr($v, 0, $n, 'UTF-8') : substr($v, 0, $n);
     };
+    $d = is_array($d) ? $d : [];
+    $type = $str($d['type'] ?? '', 40);
+    $lt = strtolower($type);
+    $risk = isset($d['risk']) && is_numeric($d['risk']) ? max(0, min(100, (int)$d['risk'])) : null;
+    $attacks = [];
+    if (is_array($d['attack history'] ?? null)) {
+        foreach ($d['attack history'] as $k => $v) {
+            if (is_numeric($v) && $k !== 'Total') {
+                $attacks[$str($k, 40)] = (int)$v;
+            }
+        }
+        arsort($attacks);
+    }
+    $op = is_array($d['operator'] ?? null) ? $str($d['operator']['name'] ?? '', 80) : '';
+    $known = isset($d['proxy']);
     return [
-        'ip' => $str($d['ip'] ?? '', 64),
-        'vpn' => $flag('is_vpn'),
-        'proxy' => $flag('is_proxy'),
-        'tor' => $flag('is_tor'),
-        'datacenter' => $flag('is_datacenter'),
-        'abuser' => $flag('is_abuser'),
-        'mobile' => $flag('is_mobile'),
-        'score' => $score,
-        'risk' => $str($label, 32),
-        'asn' => isset($asn['asn']) ? (int)$asn['asn'] : null,
-        'org' => $str($asn['org'] ?? ($co['name'] ?? '')),
-        'company' => $str($co['name'] ?? ''),
-        'type' => $str($co['type'] ?? ($asn['type'] ?? ''), 32),
-        'route' => $str($asn['route'] ?? '', 64),
-        'country' => $str($loc['country'] ?? ''),
-        'cc' => strtoupper($str($loc['country_code'] ?? '', 2)),
-        'state' => $str($loc['state'] ?? ''),
-        'city' => $str($loc['city'] ?? ''),
-        'tz' => $str($loc['timezone'] ?? '', 64),
+        'ip' => $str($ip, 64),
+        'host' => $str($d['hostname'] ?? '', 128),
+        'proxy' => $known ? ($d['proxy'] === 'yes') : null,
+        'vpn' => $known ? ($lt === 'vpn' || $op !== '') : null,
+        'tor' => $known ? ($lt === 'tor') : null,
+        'datacenter' => $known ? in_array($lt, ['hosting', 'compromised server', 'inference engine'], true) : null,
+        'abuser' => $known ? (array_sum($attacks) > 0) : null,
+        'risk' => $risk,
+        'level' => $risk === null ? '' : ($risk >= 67 ? 'dangerous' : ($risk >= 34 ? 'high' : 'low')),
+        'attacks' => $attacks,
+        'operator' => $op,
+        'asn' => preg_match('/(\d+)/', (string)($d['asn'] ?? ''), $m) ? (int)$m[1] : null,
+        'org' => $str($d['provider'] ?? ''),
+        'company' => $str($d['organisation'] ?? ''),
+        'type' => $type,
+        'route' => $str($d['range'] ?? '', 64),
+        'country' => $str($d['country'] ?? ''),
+        'cc' => strtoupper($str($d['isocode'] ?? '', 2)),
+        'state' => $str($d['region'] ?? ''),
+        'city' => $str($d['city'] ?? ''),
+        'zip' => $str($d['postcode'] ?? '', 16),
+        'tz' => $str($d['timezone'] ?? '', 64),
     ];
 }
 
@@ -471,18 +476,36 @@ function jb_ipcheck($refresh)
     if (is_file($cache)) {
         $old = @json_decode((string)@file_get_contents($cache), true);
         $age = time() - (int)@filemtime($cache);
-        if (is_array($old) && ($age < 60 || (!$refresh && $age < 1800))) {
+        if (is_array($old) && ($old['ver'] ?? 0) === 3 && ($age < 60 || (!$refresh && $age < 3600))) {
             echo json_encode($old, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) . "\n";
             return;
         }
     }
-    $out = ['checked' => time(), 'v4' => null, 'v6' => null];
-    foreach (['v4' => CURL_IPRESOLVE_V4, 'v6' => CURL_IPRESOLVE_V6] as $k => $res) {
-        $body = jb_fetch_ip('https://api.ipapi.is/', $res);
-        $d = $body !== null ? @json_decode($body, true) : null;
-        if (is_array($d) && !empty($d['ip'])) {
-            $out[$k] = jb_ipinfo($d);
+    $out = ['ver' => 3, 'checked' => time(), 'source' => 'proxycheck.io', 'v4' => null, 'v6' => null];
+    $probe = [
+        'v4' => [['https://api.ipify.org?format=json', CURL_IPRESOLVE_V4], ['https://api64.ipify.org?format=json', CURL_IPRESOLVE_V4]],
+        'v6' => [['https://api6.ipify.org?format=json', CURL_IPRESOLVE_V6], ['https://api64.ipify.org?format=json', CURL_IPRESOLVE_V6]],
+    ];
+    $ips = [];
+    foreach ($probe as $k => $urls) {
+        foreach ($urls as $u) {
+            $body = jb_fetch_ip($u[0], $u[1]);
+            $j = $body !== null ? @json_decode($body, true) : null;
+            $cand = is_array($j) ? trim((string)($j['ip'] ?? '')) : '';
+            if (filter_var($cand, FILTER_VALIDATE_IP, $k === 'v4' ? FILTER_FLAG_IPV4 : FILTER_FLAG_IPV6)) {
+                $ips[$k] = $cand;
+                break;
+            }
         }
+    }
+    foreach ($ips as $k => $ip) {
+        $body = jb_fetch_ip('https://proxycheck.io/v2/' . rawurlencode($ip) . '?vpn=1&asn=1&risk=2', CURL_IPRESOLVE_WHATEVER);
+        $j = $body !== null ? @json_decode($body, true) : null;
+        $d = is_array($j) && is_array($j[$ip] ?? null) ? $j[$ip] : null;
+        if (is_array($j) && ($j['status'] ?? '') !== 'ok' && !$d) {
+            $out['note'] = substr((string)($j['message'] ?? ''), 0, 200);
+        }
+        $out[$k] = jb_ipinfo($ip, $d);
     }
     @file_put_contents($cache, json_encode($out, JSON_INVALID_UTF8_SUBSTITUTE));
     echo json_encode($out, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) . "\n";

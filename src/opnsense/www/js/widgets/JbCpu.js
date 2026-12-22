@@ -59,7 +59,7 @@ export default class JbCpu extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=2714182963">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=4071098420">');
         }
         this.$root = $('<div class="jbw jbw-cpu">' +
             '<div class="jbw-cpu-top"><div class="jbw-cpu-big"><b>–</b><small data-tr="total">' + this.esc(this.tr('total')) + '</small></div>' +

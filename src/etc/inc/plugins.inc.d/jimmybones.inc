@@ -15,5 +15,10 @@ function jimmybones_cron()
         $jobs[]['autocron'] = ['/usr/local/sbin/configctl -d jimmybones speedtestcron', '23', $hours[$schedule]];
     }
 
+    $jb = $config['OPNsense']['JimmyBones'] ?? [];
+    if (trim((string)($jb['up_targets'] ?? '')) !== '' || (string)($jb['dev_watch'] ?? '1') === '1' || (string)($jb['out_watch'] ?? '1') === '1') {
+        $jobs[]['autocron'] = ['/usr/local/sbin/configctl -d jimmybones monitorcron', '*'];
+    }
+
     return $jobs;
 }

@@ -101,7 +101,7 @@ All screenshots are rendered from the real compiled theme CSS on OPNsense 26.7.
   </tr>
   <tr>
     <td width="50%"><img src="screenshots/rules-v2.png" alt="Firewall rules"><br><sub><b>Firewall rules</b> — sticky header, colour-coded actions, accent-aware selection, rules submenu</sub></td>
-    <td width="50%"><img src="screenshots/settings-v3.png" alt="Theme settings"><br><sub><b>System → Settings → JimmyBones Theme</b> — tabs for colours, header and menu, pages and tables, login and app, and logo and icon</sub></td>
+    <td width="50%"><img src="screenshots/settings-v3.png" alt="Theme settings"><br><sub><b>System → Settings → JimmyBones Theme</b> — tabs for colours, header and menu, pages and tables, login and app, widgets, and logo and icon</sub></td>
   </tr>
   <tr>
     <td width="50%" align="center"><img src="screenshots/mobile.png" alt="Mobile dashboard" width="300"><br><sub><b>Mobile</b> — phone layout with overview tiles (390 × 844)</sub></td>
@@ -167,8 +167,8 @@ All screenshots are rendered from the real compiled theme CSS on OPNsense 26.7.
 - **JB Speedtest (1.20):** runs the official [Ookla Speedtest CLI](https://www.speedtest.net/apps/cli) on the
   firewall at the press of a button. Download and upload gauges with the difference to your average, ping, jitter,
   packet loss and loaded ping, the server and provider, a link to the result on speedtest.net and a history chart of
-  the last tests with hover details. Schedule tests under **System ▸ Settings ▸ Cron** with the command
-  **JimmyBones: run speedtest**. If the CLI is missing, the widget shows the install command
+  the last tests with hover details. Automatic tests, a fixed server and the history length are set in the
+  **Widgets** tab of the theme settings. If the CLI is missing, the widget shows the install command
   (`pkg add "https://install.speedtest.net/app/cli/ookla-speedtest-1.2.0-freebsd13-x86_64.pkg"`); the Python
   `speedtest-cli` package works as a fallback.
 - **JB Firewall Map (1.19):** a world map of the firewall. **Live** draws every active connection as an animated
@@ -178,6 +178,9 @@ All screenshots are rendered from the real compiled theme CSS on OPNsense 26.7.
   addresses with traffic, ports) and see the top countries below. Lookups run locally on the firewall against the
   OPNsense GeoIP data, so a GeoIP source must be set under **Firewall ▸ Aliases ▸ GeoIP settings**. Your own location comes from
   the public address (also behind a second router).
+- **Widget settings (1.21):** a new **Widgets** tab on the settings page: traffic units, refresh rate, automatic
+  speedtests with a fixed server and history length, the proxycheck.io API key, interval, IPv6 and reverse DNS of
+  JB IP Check, and the location, start view and log depth of JB Firewall Map.
 - **Settings tabs (1.19):** the settings page is split into the tabs Colours, Header and menu, Pages and tables,
   Login and app, and Logo and icon. The last tab stays selected, and a tab with an invalid field is marked and opened
   on save.
@@ -327,6 +330,14 @@ configuration and are therefore part of your backups. **Save and apply** writes 
 | Login and app | Login status: gateways, updates, CPU temperature, load and memory, disk usage, reboot required | Checkbox | Tiles shown in the login status grid |
 | Login and app | Login page: time-of-day mood (`loginmood`) | Checkbox | Background that slowly changes colour with the time of day |
 | Login and app | Installable as app (`pwa`), App name (`appname`) | Checkbox, text | Progressive web app support and its name |
+| Widgets | Traffic units (`w_units`) | Bits per second, Bytes per second | Unit in JB Traffic Graph, JB Top Talkers and JB Speedtest |
+| Widgets | Refresh rate (`w_pace`) | Fast, Normal, Economical | How often the dashboard widgets fetch data (live streams are not affected) |
+| Widgets | Speedtest: automatic tests (`st_schedule`) | Off, every 1, 3, 6 or 12 hours, once a day | Scheduled tests in the background |
+| Widgets | Speedtest: server ID (`st_server`), history (`st_keep`) | Number, 24 to 200 tests | Fixed speedtest.net server (empty = nearest) and number of stored tests |
+| Widgets | IP Check: proxycheck.io API key (`ip_key`) | Text | Optional free key (1,000 instead of 100 lookups per day); stays on the firewall |
+| Widgets | IP Check: check interval (`ip_interval`), check IPv6 (`ip_v6`), reverse DNS (`ip_ptr`) | 15 minutes to once a day, checkboxes | How often and what JB IP Check looks up |
+| Widgets | Firewall Map: your location (`map_home`) | Country code, e.g. `DE` | Start point of the arcs (empty = detected automatically) |
+| Widgets | Firewall Map: start view (`map_mode`), log entries (`map_logs`) | Live, Blocked, Passed; 1,000 to 20,000 | View shown first and log depth for Blocked and Passed |
 | Appearance in this browser | Mode | Dark, Light, Automatic, Scheduled, System theme | Stored in the browser, so every device can have its own |
 | Logo and icon | Logo (dark mode), Logo (light mode, optional), Icon | PNG, JPG, WebP or GIF up to 256 KB | Custom branding; **Default** restores the JimmyBones images |
 

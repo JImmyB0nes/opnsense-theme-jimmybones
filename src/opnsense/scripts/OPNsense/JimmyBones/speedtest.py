@@ -14,6 +14,12 @@ STATE = '/tmp/jimmybones_speedtest.state'
 KEEP = 96
 TIMEOUT = 150
 PATHS = ['/usr/local/bin/speedtest', '/usr/local/bin/speedtest-cli']
+PREFS = os.path.join(DB_DIR, 'widgets.json')
+
+
+def prefs():
+    data = read_json(PREFS, {})
+    return data if isinstance(data, dict) else {}
 
 
 def find_cli():
@@ -178,7 +184,9 @@ def worker(server):
         hist = read_json(HISTORY, [])
         hist = [h for h in hist if isinstance(h, dict)] if isinstance(hist, list) else []
         hist.append(rec)
-        write_json(HISTORY, hist[-KEEP:])
+        keep = prefs().get('st_keep')
+        keep = keep if isinstance(keep, int) and 10 <= keep <= 500 else KEEP
+        write_json(HISTORY, hist[-keep:])
     write_json(STATE, {'running': False, 'started': st['started'], 'finished': int(time.time()), 'error': err})
 
 
@@ -215,6 +223,8 @@ def status():
 def main():
     action = sys.argv[1] if len(sys.argv) > 1 else 'status'
     server = re.sub(r'\D', '', sys.argv[2] if len(sys.argv) > 2 else '')[:10]
+    if not server:
+        server = re.sub(r'\D', '', str(prefs().get('st_server') or ''))[:10]
     if action == 'worker':
         worker(server)
         return

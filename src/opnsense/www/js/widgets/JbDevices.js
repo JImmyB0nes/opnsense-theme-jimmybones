@@ -1,3 +1,5 @@
+import { pace } from './jb-prefs.js';
+
 const DE = {
     title: 'JB Netzwerkgeräte',
     search: 'Geräte filtern…',
@@ -38,7 +40,7 @@ export default class JbDevices extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=1096871225">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=3267772964">');
         }
         this.$root = $('<div class="jbw jbw-dev"><div class="jbw-head"></div>' +
             '<input type="search" class="jbw-search" autocomplete="off">' +
@@ -48,6 +50,7 @@ export default class JbDevices extends BaseWidget {
     }
 
     async onMarkupRendered() {
+        await pace(this);
         const id = 'jbw-' + this.id;
         const el = document.getElementById(id);
         if (el) {

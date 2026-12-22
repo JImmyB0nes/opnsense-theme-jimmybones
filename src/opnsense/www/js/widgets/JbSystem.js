@@ -1,3 +1,5 @@
+import { pace } from './jb-prefs.js';
+
 const DE = {
     title: 'JB System Overview',
     cpu: 'CPU',
@@ -103,7 +105,7 @@ export default class JbSystem extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=1096871225">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=3267772964">');
         }
         const ic = p => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
         this.$root = $('<div class="jbw jbw-sys">' +
@@ -128,6 +130,7 @@ export default class JbSystem extends BaseWidget {
     }
 
     async onMarkupRendered() {
+        await pace(this);
         const el = document.getElementById('jbw-' + this.id);
         if (el) {
             this.$root = $(el);

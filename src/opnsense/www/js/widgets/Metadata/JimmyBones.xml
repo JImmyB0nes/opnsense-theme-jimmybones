@@ -270,7 +270,6 @@
             <loss>Loss</loss>
             <loaded>Loaded ping</loaded>
             <last>Last test {t}</last>
-            <never>No test yet</never>
             <avg>Ø {v}</avg>
             <vsAvg>{d} vs Ø</vsAvg>
             <history>History ({n} tests)</history>
@@ -283,8 +282,15 @@
             <copied>Copied</copied>
             <more>More builds</more>
             <first>Start the first test to see results and history.</first>
-            <cron>Automatic tests: System ▸ Settings ▸ Cron ▸ “JimmyBones: run speedtest”</cron>
             <via>via {s}</via>
+            <autoOff>Automatic tests: off</autoOff>
+            <autoOn>Automatic tests: {s}</autoOn>
+            <settings>Settings</settings>
+            <h1>every hour</h1>
+            <h3>every 3 hours</h3>
+            <h6>every 6 hours</h6>
+            <h12>every 12 hours</h12>
+            <h24>daily</h24>
         </translations>
     </jbspeedtest>
     <jbipcheck>
@@ -332,6 +338,7 @@
             <high>High</high>
             <dangerous>Dangerous</dangerous>
             <source>Data: {s}</source>
+            <v6off>IPv6 check is turned off in the settings</v6off>
         </translations>
     </jbipcheck>
     <jbmap>

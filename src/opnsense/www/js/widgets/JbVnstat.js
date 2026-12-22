@@ -1,3 +1,5 @@
+import { pace } from './jb-prefs.js';
+
 const DE = {
     title: 'JB vnStat-Traffic',
     missing: 'Keine vnStat-Daten. Ist das Plugin os-vnstat installiert und aktiv?',
@@ -59,7 +61,7 @@ export default class JbVnstat extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=1096871225">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=3267772964">');
         }
         this.$root = $('<div class="jbw jbw-vn"><div class="jbw-head jbw-ifs"></div><div class="jbw-tabs"></div>' +
             '<div class="jbw-stats"></div><div class="jbw-bars"><div class="jbw-empty">…</div></div></div>');
@@ -68,6 +70,7 @@ export default class JbVnstat extends BaseWidget {
     }
 
     async onMarkupRendered() {
+        await pace(this);
         const el = document.getElementById('jbw-' + this.id);
         if (el) {
             this.$root = $(el);

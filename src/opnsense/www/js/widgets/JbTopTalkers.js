@@ -1,3 +1,5 @@
+import { pace, rate as jbRate } from './jb-prefs.js';
+
 const DE = {
     title: 'JB Top-Talker',
     idle: 'Gerade kein Verkehr.',
@@ -28,19 +30,12 @@ export default class JbTopTalkers extends BaseWidget {
     }
 
     rate(bits) {
-        bits = Number(bits) || 0;
-        const u = ['bit/s', 'kbit/s', 'Mbit/s', 'Gbit/s'];
-        let i = 0;
-        while (bits >= 1000 && i < u.length - 1) {
-            bits /= 1000;
-            i++;
-        }
-        return (i === 0 ? Math.round(bits) : bits.toFixed(bits < 10 ? 1 : 0)) + ' ' + u[i];
+        return jbRate(bits, this.prefs);
     }
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=1096871225">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=3267772964">');
         }
         this.$root = $('<div class="jbw jbw-top"><div class="jbw-head"><span class="jbw-sum"></span></div>' +
             '<div class="jbw-list"><div class="jbw-empty">…</div></div></div>');
@@ -49,6 +44,7 @@ export default class JbTopTalkers extends BaseWidget {
     }
 
     async onMarkupRendered() {
+        await pace(this);
         const id = 'jbw-' + this.id;
         const el = document.getElementById(id);
         if (el) {

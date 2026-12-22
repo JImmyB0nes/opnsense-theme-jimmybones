@@ -1,3 +1,5 @@
+import { pace } from './jb-prefs.js';
+
 const DE = {
     title: 'JB CPU',
     total: 'Gesamt',
@@ -57,7 +59,7 @@ export default class JbCpu extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=1096871225">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=3267772964">');
         }
         this.$root = $('<div class="jbw jbw-cpu">' +
             '<div class="jbw-cpu-top"><div class="jbw-cpu-big"><b>–</b><small data-tr="total">' + this.esc(this.tr('total')) + '</small></div>' +
@@ -75,6 +77,7 @@ export default class JbCpu extends BaseWidget {
     }
 
     async onMarkupRendered() {
+        await pace(this);
         const el = document.getElementById('jbw-' + this.id);
         if (el) {
             this.$root = $(el);

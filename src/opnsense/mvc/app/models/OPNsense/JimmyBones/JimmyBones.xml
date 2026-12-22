@@ -1,6 +1,6 @@
 <model>
     <mount>//OPNsense/JimmyBones</mount>
-    <version>1.5.0</version>
+    <version>1.6.0</version>
     <description>JimmyBones theme settings</description>
     <items>
         <livebar type="BooleanField"><Default>1</Default><Required>Y</Required></livebar>
@@ -111,5 +111,87 @@
             <Mask>/^(data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+\/=]+)?$/</Mask>
             <ValidationMessage>Only PNG, JPG, WebP or GIF images are allowed.</ValidationMessage>
         </icon>
+        <w_units type="OptionField">
+            <Default>bits</Default>
+            <Required>Y</Required>
+            <OptionValues>
+                <bits>Bits per second (Mbit/s)</bits>
+                <bytes>Bytes per second (MB/s)</bytes>
+            </OptionValues>
+        </w_units>
+        <w_pace type="OptionField">
+            <Default>normal</Default>
+            <Required>Y</Required>
+            <OptionValues>
+                <fast>Fast (twice as often)</fast>
+                <normal>Normal</normal>
+                <eco>Economical (half as often)</eco>
+            </OptionValues>
+        </w_pace>
+        <st_schedule type="OptionField">
+            <Default>off</Default>
+            <Required>Y</Required>
+            <OptionValues>
+                <off>Off (only manually)</off>
+                <h1>Every hour</h1>
+                <h3>Every 3 hours</h3>
+                <h6>Every 6 hours</h6>
+                <h12>Every 12 hours</h12>
+                <h24>Once a day</h24>
+            </OptionValues>
+        </st_schedule>
+        <st_server type="TextField">
+            <Mask>/^[0-9]{0,8}$/</Mask>
+            <ValidationMessage>Please enter the numeric server ID from speedtest.net or leave the field empty.</ValidationMessage>
+        </st_server>
+        <st_keep type="OptionField">
+            <Default>k96</Default>
+            <Required>Y</Required>
+            <OptionValues>
+                <k24>24 tests</k24>
+                <k48>48 tests</k48>
+                <k96>96 tests</k96>
+                <k200>200 tests</k200>
+            </OptionValues>
+        </st_keep>
+        <ip_key type="TextField">
+            <Mask>/^[A-Za-z0-9-]{0,64}$/</Mask>
+            <ValidationMessage>The API key may only contain letters, digits and dashes.</ValidationMessage>
+        </ip_key>
+        <ip_interval type="OptionField">
+            <Default>m60</Default>
+            <Required>Y</Required>
+            <OptionValues>
+                <m15>Every 15 minutes</m15>
+                <m60>Every hour</m60>
+                <m360>Every 6 hours</m360>
+                <m1440>Once a day</m1440>
+            </OptionValues>
+        </ip_interval>
+        <ip_v6 type="BooleanField"><Default>1</Default><Required>Y</Required></ip_v6>
+        <ip_ptr type="BooleanField"><Default>1</Default><Required>Y</Required></ip_ptr>
+        <map_home type="TextField">
+            <Mask>/^([A-Za-z]{2})?$/</Mask>
+            <ValidationMessage>Please enter a two-letter country code such as DE, or leave the field empty.</ValidationMessage>
+        </map_home>
+        <map_mode type="OptionField">
+            <Default>live</Default>
+            <Required>Y</Required>
+            <OptionValues>
+                <live>Live connections</live>
+                <block>Blocked</block>
+                <pass>Passed</pass>
+            </OptionValues>
+        </map_mode>
+        <map_logs type="OptionField">
+            <Default>l5000</Default>
+            <Required>Y</Required>
+            <OptionValues>
+                <l1000>1,000 entries</l1000>
+                <l5000>5,000 entries</l5000>
+                <l10000>10,000 entries</l10000>
+                <l20000>20,000 entries</l20000>
+            </OptionValues>
+        </map_logs>
     </items>
 </model>

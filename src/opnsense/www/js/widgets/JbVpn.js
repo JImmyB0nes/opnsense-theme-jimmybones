@@ -1,3 +1,5 @@
+import { pace } from './jb-prefs.js';
+
 const DE = {
     title: 'JB VPN-Übersicht',
     none: 'Es sind keine VPN-Tunnel eingerichtet.',
@@ -57,7 +59,7 @@ export default class JbVpn extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=1096871225">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=3267772964">');
         }
         this.$root = $('<div class="jbw jbw-vpn"><div class="jbw-head"></div><div class="jbw-list"><div class="jbw-empty">…</div></div></div>');
         this.$root.attr('id', 'jbw-' + this.id);
@@ -65,6 +67,7 @@ export default class JbVpn extends BaseWidget {
     }
 
     async onMarkupRendered() {
+        await pace(this);
         const id = 'jbw-' + this.id;
         const el = document.getElementById(id);
         if (el) {

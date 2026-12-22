@@ -244,4 +244,83 @@
         <id>jimmybones.icon</id>
         <type>hidden</type>
     </field>
+    <field>
+        <type>header</type>
+        <label>Widgets</label>
+    </field>
+    <field>
+        <id>jimmybones.w_units</id>
+        <label>Traffic units</label>
+        <type>dropdown</type>
+        <help>Unit for speeds in JB Traffic Graph, JB Top Talkers and JB Speedtest.</help>
+    </field>
+    <field>
+        <id>jimmybones.w_pace</id>
+        <label>Refresh rate</label>
+        <type>dropdown</type>
+        <help>How often the dashboard widgets fetch new data. Economical halves the load on the firewall; live streams such as CPU and the firewall log are not affected.</help>
+    </field>
+    <field>
+        <id>jimmybones.st_schedule</id>
+        <label>Speedtest: automatic tests</label>
+        <type>dropdown</type>
+        <help>Runs JB Speedtest in the background on a fixed schedule. Each test transfers a lot of data; on metered connections keep this off.</help>
+    </field>
+    <field>
+        <id>jimmybones.st_server</id>
+        <label>Speedtest: server ID</label>
+        <type>text</type>
+        <hint>automatic</hint>
+        <help>Numeric server ID from speedtest.net (shown in the server list of the Ookla CLI with speedtest -L). Empty = nearest server is chosen automatically.</help>
+    </field>
+    <field>
+        <id>jimmybones.st_keep</id>
+        <label>Speedtest: history</label>
+        <type>dropdown</type>
+        <help>Number of tests kept for the history chart.</help>
+    </field>
+    <field>
+        <id>jimmybones.ip_key</id>
+        <label>IP Check: proxycheck.io API key</label>
+        <type>text</type>
+        <hint>none</hint>
+        <help>Optional free key from proxycheck.io. Without a key 100 lookups per day are possible, with a free key 1,000. The key stays on the firewall and is never sent to the browser.</help>
+    </field>
+    <field>
+        <id>jimmybones.ip_interval</id>
+        <label>IP Check: check interval</label>
+        <type>dropdown</type>
+        <help>How often JB IP Check looks up the public addresses. The reload button in the widget always checks at once.</help>
+    </field>
+    <field>
+        <id>jimmybones.ip_v6</id>
+        <label>IP Check: check IPv6</label>
+        <type>checkbox</type>
+        <help>Also find and check the public IPv6 address.</help>
+    </field>
+    <field>
+        <id>jimmybones.ip_ptr</id>
+        <label>IP Check: reverse DNS</label>
+        <type>checkbox</type>
+        <help>Look up the PTR record of the public addresses with the DNS resolver of the firewall.</help>
+    </field>
+    <field>
+        <id>jimmybones.map_home</id>
+        <label>Firewall Map: your location</label>
+        <type>text</type>
+        <hint>automatic</hint>
+        <help>Two-letter country code (for example DE) used as the start point of the connection arcs. Empty = detected automatically from the public address.</help>
+    </field>
+    <field>
+        <id>jimmybones.map_mode</id>
+        <label>Firewall Map: start view</label>
+        <type>dropdown</type>
+        <help>View that JB Firewall Map shows when the dashboard is opened.</help>
+    </field>
+    <field>
+        <id>jimmybones.map_logs</id>
+        <label>Firewall Map: log entries</label>
+        <type>dropdown</type>
+        <help>Number of firewall log entries evaluated for the Blocked and Passed views. More entries cover a longer period but take longer to read.</help>
+    </field>
 </form>

@@ -1,3 +1,5 @@
+import { pace, rate as jbRate } from './jb-prefs.js';
+
 const DE = {
     title: 'JB Traffic-Graph',
     error: 'Verkehrsdaten sind nicht verfügbar.',
@@ -40,14 +42,7 @@ export default class JbTraffic extends BaseWidget {
     }
 
     rate(bits) {
-        bits = Number(bits) || 0;
-        const u = ['bit/s', 'kbit/s', 'Mbit/s', 'Gbit/s'];
-        let i = 0;
-        while (bits >= 1000 && i < u.length - 1) {
-            bits /= 1000;
-            i++;
-        }
-        return (i === 0 ? Math.round(bits) : bits.toFixed(bits < 10 ? 1 : 0)) + ' ' + u[i];
+        return jbRate(bits, this.prefs);
     }
 
     nice(v) {
@@ -61,7 +56,7 @@ export default class JbTraffic extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=1096871225">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=3267772964">');
         }
         this.$root = $('<div class="jbw jbw-traffic"><div class="jbw-head jbw-ifs"></div>' +
             '<div class="jbw-stats"></div><div class="jbw-chart"><div class="jbw-empty">…</div></div>' +
@@ -71,6 +66,7 @@ export default class JbTraffic extends BaseWidget {
     }
 
     async onMarkupRendered() {
+        await pace(this);
         const el = document.getElementById('jbw-' + this.id);
         if (el) {
             this.$root = $(el);

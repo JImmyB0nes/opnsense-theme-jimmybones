@@ -16,6 +16,16 @@ INDEX_DIR = '/var/db/jimmybones'
 READ_LOG = '/usr/local/opnsense/scripts/filter/read_log.py'
 LIST_STATES = '/usr/local/opnsense/scripts/filter/list_states.py'
 IPCHECK = '/tmp/jimmybones_ipcheck.json'
+PREFS = os.path.join(INDEX_DIR, 'widgets.json')
+
+
+def prefs():
+    try:
+        with open(PREFS) as fh:
+            data = json.load(fh)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
 
 
 def build_index(files, stamp):
@@ -182,6 +192,9 @@ def public_ip():
 
 
 def home_country(idx):
+    fixed = str(prefs().get('map_home') or '').upper()
+    if len(fixed) == 2 and fixed.isalpha():
+        return fixed
     if not idx:
         return None
     cands = []
@@ -221,7 +234,9 @@ def main():
             return
     idx = load_index()
     try:
-        out = subprocess.run([READ_LOG, '--limit', '5000'], capture_output=True, text=True, timeout=90).stdout
+        limit = prefs().get('map_logs')
+        limit = limit if isinstance(limit, int) and 100 <= limit <= 50000 else 5000
+        out = subprocess.run([READ_LOG, '--limit', str(limit)], capture_output=True, text=True, timeout=90).stdout
         rows = json.loads(out or '[]')
     except (subprocess.SubprocessError, ValueError, OSError):
         rows = []

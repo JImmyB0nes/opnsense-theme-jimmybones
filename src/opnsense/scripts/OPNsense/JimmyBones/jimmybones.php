@@ -23,12 +23,52 @@ function jb_settings()
         'ls_reboot' => '1', 'pending' => '1', 'favstatus' => '1', 'accent' => 'ember', 'accentcolor' => '',
         'ls_lanonly' => '1', 'loginmood' => '1', 'alerts' => '1', 'logtools' => '1', 'zebra' => '1', 'updatecheck' => '1',
         'variant' => 'ember', 'density' => 'normal', 'language' => 'auto', 'clock_format' => 'auto', 'sched_dark_start' => '20:00', 'sched_dark_end' => '07:00',
+        'w_units' => 'bits', 'w_pace' => 'normal', 'st_schedule' => 'off', 'st_server' => '', 'st_keep' => 'k96',
+        'ip_key' => '', 'ip_interval' => 'm60', 'ip_v6' => '1', 'ip_ptr' => '1',
+        'map_home' => '', 'map_mode' => 'live', 'map_logs' => 'l5000',
     ];
     $out = [];
     foreach ($defaults as $key => $def) {
         $out[$key] = ($node !== null && isset($node->$key)) ? (string)$node->$key : $def;
     }
     return $out;
+}
+
+function jb_pick($value, $allowed, $default)
+{
+    return in_array($value, $allowed, true) ? $value : $default;
+}
+
+function jb_widget_prefs($s)
+{
+    return [
+        'units' => jb_pick($s['w_units'], ['bits', 'bytes'], 'bits'),
+        'pace' => jb_pick($s['w_pace'], ['fast', 'normal', 'eco'], 'normal'),
+        'mapMode' => jb_pick($s['map_mode'], ['live', 'block', 'pass'], 'live'),
+        'ipInterval' => (int)substr(jb_pick($s['ip_interval'], ['m15', 'm60', 'm360', 'm1440'], 'm60'), 1),
+        'ipV6' => $s['ip_v6'] === '1',
+        'stSchedule' => jb_pick($s['st_schedule'], ['off', 'h1', 'h3', 'h6', 'h12', 'h24'], 'off'),
+    ];
+}
+
+function jb_widget_backend($s)
+{
+    $dir = '/var/db/jimmybones';
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0700, true);
+    }
+    $data = [
+        'st_server' => preg_match('/^[0-9]{1,8}$/', $s['st_server']) ? $s['st_server'] : '',
+        'st_keep' => (int)substr(jb_pick($s['st_keep'], ['k24', 'k48', 'k96', 'k200'], 'k96'), 1),
+        'map_home' => preg_match('/^[A-Za-z]{2}$/', $s['map_home']) ? strtoupper($s['map_home']) : '',
+        'map_logs' => (int)substr(jb_pick($s['map_logs'], ['l1000', 'l5000', 'l10000', 'l20000'], 'l5000'), 1),
+    ];
+    $file = $dir . '/widgets.json';
+    if (@file_put_contents($file . '.tmp', json_encode($data)) !== false) {
+        @chmod($file . '.tmp', 0600);
+        @rename($file . '.tmp', $file);
+    }
+    @unlink('/tmp/jimmybones_geomap.json');
 }
 
 function jb_write($file, $data)
@@ -296,8 +336,10 @@ function jb_apply()
         'language' => $language,
         'clockFormat' => $clockFormat,
         'schedule' => $sched,
+        'widgets' => jb_widget_prefs($s),
     ];
     $out['hash'] = substr(sha1(json_encode($out)), 0, 12);
+    jb_widget_backend($s);
     if (!jb_write(JB_DIR . '/settings.json', json_encode($out, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE))) {
         fwrite(STDERR, "ERROR: unable to write settings.json\n");
         echo "ERROR\n";
@@ -495,19 +537,26 @@ function jb_ptr($ip)
 function jb_ipcheck($refresh)
 {
     $cache = '/tmp/jimmybones_ipcheck.json';
+    $s = jb_settings();
+    $life = 60 * (int)substr(jb_pick($s['ip_interval'], ['m15', 'm60', 'm360', 'm1440'], 'm60'), 1);
+    $sig = substr(sha1($s['ip_key'] . '|' . $s['ip_v6'] . '|' . $s['ip_ptr']), 0, 10);
+    $key = preg_match('/^[A-Za-z0-9-]{1,64}$/', $s['ip_key']) ? $s['ip_key'] : '';
     if (is_file($cache)) {
         $old = @json_decode((string)@file_get_contents($cache), true);
         $age = time() - (int)@filemtime($cache);
-        if (is_array($old) && ($old['ver'] ?? 0) === 4 && ($age < 60 || (!$refresh && $age < 3600))) {
+        if (is_array($old) && ($old['ver'] ?? 0) === 4 && ($old['sig'] ?? '') === $sig && ($age < 60 || (!$refresh && $age < $life - 30))) {
             echo json_encode($old, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) . "\n";
             return;
         }
     }
-    $out = ['ver' => 4, 'checked' => time(), 'source' => 'proxycheck.io', 'v4' => null, 'v6' => null];
+    $out = ['ver' => 4, 'sig' => $sig, 'checked' => time(), 'source' => 'proxycheck.io', 'v4' => null, 'v6' => null, 'v6off' => $s['ip_v6'] !== '1'];
     $probe = [
         'v4' => [['https://api.ipify.org?format=json', CURL_IPRESOLVE_V4], ['https://api64.ipify.org?format=json', CURL_IPRESOLVE_V4]],
         'v6' => [['https://api6.ipify.org?format=json', CURL_IPRESOLVE_V6], ['https://api64.ipify.org?format=json', CURL_IPRESOLVE_V6]],
     ];
+    if ($out['v6off']) {
+        unset($probe['v6']);
+    }
     $ips = [];
     foreach ($probe as $k => $urls) {
         foreach ($urls as $u) {
@@ -521,14 +570,14 @@ function jb_ipcheck($refresh)
         }
     }
     foreach ($ips as $k => $ip) {
-        $body = jb_fetch_ip('https://proxycheck.io/v2/' . rawurlencode($ip) . '?vpn=1&asn=1&risk=2', CURL_IPRESOLVE_WHATEVER);
+        $body = jb_fetch_ip('https://proxycheck.io/v2/' . rawurlencode($ip) . '?vpn=1&asn=1&risk=2' . ($key !== '' ? '&key=' . rawurlencode($key) : ''), CURL_IPRESOLVE_WHATEVER);
         $j = $body !== null ? @json_decode($body, true) : null;
         $d = is_array($j) && is_array($j[$ip] ?? null) ? $j[$ip] : null;
         if (is_array($j) && ($j['status'] ?? '') !== 'ok' && !$d) {
             $out['note'] = substr((string)($j['message'] ?? ''), 0, 200);
         }
         $out[$k] = jb_ipinfo($ip, $d);
-        $ptr = jb_ptr($ip);
+        $ptr = $s['ip_ptr'] === '1' ? jb_ptr($ip) : '';
         if ($ptr !== '') {
             $out[$k]['host'] = $ptr;
         }

@@ -1,3 +1,5 @@
+import { prefs } from './jb-prefs.js';
+
 const DE = {
     title: 'JB IP Check',
     checked: 'Geprüft {t}',
@@ -5,6 +7,7 @@ const DE = {
     error: 'IP-Prüfung ist nicht verfügbar.',
     noV6: 'Keine IPv6-Verbindung',
     noV4: 'Keine IPv4-Verbindung',
+    v6off: 'IPv6-Prüfung ist in den Einstellungen ausgeschaltet',
     risk: 'Risiko',
     provider: 'Provider',
     network: 'Netz',
@@ -66,7 +69,7 @@ export default class JbIpCheck extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=1096871225">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=3267772964">');
         }
         this.$root = $('<div class="jbw jbw-ipc"><div class="jbw-head"><span class="jbw-sum jbw-when"></span>' +
             '<button type="button" class="jbw-act jbw-reload"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button></div>' +
@@ -76,6 +79,10 @@ export default class JbIpCheck extends BaseWidget {
     }
 
     async onMarkupRendered() {
+        await prefs().then(p => {
+            this.prefs = p;
+            this.tickTimeout = Math.max(300, (p.ipInterval || 60) * 60);
+        });
         const el = document.getElementById('jbw-' + this.id);
         if (el) {
             this.$root = $(el);
@@ -125,7 +132,7 @@ export default class JbIpCheck extends BaseWidget {
     card(proto, r) {
         if (!r) {
             return `<div class="jbw-ipcard off"><div class="jbw-ipproto">${proto}</div>` +
-                `<div class="jbw-ipnone">${this.esc(this.tr(proto === 'IPv6' ? 'noV6' : 'noV4'))}</div></div>`;
+                `<div class="jbw-ipnone">${this.esc(this.tr(proto === 'IPv6' ? (this.data && this.data.v6off ? 'v6off' : 'noV6') : 'noV4'))}</div></div>`;
         }
         const flags = ['proxy', 'vpn', 'tor', 'datacenter', 'abuser'];
         const hit = flags.filter(k => r[k]);

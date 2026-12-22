@@ -1,3 +1,5 @@
+import { pace } from './jb-prefs.js';
+
 const DE = {
     title: 'JB Picture',
     none: 'Noch kein Bild hinterlegt.',
@@ -29,7 +31,7 @@ export default class JbPicture extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=1096871225">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=3267772964">');
         }
         this.$root = $('<div class="jbw jbw-pic"><div class="jbw-frame"><div class="jbw-empty">…</div></div></div>');
         this.$root.attr('id', 'jbw-' + this.id);
@@ -37,6 +39,7 @@ export default class JbPicture extends BaseWidget {
     }
 
     async onMarkupRendered() {
+        await pace(this);
         const el = document.getElementById('jbw-' + this.id);
         if (el) {
             this.$root = $(el);

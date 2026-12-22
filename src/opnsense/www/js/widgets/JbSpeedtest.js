@@ -1,3 +1,5 @@
+import { pace } from './jb-prefs.js';
+
 const DE = {
     title: 'JB Speedtest',
     start: 'Test starten',
@@ -9,7 +11,6 @@ const DE = {
     loss: 'Verlust',
     loaded: 'Last-Ping',
     last: 'Letzter Test {t}',
-    never: 'Noch kein Test',
     avg: 'Ø {v}',
     vsAvg: '{d} ggü. Ø',
     history: 'Verlauf ({n} Tests)',
@@ -22,7 +23,14 @@ const DE = {
     copied: 'Kopiert',
     more: 'Weitere Builds',
     first: 'Starte den ersten Test, um Werte und Verlauf zu sehen.',
-    cron: 'Automatische Tests: System ▸ Einstellungen ▸ Cron ▸ „JimmyBones: run speedtest“',
+    autoOff: 'Automatische Tests: aus',
+    autoOn: 'Automatische Tests: {s}',
+    settings: 'Einstellungen',
+    h1: 'stündlich',
+    h3: 'alle 3 Stunden',
+    h6: 'alle 6 Stunden',
+    h12: 'alle 12 Stunden',
+    h24: 'täglich',
     via: 'über {s}'
 };
 
@@ -62,7 +70,7 @@ export default class JbSpeedtest extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=1096871225">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=3267772964">');
         }
         this.$root = $('<div class="jbw jbw-spd"><div class="jbw-head"><span class="jbw-sum jbw-when"></span>' +
             '<button type="button" class="jbw-spgo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span></span></button></div>' +
@@ -73,6 +81,11 @@ export default class JbSpeedtest extends BaseWidget {
     }
 
     async onMarkupRendered() {
+        await pace(this).then(() => {
+            if (this.data) {
+                this.render();
+            }
+        });
         const el = document.getElementById('jbw-' + this.id);
         if (el) {
             this.$root = $(el);
@@ -189,18 +202,31 @@ export default class JbSpeedtest extends BaseWidget {
         return Number(v).toLocaleString(this.de() ? 'de-DE' : 'en-US', { minimumFractionDigits: nd, maximumFractionDigits: nd });
     }
 
+    bytes() {
+        return !!(this.prefs && this.prefs.units === 'bytes');
+    }
+
     speed(v) {
+        const b = this.bytes();
         if (typeof v !== 'number') {
-            return ['–', 'Mbit/s'];
+            return ['–', b ? 'MB/s' : 'Mbit/s'];
+        }
+        if (b) {
+            v /= 8;
         }
         if (v >= 1000) {
-            return [this.num(v / 1000, 2), 'Gbit/s'];
+            return [this.num(v / 1000, 2), b ? 'GB/s' : 'Gbit/s'];
         }
-        return [this.num(v, v >= 100 ? 0 : 1), 'Mbit/s'];
+        return [this.num(v, v >= 100 ? 0 : 1), b ? 'MB/s' : 'Mbit/s'];
     }
 
     short(v) {
-        return v >= 1000 ? this.num(v / 1000, v % 1000 ? 2 : 0) + ' Gbit/s' : this.num(v, 0) + ' Mbit/s';
+        const b = this.bytes();
+        const x = b ? v / 8 : v;
+        if (x >= 1000) {
+            return this.num(x / 1000, x % 1000 ? 2 : 0) + (b ? ' GB/s' : ' Gbit/s');
+        }
+        return this.num(x, x % 1 ? 1 : 0) + (b ? ' MB/s' : ' Mbit/s');
     }
 
     when(t) {
@@ -309,7 +335,9 @@ export default class JbSpeedtest extends BaseWidget {
         } else if (!h.length) {
             body += `<div class="jbw-empty">${this.esc(this.tr('first'))}</div>`;
         }
-        body += `<div class="jbw-sphint">${this.esc(this.tr('cron'))}</div>`;
+        const sch = this.prefs && this.prefs.stSchedule;
+        const auto = sch && sch !== 'off' ? this.tr('autoOn', { s: this.tr(sch) }) : this.tr('autoOff');
+        body += `<div class="jbw-sphint">${this.esc(auto)} · <a href="/ui/jimmybones">${this.esc(this.tr('settings'))}</a></div>`;
         this.$root.find('.jbw-spbody').html(body);
         if (last) {
             const s = last.server || {};

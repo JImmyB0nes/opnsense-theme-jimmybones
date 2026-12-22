@@ -1,4 +1,5 @@
 import { W, H, C, P } from './jb-world.js';
+import { pace } from './jb-prefs.js';
 
 const DE = {
     title: 'JB Firewall Map',
@@ -101,7 +102,7 @@ export default class JbMap extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=1096871225">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=3267772964">');
         }
         const pick = k => `<button type="button" class="jbw-chip jbw-pick${k === this.filter ? ' on' : ''}" data-f="${k}">${k === 'live' ? '<i class="jbw-livedot"></i>' : ''}<span data-tr="${k}">${this.esc(this.tr(k))}</span></button>`;
         const zb = (z, i) => `<button type="button" data-z="${z}" data-tt="${z === 'in' ? 'zoomIn' : z === 'out' ? 'zoomOut' : 'reset'}" title="">${ICON[i]}</button>`;
@@ -117,6 +118,14 @@ export default class JbMap extends BaseWidget {
     }
 
     async onMarkupRendered() {
+        await pace(this).then(p => {
+            if (!this.picked && ['live', 'block', 'pass'].includes(p.mapMode) && p.mapMode !== this.filter) {
+                this.filter = p.mapMode;
+                if (this.data) {
+                    this.render();
+                }
+            }
+        });
         const el = document.getElementById('jbw-' + this.id);
         if (el) {
             this.$root = $(el);
@@ -124,6 +133,7 @@ export default class JbMap extends BaseWidget {
         this.$root.off('.jbw')
             .on('click.jbw', '[data-f]', e => {
                 this.filter = $(e.currentTarget).attr('data-f');
+                this.picked = true;
                 this.render();
             })
             .on('click.jbw', '[data-z]', e => {

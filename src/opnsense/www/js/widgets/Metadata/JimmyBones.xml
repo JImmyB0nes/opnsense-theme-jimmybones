@@ -253,6 +253,40 @@
             <open>Open full size</open>
         </translations>
     </jbpicture>
+    <jbspeedtest>
+        <filename>JbSpeedtest.js</filename>
+        <link>/ui/interfaces/overview</link>
+        <endpoints>
+            <endpoint>/api/jimmybones/widgets/speedtest</endpoint>
+        </endpoints>
+        <translations>
+            <title>JB Speedtest</title>
+            <start>Start test</start>
+            <running>Running … {s} s</running>
+            <download>Download</download>
+            <upload>Upload</upload>
+            <ping>Ping</ping>
+            <jitter>Jitter</jitter>
+            <loss>Loss</loss>
+            <loaded>Loaded ping</loaded>
+            <last>Last test {t}</last>
+            <never>No test yet</never>
+            <avg>Ø {v}</avg>
+            <vsAvg>{d} vs Ø</vsAvg>
+            <history>History ({n} tests)</history>
+            <result>Result</result>
+            <error>Speedtest is not available.</error>
+            <failed>Test failed: {e}</failed>
+            <noCli>The Ookla Speedtest CLI is not installed on the firewall.</noCli>
+            <install>Install it as root in a shell:</install>
+            <copy>Copy</copy>
+            <copied>Copied</copied>
+            <more>More builds</more>
+            <first>Start the first test to see results and history.</first>
+            <cron>Automatic tests: System ▸ Settings ▸ Cron ▸ “JimmyBones: run speedtest”</cron>
+            <via>via {s}</via>
+        </translations>
+    </jbspeedtest>
     <jbipcheck>
         <filename>JbIpCheck.js</filename>
         <link>/ui/interfaces/overview</link>

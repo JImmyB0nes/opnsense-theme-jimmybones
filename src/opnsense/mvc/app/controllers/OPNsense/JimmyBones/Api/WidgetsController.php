@@ -19,4 +19,15 @@ class WidgetsController extends ApiControllerBase
         $data = json_decode(trim((new Backend())->configdRun('jimmybones geomap')), true);
         return is_array($data) ? $data : ['geoip' => false, 'stats' => ['rows' => 0], 'countries' => []];
     }
+
+    public function speedtestAction()
+    {
+        $action = 'status';
+        if ($this->request->isPost() && $this->request->getPost('run') === '1') {
+            $action = 'run';
+        }
+        $server = preg_replace('/\D/', '', (string)$this->request->getPost('server', null, ''));
+        $data = json_decode(trim((new Backend())->configdpRun('jimmybones speedtest', [$action, $server])), true);
+        return is_array($data) ? $data : ['installed' => false, 'running' => false, 'history' => [], 'error' => 'backend'];
+    }
 }

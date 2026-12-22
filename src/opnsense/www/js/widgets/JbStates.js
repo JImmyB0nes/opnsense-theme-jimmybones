@@ -4,6 +4,7 @@ const DE = {
     used: 'belegt',
     inserts: 'Neu / s',
     removals: 'Entfernt / s',
+    now: 'jetzt',
     searches: 'Lookups / s',
     peak: 'Spitze',
     low: 'Minimum',
@@ -61,13 +62,13 @@ export default class JbStates extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=4098172877">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=4219909307">');
         }
         this.$root = $('<div class="jbw jbw-states">' +
             '<div class="jbw-st-top"><div class="jbw-st-big"><b>–</b><small></small></div>' +
             '<span class="jbw-pill off jbw-st-pct">–</span></div>' +
             '<div class="jbw-cap"><i></i><span class="m60"></span><span class="m80"></span></div>' +
-            '<div class="jbw-chart jbw-stc"></div>' +
+            '<div class="jbw-chart jbw-stc"></div><div class="jbw-xax"></div>' +
             '<div class="jbw-foot"><span class="jbw-span"></span><span class="jbw-trend"></span></div>' +
             '<div class="jbw-metrics">' +
             ['inserts', 'removals', 'peak'].map(k => `<div data-m="${k}"><small data-tr="${k}">${this.esc(this.tr(k))}</small><b>–</b></div>`).join('') +
@@ -98,6 +99,23 @@ export default class JbStates extends BaseWidget {
             });
     }
 
+    ago(ms) {
+        const s = Math.round(ms / 1000);
+        if (s <= 0) {
+            return this.tr('now');
+        }
+        return s < 120 ? '−' + s + ' s' : '−' + Math.round(s / 60) + ' min';
+    }
+
+    xaxis(ts) {
+        const n = ts.length;
+        if (n < 2) {
+            return '';
+        }
+        const last = ts[n - 1];
+        return [ts[0], ts[Math.floor((n - 1) / 2)], last].map(t => `<span>${this.esc(this.ago(last - t))}</span>`).join('');
+    }
+
     async onWidgetTick() {
         this.relabel();
         const get = async u => { try { return await this.ajaxCall(u); } catch (e) { return null; } };
@@ -119,7 +137,8 @@ export default class JbStates extends BaseWidget {
         if (this.h.length > this.max) {
             this.h.shift();
         }
-        const st = info && info['state-table'];
+        const pfi = info && (info.info || info);
+        const st = pfi && pfi['state-table'];
         if (st) {
             const tot = k => this.num(st[k] && st[k].total);
             const snap = { t: now, inserts: tot('inserts'), removals: tot('removals'), searches: tot('searches') };
@@ -187,6 +206,7 @@ export default class JbStates extends BaseWidget {
             `<stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>` +
             `<path d="${line} L${W} ${H} L0 ${H} Z" fill="url(#jbst-${this.id})"/><path class="jbw-tl" d="${line}"/></svg>` +
             ticks + '<div class="jbw-hov"></div>');
+        this.$root.find('.jbw-xax').html(this.xaxis(h.map(x => x.t)));
         this.hover();
     }
 
@@ -194,7 +214,7 @@ export default class JbStates extends BaseWidget {
         const $hov = this.$root.find('.jbw-stc .jbw-hov');
         const n = this.h.length;
         if (this.hoverI === null || n < 2 || !this.view) {
-            $hov.empty();
+            $hov.removeClass('on').empty();
             return;
         }
         const i = Math.max(0, Math.min(n - 1, this.hoverI));
@@ -203,7 +223,7 @@ export default class JbStates extends BaseWidget {
         const y = parseFloat(this.view.Y(s.v)) / this.view.H * 100;
         const de = window.jbLocale && window.jbLocale.getLang() === 'de';
         const pct = this.limit ? ' · ' + (s.v / this.limit * 100).toFixed(2) + ' %' : '';
-        $hov.html(`<i class="jbw-hl" style="left:${x}%"></i><i class="jbw-hp in" style="left:${x}%;top:${y}%"></i>` +
+        $hov.addClass('on').html(`<i class="jbw-hl" style="left:${x}%"></i><i class="jbw-hp in" style="left:${x}%;top:${y}%"></i>` +
             `<div class="jbw-tip${x > 55 ? ' flip' : ''}" style="left:${x}%"><b>${this.esc(new Date(s.t).toLocaleTimeString(de ? 'de-DE' : undefined))}</b>` +
             `<span><i class="jbw-sw"></i>${this.esc(this.tr('states'))}<em>${this.esc(this.fmt(s.v) + pct)}</em></span></div>`);
     }

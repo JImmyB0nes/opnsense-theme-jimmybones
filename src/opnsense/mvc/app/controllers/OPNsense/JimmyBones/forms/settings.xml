@@ -56,7 +56,7 @@
     </field>
     <field>
         <type>header</type>
-        <label>Features</label>
+        <label>Header and menu</label>
     </field>
     <field>
         <id>jimmybones.livebar</id>
@@ -65,16 +65,56 @@
         <help>Load, memory and WAN traffic with a sparkline in the top bar (screens 992 px and wider).</help>
     </field>
     <field>
+        <id>jimmybones.pending</id>
+        <label>Pending changes in header</label>
+        <type>checkbox</type>
+        <help>Remembers pages with changes that were saved but not applied yet and lists them in the header until they are applied.</help>
+    </field>
+    <field>
+        <id>jimmybones.alerts</id>
+        <label>Alerts in header</label>
+        <type>checkbox</type>
+        <help>A bell in the header collects firmware updates, offline or slow gateways, expiring certificates, nearly full disks and system messages.</help>
+    </field>
+    <field>
         <id>jimmybones.badges</id>
         <label>Status dots in menu</label>
         <type>checkbox</type>
         <help>Marks "Firmware" when updates are available and "Gateways" when a gateway is degraded or offline.</help>
     </field>
     <field>
+        <id>jimmybones.rulesmenu</id>
+        <label>Rules submenu</label>
+        <type>checkbox</type>
+        <help>Firewall → Rules as a submenu with Floating, one entry per interface and "All rules".</help>
+    </field>
+    <field>
+        <id>jimmybones.favstatus</id>
+        <label>Status in browser tab</label>
+        <type>checkbox</type>
+        <help>The tab icon gets a red dot when a gateway is offline and a yellow dot when one is degraded.</help>
+    </field>
+    <field>
         <id>jimmybones.toasts</id>
         <label>Toast notifications</label>
         <type>checkbox</type>
         <help>"Saved", "Applied" and input errors appear as a small notification at the bottom right instead of a dialog.</help>
+    </field>
+    <field>
+        <id>jimmybones.shortcuts</id>
+        <label>Keyboard shortcuts</label>
+        <type>checkbox</type>
+        <help>Ctrl+K or / jumps to the menu search.</help>
+    </field>
+    <field>
+        <id>jimmybones.updatecheck</id>
+        <label>Theme update check</label>
+        <type>checkbox</type>
+        <help>Checks GitHub for a newer JimmyBones release and shows it with its release notes on this page.</help>
+    </field>
+    <field>
+        <type>header</type>
+        <label>Pages and tables</label>
     </field>
     <field>
         <id>jimmybones.transitions</id>
@@ -101,6 +141,12 @@
         <help>Sticky table headers and a copy button for IPs, MACs, ports and aliases.</help>
     </field>
     <field>
+        <id>jimmybones.zebra</id>
+        <label>Striped table rows</label>
+        <type>checkbox</type>
+        <help>Alternating row shading in tables, plus a button that resets column widths and hidden columns of a table.</help>
+    </field>
+    <field>
         <id>jimmybones.mono</id>
         <label>Monospace for IPs and MACs</label>
         <type>checkbox</type>
@@ -111,52 +157,10 @@
         <type>checkbox</type>
     </field>
     <field>
-        <id>jimmybones.shortcuts</id>
-        <label>Keyboard shortcuts</label>
-        <type>checkbox</type>
-        <help>Ctrl+K or / jumps to the menu search.</help>
-    </field>
-    <field>
-        <id>jimmybones.pending</id>
-        <label>Pending changes in header</label>
-        <type>checkbox</type>
-        <help>Remembers pages with changes that were saved but not applied yet and lists them in the header until they are applied.</help>
-    </field>
-    <field>
-        <id>jimmybones.alerts</id>
-        <label>Alerts in header</label>
-        <type>checkbox</type>
-        <help>A bell in the header collects firmware updates, offline or slow gateways, expiring certificates, nearly full disks and system messages.</help>
-    </field>
-    <field>
         <id>jimmybones.logtools</id>
         <label>Live View tools</label>
         <type>checkbox</type>
         <help>Click a source or destination address in Firewall → Log Files → Live View to filter by it, look up its hostname, copy it or open a prefilled firewall rule.</help>
-    </field>
-    <field>
-        <id>jimmybones.zebra</id>
-        <label>Striped table rows</label>
-        <type>checkbox</type>
-        <help>Alternating row shading in tables, plus a button that resets column widths and hidden columns of a table.</help>
-    </field>
-    <field>
-        <id>jimmybones.updatecheck</id>
-        <label>Theme update check</label>
-        <type>checkbox</type>
-        <help>Checks GitHub for a newer JimmyBones release and shows it with its release notes on this page.</help>
-    </field>
-    <field>
-        <id>jimmybones.favstatus</id>
-        <label>Status in browser tab</label>
-        <type>checkbox</type>
-        <help>The tab icon gets a red dot when a gateway is offline and a yellow dot when one is degraded.</help>
-    </field>
-    <field>
-        <id>jimmybones.rulesmenu</id>
-        <label>Rules submenu</label>
-        <type>checkbox</type>
-        <help>Firewall → Rules as a submenu with Floating, one entry per interface and "All rules".</help>
     </field>
     <field>
         <type>header</type>

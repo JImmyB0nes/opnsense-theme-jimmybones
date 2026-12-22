@@ -39,7 +39,7 @@ settings page, live stats, notifications and more are included. Everything insta
 | 🧩 **Arrange button** | Lines up all dashboard widgets on even columns and closes the gaps with one click. |
 | 🔔 **Alerts bell** | Firmware updates, offline or slow gateways, expiring certificates, nearly full disks and system messages in one place. |
 | 🛡 **Live View tools** | Click an address in the firewall Live View to filter by it, look up its hostname or open a prefilled block or allow rule. |
-| 🧱 **Eleven dashboard widgets** | JB System Overview, JB CPU, JB Firewall, JB Firewall States, JB Traffic Graph, JB vnStat Traffic, JB Gateways, JB Services, JB Top Talkers, JB VPN Overview and JB Network Devices. |
+| 🧱 **Fourteen dashboard widgets** | JB Firewall Map, JB IP Check, JB Picture, JB System Overview, JB CPU, JB Firewall, JB Firewall States, JB Traffic Graph, JB vnStat Traffic, JB Gateways, JB Services, JB Top Talkers, JB VPN Overview and JB Network Devices. |
 | 📱 **Responsive** | Phone and tablet layout with a menu drawer, larger tap targets, swipeable tabs and dashboard overview tiles. |
 
 ## 🖼 Screenshots
@@ -71,6 +71,9 @@ All screenshots are rendered from the real compiled theme CSS on OPNsense 26.7.
   <tr>
     <td width="50%"><img src="screenshots/alerts.png" alt="Alerts bell"><br><sub><b>Alerts bell</b> — gateways, system messages, expiring certificates and firmware updates in one list</sub></td>
     <td width="50%"><img src="screenshots/gateways.png" alt="Gateway history in the WAN pop-up"><br><sub><b>WAN pop-up</b> — latency and packet loss history of every gateway</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="screenshots/widgets4.png" alt="JB Firewall Map, JB IP Check and JB Picture"><br><sub><b>Dashboard widgets (1.19)</b> — JB Firewall Map with live connections, JB IP Check and JB Picture</sub></td>
   </tr>
   <tr>
     <td colspan="2"><img src="screenshots/widgets3.png" alt="JB System Overview, JB CPU, JB Firewall States and JB Firewall"><br><sub><b>Dashboard widgets (1.18)</b> — JB System Overview, JB CPU, JB Firewall States and JB Firewall</sub></td>
@@ -158,6 +161,24 @@ All screenshots are rendered from the real compiled theme CSS on OPNsense 26.7.
   charts show a tooltip under the mouse.
 - **Active gateway (1.18):** JB Gateways marks the gateway that is currently used as default route with an
   "Active" badge per IP version and lists it first, so a failover is visible at a glance.
+- **JB Firewall Map (1.19):** a world map of the firewall. **Live** draws every active connection as an animated
+  arc from your own location: green for outbound, orange for inbound, grey for both directions. Countries that also
+  show up as blocked in the firewall log get a yellow ring. **Blocked** and **Passed** colour the countries by hits
+  from the last 5,000 log entries. Zoom in, drag the map, hover a country or arc for details (connections, top
+  addresses with traffic, ports) and see the top countries below. Lookups run locally on the firewall against the
+  OPNsense GeoIP data, so a GeoIP source must be set under **Firewall ▸ Aliases ▸ GeoIP settings**.
+- **Settings tabs (1.19):** the settings page is split into the tabs Colours, Header and menu, Pages and tables,
+  Login and app, and Logo and icon. The last tab stays selected, and a tab with an invalid field is marked and opened
+  on save.
+- **Chart fixes (1.19):** the charts of JB System Overview, JB CPU and JB Firewall States show a time axis and their
+  tooltip again, JB Gateways shows time, RTT and loss when hovering the latency trend, and JB Firewall States shows
+  new and removed states per second again.
+- **JB IP Check (1.19):** your public IPv4 and IPv6 address (click to copy) with location, provider and ASN,
+  network, connection type, a risk score and VPN, proxy, Tor, data center and abuse flags. The firewall asks
+  [ipapi.is](https://ipapi.is) at most every 30 minutes (or when you press reload); the browser makes no external
+  calls.
+- **JB Picture (1.19):** the dashboard picture from **System ▸ Settings ▸ General** with a blurred backdrop and a
+  full-size view on click.
 - **Widget cards (1.17.1):** gateways and VPN tunnels are shown as cards with status pill, key figures (RTT, RTTd,
   loss; download, upload, handshake or connection time) and a latency trend. Traffic Graph and vnStat Traffic show a
   tooltip with time, download and upload under the mouse.
@@ -339,8 +360,9 @@ Other parts of the plugin:
 | `src/opnsense/www/themes/JimmyBones/build/js/theme.js` | chart colours, light/dark switch, palettes, settings, live bar, KPIs, toasts, copy, status dots, login |
 | `src/opnsense/mvc/app/models/OPNsense/JimmyBones/Menu/Menu.php` | Firewall → Rules submenu |
 | `src/opnsense/mvc/app/*/OPNsense/JimmyBones/` | settings page (model, API, form, view) |
-| `src/opnsense/scripts/OPNsense/JimmyBones/jimmybones.php` | writes the logos, `settings.json`, the app manifest and the login status |
-| `src/opnsense/www/js/widgets/Jb*.js`, `Metadata/JimmyBones.xml`, `jb-widgets.css` | dashboard widgets JB System Overview, JB CPU, JB Firewall, JB Firewall States, JB Traffic Graph, JB vnStat Traffic, JB Gateways, JB Services, JB Top Talkers, JB VPN Overview and JB Network Devices |
+| `src/opnsense/scripts/OPNsense/JimmyBones/jimmybones.php` | writes the logos, `settings.json`, the app manifest and the login status; runs the IP check |
+| `src/opnsense/scripts/OPNsense/JimmyBones/geomap.py`, `Api/WidgetsController.php` | country index from the GeoIP aliases, firewall log and pf states for JB Firewall Map; API for JB IP Check and JB Firewall Map |
+| `src/opnsense/www/js/widgets/Jb*.js`, `Metadata/JimmyBones.xml`, `jb-widgets.css` | dashboard widgets JB Firewall Map (with `jb-world.js`, Natural Earth, public domain), JB IP Check, JB Picture, JB System Overview, JB CPU, JB Firewall, JB Firewall States, JB Traffic Graph, JB vnStat Traffic, JB Gateways, JB Services, JB Top Talkers, JB VPN Overview and JB Network Devices |
 
 Rebuild the CSS with Dart Sass **1.x** (`npm i -g sass@^1.90.0` — Dart Sass 2.x is incompatible with the bundled Bootstrap 3 Sass mixins):
 

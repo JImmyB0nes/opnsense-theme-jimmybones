@@ -6,4 +6,10 @@
             <pattern>api/jimmybones/*</pattern>
         </patterns>
     </page-system-jimmybones>
+    <page-dashboard-jimmybones>
+        <name>Lobby: Dashboard: JimmyBones widgets</name>
+        <patterns>
+            <pattern>api/jimmybones/widgets/*</pattern>
+        </patterns>
+    </page-dashboard-jimmybones>
 </acl>

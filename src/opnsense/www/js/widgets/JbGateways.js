@@ -42,7 +42,7 @@ export default class JbGateways extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=4098172877">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=4219909307">');
         }
         this.$root = $('<div class="jbw jbw-gw"><div class="jbw-head"></div><div class="jbw-list"><div class="jbw-empty">…</div></div></div>');
         this.$root.attr('id', 'jbw-' + this.id);
@@ -54,9 +54,50 @@ export default class JbGateways extends BaseWidget {
         if (el) {
             this.$root = $(el);
         }
+        this.$root.off('.jbw')
+            .on('mousemove.jbw', '.jbw-gsp', e => {
+                const name = e.currentTarget.getAttribute('data-gw');
+                const n = (this.hist[name] || []).length;
+                if (n < 2) {
+                    return;
+                }
+                const r = e.currentTarget.getBoundingClientRect();
+                const x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+                this.gh = { name: name, i: Math.round(x * (n - 1)) - (n - 1) };
+                this.ghover();
+            })
+            .on('mouseleave.jbw', '.jbw-gsp', () => {
+                this.gh = null;
+                this.ghover();
+            });
     }
 
-    spark(vals) {
+    ghover() {
+        this.$root.find('.jbw-gsp .jbw-hov').removeClass('on').empty();
+        if (!this.gh) {
+            return;
+        }
+        const h = this.hist[this.gh.name] || [];
+        const sc = (this.scale || {})[this.gh.name];
+        const n = h.length;
+        const $w = this.$root.find('.jbw-gsp').filter((i, e) => e.getAttribute('data-gw') === this.gh.name);
+        if (n < 2 || !sc || !$w.length) {
+            return;
+        }
+        const i = Math.max(0, Math.min(n - 1, n - 1 + this.gh.i));
+        const p = h[i];
+        const x = i / (n - 1) * 100;
+        const de = window.jbLocale && window.jbLocale.getLang() === 'de';
+        const y = p.d === null ? null : (sc.H - 3 - (p.d - sc.min) / sc.rng * (sc.H - 8)) / sc.H * 100;
+        $w.find('.jbw-hov').addClass('on').html(`<i class="jbw-hl" style="left:${x}%"></i>` +
+            (y === null ? '' : `<i class="jbw-hp in" style="left:${x}%;top:${y}%"></i>`) +
+            `<div class="jbw-tip${x > 55 ? ' flip' : ''}" style="left:${x}%"><b>${this.esc(new Date(p.t).toLocaleTimeString(de ? 'de-DE' : undefined))}</b>` +
+            `<span><i class="jbw-sw"></i>RTT<em>${p.d === null ? '–' : p.d.toFixed(1) + ' ms'}</em></span>` +
+            `<span>${this.esc(this.tr('loss'))}<em>${p.l === null ? '–' : p.l.toFixed(1) + ' %'}</em></span></div>`);
+    }
+
+    spark(name, hist) {
+        const vals = hist.map(p => p.d);
         const pts = vals.filter(v => v !== null);
         if (pts.length < 2) {
             return '';
@@ -75,8 +116,10 @@ export default class JbGateways extends BaseWidget {
         });
         const line = xy.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ');
         const area = line + ` L${xy[xy.length - 1][0]} ${H} L${xy[0][0]} ${H} Z`;
-        return `<svg class="jbw-tspark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">` +
-            `<path class="a" d="${area}"/><path class="l" d="${line}"/></svg>`;
+        this.scale = this.scale || {};
+        this.scale[name] = { min: min, rng: rng, H: H };
+        return `<div class="jbw-gsp" data-gw="${this.esc(name)}"><svg class="jbw-tspark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">` +
+            `<path class="a" d="${area}"/><path class="l" d="${line}"/></svg><div class="jbw-hov"></div></div>`;
     }
 
     async loadDefaults() {
@@ -121,7 +164,7 @@ export default class JbGateways extends BaseWidget {
             const st = String(g.status || 'none').toLowerCase();
             const lvl = st === 'none' ? 'ok' : st === 'down' ? 'bad' : st === 'force_down' ? 'off' : 'warn';
             const delay = lvl === 'bad' || lvl === 'off' ? null : this.num(g.delay);
-            const h = (this.hist[g.name] || []).concat([delay]).slice(-30);
+            const h = (this.hist[g.name] || []).concat([{ t: Date.now(), d: delay, l: this.num(g.loss) }]).slice(-30);
             this.hist[g.name] = h;
             seen[g.name] = true;
             return { g: g, lvl: lvl, delay: delay, loss: this.num(g.loss), h: h, act: this.def[g.name] || '' };
@@ -156,7 +199,8 @@ export default class JbGateways extends BaseWidget {
                 m('RTT', r.delay === null ? '–' : r.delay.toFixed(1) + ' ms') +
                 m('RTTd', sd === null ? '–' : sd.toFixed(1) + ' ms') +
                 m(this.esc(this.tr('loss')), r.loss === null ? '–' : r.loss.toFixed(1) + ' %') +
-                '</div>' + this.spark(r.h) + '</div>';
+                '</div>' + this.spark(g.name, r.h) + '</div>';
         }).join('') + '</div>');
+        this.ghover();
     }
 }

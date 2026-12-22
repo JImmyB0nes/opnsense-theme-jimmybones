@@ -22,6 +22,13 @@
     .jb-swatch-custom { background: conic-gradient(#f43f5e, #f59e0b, #22c55e, #14b8a6, #3b9eff, #a855f7, #f43f5e); }
     #frm_jimmybones .jb-color-input { display: inline-block; width: 46px !important; min-width: 0; height: 36px; padding: 2px 3px;
         margin: 0 0 0 8px; vertical-align: middle; border-radius: 8px; cursor: pointer; }
+    .jb-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 14px; padding: 4px; border: 1px solid var(--jb-border, #ddd); border-radius: 12px; background: var(--jb-surface, transparent); list-style: none; }
+    .jb-tabs li { margin: 0; }
+    .jb-tabs a { display: inline-flex; gap: 7px; align-items: center; padding: 7px 14px; border-radius: 9px; color: inherit; font-weight: 600; opacity: .72; text-decoration: none; transition: background .2s, opacity .2s; }
+    .jb-tabs a:hover, .jb-tabs a:focus-visible { opacity: 1; background: color-mix(in srgb, var(--jb-accent, #f0571d) 10%, transparent); text-decoration: none; }
+    .jb-tabs li.active a { opacity: 1; background: var(--jb-accent, #f0571d); color: #fff; }
+    .jb-tabs a .jb-tab-err { width: 7px; height: 7px; border-radius: 50%; background: #ef4444; }
+    .jb-pane-hidden { display: none !important; }
     #frm_jimmybones #jimmybones\.accentcolor { display: inline-block; width: calc(100% - 60px) !important; max-width: 290px; vertical-align: middle; }
 </style>
 
@@ -146,6 +153,73 @@
             $hex.on('input change', accentRows);
         }
 
+        const ICONS = ['fa-paint-brush', 'fa-columns', 'fa-table', 'fa-sign-in', 'fa-picture-o'];
+        const panes = [];
+        $('#frm_jimmybones').children('.table-responsive').each(function () {
+            const label = $(this).find('thead b').first().text().trim();
+            if (!label) {
+                if (panes.length) {
+                    panes[panes.length - 1].els.push(this);
+                }
+                return;
+            }
+            $(this).find('thead').hide();
+            $(this).find('tbody').show();
+            panes.push({ label: label, els: [this] });
+        });
+        $('[data-jb-pane]').each(function () {
+            const i = parseInt($(this).attr('data-jb-pane'), 10);
+            if (panes[i]) {
+                panes[i].els.push(this);
+            }
+        });
+        $('[data-jb-tab]').each(function () {
+            $(this).find('thead').hide();
+            panes.push({ label: $(this).attr('data-jb-tab'), els: [this] });
+        });
+        const $nav = $('.jb-tabs');
+        function showTab(i) {
+            i = Math.max(0, Math.min(panes.length - 1, i));
+            panes.forEach(function (p, n) {
+                $(p.els).toggleClass('jb-pane-hidden', n !== i);
+            });
+            $nav.children().removeClass('active').eq(i).addClass('active');
+            const $fb = $('#frm_jimmybones').closest('.content-box');
+            $fb.toggleClass('jb-pane-hidden', $('#frm_jimmybones').children('.table-responsive').not('.jb-pane-hidden').length === 0);
+            try {
+                localStorage.setItem('jimmybones-settings-tab', String(i));
+            } catch (e) {}
+        }
+        panes.forEach(function (p, n) {
+            const $a = $('<a href="#" role="tab"></a>').append($('<i class="fa fa-fw"></i>').addClass(ICONS[n] || 'fa-cog')).append($('<span></span>').text(p.label));
+            $a.on('click', function (e) {
+                e.preventDefault();
+                showTab(n);
+            });
+            $nav.append($('<li role="presentation"></li>').append($a));
+        });
+        let start = 0;
+        try {
+            start = parseInt(localStorage.getItem('jimmybones-settings-tab') || '0', 10) || 0;
+        } catch (e) {}
+        showTab(start);
+        function markErrors() {
+            let first = -1;
+            panes.forEach(function (p, n) {
+                const bad = $(p.els).find('.has-error').length > 0;
+                $nav.children().eq(n).find('.jb-tab-err').remove();
+                if (bad) {
+                    $nav.children().eq(n).find('a').append('<i class="jb-tab-err"></i>');
+                    if (first < 0) {
+                        first = n;
+                    }
+                }
+            });
+            if (first >= 0 && !$(panes[first].els).first().is(':visible')) {
+                showTab(first);
+            }
+        }
+
         mapDataToFormUI({'frm_jimmybones': '/api/jimmybones/settings/get'}).done(function () {
             buildSwatches();
             accentRows();
@@ -178,7 +252,13 @@
         $('#reconfigureAct').SimpleActionButton({
             onPreAction: function () {
                 const dfObj = $.Deferred();
-                saveFormToEndpoint('/api/jimmybones/settings/set', 'frm_jimmybones', dfObj.resolve, true, dfObj.reject);
+                saveFormToEndpoint('/api/jimmybones/settings/set', 'frm_jimmybones', function () {
+                    markErrors();
+                    dfObj.resolve();
+                }, true, function () {
+                    setTimeout(markErrors, 50);
+                    dfObj.reject();
+                });
                 return dfObj;
             },
             onAction: function (data, status) {
@@ -195,11 +275,13 @@
     });
 </script>
 
+<ul class="jb-tabs" role="tablist"></ul>
+
 <div class="content-box">
     {{ partial("layout_partials/base_form", ['fields': settings, 'id': 'frm_jimmybones']) }}
 </div>
 
-<div class="content-box">
+<div class="content-box" data-jb-pane="0">
     <div class="table-responsive">
         <table class="table table-striped opnsense_standard_table_form">
             <thead>
@@ -223,7 +305,7 @@
     </div>
 </div>
 
-<div class="content-box">
+<div class="content-box" data-jb-tab="{{ lang._('Logo and icon') }}">
     <div class="table-responsive">
         <table class="table table-striped opnsense_standard_table_form">
             <thead>

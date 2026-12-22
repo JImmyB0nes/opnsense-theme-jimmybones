@@ -53,7 +53,7 @@ export default class JbServices extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=4098172877">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=4219909307">');
         }
         this.$root = $('<div class="jbw jbw-svc"><div class="jbw-head"></div>' +
             '<input type="search" class="jbw-search" autocomplete="off">' +

@@ -379,4 +379,100 @@
             <wheel>Ctrl + scroll to zoom</wheel>
         </translations>
     </jbmap>
+    <jbuptime>
+        <filename>JbUptime.js</filename>
+        <link>/ui/jimmybones</link>
+        <endpoints>
+            <endpoint>/api/jimmybones/widgets/uptime</endpoint>
+        </endpoints>
+        <translations>
+            <title>JB Uptime Monitor</title>
+            <online>{n} of {t} online</online>
+            <allOnline>All {t} online</allOnline>
+            <checked>Checked {t}</checked>
+            <error>Uptime data is not available.</error>
+            <none>No targets added yet.</none>
+            <noneHint>Add devices, ports or web pages in the settings.</noneHint>
+            <settings>Settings</settings>
+            <waiting>First check running …</waiting>
+            <offline>offline</offline>
+            <since>for {t}</since>
+            <day>24 h</day>
+            <month>30 d</month>
+            <avg>Ø {v}</avg>
+            <noData>no data</noData>
+            <avail>Availability</avail>
+            <ping>Ping</ping>
+            <tcp>TCP</tcp>
+            <http>Web</http>
+            <last24>last 24 h</last24>
+            <now>now</now>
+            <fails>Failures</fails>
+        </translations>
+    </jbuptime>
+    <jbnewdevices>
+        <filename>JbNewDevices.js</filename>
+        <link>/ui/diagnostics/interface/arp</link>
+        <endpoints>
+            <endpoint>/api/jimmybones/widgets/devices</endpoint>
+        </endpoints>
+        <translations>
+            <title>JB New Devices</title>
+            <fresh>{n} new</fresh>
+            <clean>All known</clean>
+            <known>{k} known · {o} online</known>
+            <error>Device data is not available.</error>
+            <off>Watching for new devices is turned off.</off>
+            <settings>Settings</settings>
+            <learning>Learning: all devices present on the first run were taken over as known.</learning>
+            <nothing>No new devices</nothing>
+            <since>Watching since {t}</since>
+            <ackAll>Acknowledge all</ackAll>
+            <ack>Mark as known</ack>
+            <isNew>NEW</isNew>
+            <recent>Recently discovered</recent>
+            <unknown>Unknown device</unknown>
+            <first>First seen {t}</first>
+            <lastSeen>Last seen {t}</lastSeen>
+            <online>online</online>
+            <offline>offline</offline>
+        </translations>
+    </jbnewdevices>
+    <jbinternetoutages>
+        <filename>JbOutages.js</filename>
+        <link>/ui/routing/configuration</link>
+        <endpoints>
+            <endpoint>/api/jimmybones/widgets/outages</endpoint>
+        </endpoints>
+        <translations>
+            <title>JB Internet Outages</title>
+            <online>Online</online>
+            <down>Down since {t}</down>
+            <partial>{g} down</partial>
+            <error>Outage data is not available.</error>
+            <off>Recording of outages is turned off.</off>
+            <noGw>No monitored gateways found. Turn on monitoring under System ▸ Gateways.</noGw>
+            <settings>Settings</settings>
+            <r24>24 h</r24>
+            <r7>7 d</r7>
+            <r30>30 d</r30>
+            <avail>Availability</avail>
+            <count>Outages</count>
+            <total>Downtime</total>
+            <longest>Longest</longest>
+            <net>Internet outage</net>
+            <gw>Gateway {g} down</gw>
+            <gap>No data (firewall off or rebooting)</gap>
+            <ongoing>ongoing</ongoing>
+            <none>No outages in this period</none>
+            <recording>Recording since {t}</recording>
+            <now>now</now>
+            <from>Start</from>
+            <to>End</to>
+            <duration>Duration</duration>
+            <legendNet>Internet</legendNet>
+            <legendGw>Gateway</legendGw>
+            <legendGap>no data</legendGap>
+        </translations>
+    </jbinternetoutages>
 </metadata>

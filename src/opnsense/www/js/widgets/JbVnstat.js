@@ -61,7 +61,7 @@ export default class JbVnstat extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=2714182963">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=4071098420">');
         }
         this.$root = $('<div class="jbw jbw-vn"><div class="jbw-head jbw-ifs"></div><div class="jbw-tabs"></div>' +
             '<div class="jbw-stats"></div><div class="jbw-bars"><div class="jbw-empty">…</div></div></div>');

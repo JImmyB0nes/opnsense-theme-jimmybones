@@ -26,6 +26,7 @@ function jb_settings()
         'w_units' => 'bits', 'w_pace' => 'normal', 'st_schedule' => 'off', 'st_server' => '', 'st_keep' => 'k96',
         'ip_key' => '', 'ip_interval' => 'm60', 'ip_v6' => '1', 'ip_ptr' => '1',
         'map_home' => '', 'map_mode' => 'live', 'map_logs' => 'l5000',
+        'up_targets' => '', 'dev_watch' => '1', 'out_watch' => '1',
     ];
     $out = [];
     foreach ($defaults as $key => $def) {
@@ -51,6 +52,46 @@ function jb_widget_prefs($s)
     ];
 }
 
+function jb_uptime_host($v)
+{
+    return (bool)preg_match('/^(?=.{1,253}$)([A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)*[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/', $v);
+}
+
+function jb_uptime_targets($text)
+{
+    $out = [];
+    foreach (preg_split('/\r?\n/', (string)$text) as $line) {
+        $line = trim($line);
+        if ($line === '' || $line[0] === '#') {
+            continue;
+        }
+        $parts = preg_split('/\s+/', $line);
+        $v = array_pop($parts);
+        $t = null;
+        $host = trim((string)parse_url($v, PHP_URL_HOST), '[]');
+        if (strlen($v) <= 200 && preg_match('#^https?://[^\s]+$#i', $v) && filter_var($v, FILTER_VALIDATE_URL) &&
+                (jb_uptime_host($host) || filter_var($host, FILTER_VALIDATE_IP))) {
+            $t = ['kind' => 'http', 'url' => $v];
+        } elseif (preg_match('/^\[([0-9A-Fa-f:.]+)\]:(\d{1,5})$/', $v, $m) && filter_var($m[1], FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) && $m[2] >= 1 && $m[2] <= 65535) {
+            $t = ['kind' => 'tcp', 'host' => $m[1], 'port' => (int)$m[2]];
+        } elseif (preg_match('/^([A-Za-z0-9.-]+):(\d{1,5})$/', $v, $m) && jb_uptime_host($m[1]) && $m[2] >= 1 && $m[2] <= 65535) {
+            $t = ['kind' => 'tcp', 'host' => $m[1], 'port' => (int)$m[2]];
+        } elseif (filter_var($v, FILTER_VALIDATE_IP) || jb_uptime_host($v)) {
+            $t = ['kind' => 'ping', 'host' => $v];
+        }
+        if ($t === null) {
+            continue;
+        }
+        $name = trim(implode(' ', $parts));
+        $t['name'] = function_exists('mb_substr') ? mb_substr($name, 0, 40) : substr($name, 0, 40);
+        $out[] = $t;
+        if (count($out) >= 20) {
+            break;
+        }
+    }
+    return $out;
+}
+
 function jb_widget_backend($s)
 {
     $dir = '/var/db/jimmybones';
@@ -62,6 +103,9 @@ function jb_widget_backend($s)
         'st_keep' => (int)substr(jb_pick($s['st_keep'], ['k24', 'k48', 'k96', 'k200'], 'k96'), 1),
         'map_home' => preg_match('/^[A-Za-z]{2}$/', $s['map_home']) ? strtoupper($s['map_home']) : '',
         'map_logs' => (int)substr(jb_pick($s['map_logs'], ['l1000', 'l5000', 'l10000', 'l20000'], 'l5000'), 1),
+        'up_targets' => jb_uptime_targets($s['up_targets']),
+        'dev_watch' => $s['dev_watch'] === '1',
+        'out_watch' => $s['out_watch'] === '1',
     ];
     $file = $dir . '/widgets.json';
     if (@file_put_contents($file . '.tmp', json_encode($data)) !== false) {

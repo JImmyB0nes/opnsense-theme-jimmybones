@@ -70,7 +70,7 @@ export default class JbIpCheck extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=2714182963">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=4071098420">');
         }
         this.$root = $('<div class="jbw jbw-ipc"><div class="jbw-head"><span class="jbw-sum jbw-when"></span>' +
             '<button type="button" class="jbw-act jbw-reload"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button></div>' +

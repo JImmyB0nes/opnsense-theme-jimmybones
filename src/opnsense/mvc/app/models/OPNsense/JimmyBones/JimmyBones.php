@@ -35,6 +35,31 @@ class JimmyBones extends BaseModel
         return null;
     }
 
+    public static function uptimeHost($v)
+    {
+        return (bool)preg_match('/^(?=.{1,253}$)([A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)*[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/', $v);
+    }
+
+    public static function uptimeTarget($v)
+    {
+        $v = (string)$v;
+        $host = trim((string)parse_url($v, PHP_URL_HOST), '[]');
+        if (strlen($v) <= 200 && preg_match('#^https?://[^\s]+$#i', $v) && filter_var($v, FILTER_VALIDATE_URL) &&
+                (self::uptimeHost($host) || filter_var($host, FILTER_VALIDATE_IP))) {
+            return ['kind' => 'http', 'url' => $v];
+        }
+        if (preg_match('/^\[([0-9A-Fa-f:.]+)\]:(\d{1,5})$/', $v, $m) && filter_var($m[1], FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) && $m[2] >= 1 && $m[2] <= 65535) {
+            return ['kind' => 'tcp', 'host' => $m[1], 'port' => (int)$m[2]];
+        }
+        if (preg_match('/^([A-Za-z0-9.-]+):(\d{1,5})$/', $v, $m) && self::uptimeHost($m[1]) && $m[2] >= 1 && $m[2] <= 65535) {
+            return ['kind' => 'tcp', 'host' => $m[1], 'port' => (int)$m[2]];
+        }
+        if (filter_var($v, FILTER_VALIDATE_IP) || self::uptimeHost($v)) {
+            return ['kind' => 'ping', 'host' => $v];
+        }
+        return null;
+    }
+
     public function performValidation($validateFullModel = false)
     {
         $messages = parent::performValidation($validateFullModel);
@@ -49,6 +74,24 @@ class JimmyBones extends BaseModel
         if ((string)$this->ip_interval === 'm15' && (string)$this->ip_key === '' &&
                 ($validateFullModel || $this->ip_interval->isFieldChanged() || $this->ip_key->isFieldChanged())) {
             $messages->appendMessage(new Message(gettext('Checking every 15 minutes needs a proxycheck.io API key, because the free limit is 100 lookups per day.'), $this->ip_interval->__reference));
+        }
+        if ($validateFullModel || $this->up_targets->isFieldChanged()) {
+            $count = 0;
+            foreach (preg_split('/\r?\n/', (string)$this->up_targets) as $no => $line) {
+                $line = trim($line);
+                if ($line === '' || $line[0] === '#') {
+                    continue;
+                }
+                $parts = preg_split('/\s+/', $line);
+                if (self::uptimeTarget(end($parts)) === null) {
+                    $messages->appendMessage(new Message(sprintf(gettext('Line %d: "%s" is not an address, host name, host:port or web address.'), $no + 1, end($parts)), $this->up_targets->__reference));
+                    break;
+                }
+                $count++;
+            }
+            if ($count > 20) {
+                $messages->appendMessage(new Message(gettext('Up to 20 targets are possible.'), $this->up_targets->__reference));
+            }
         }
         foreach (['logo', 'logolight', 'icon'] as $field) {
             $node = $this->$field;

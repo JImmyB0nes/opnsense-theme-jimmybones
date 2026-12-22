@@ -323,4 +323,23 @@
         <type>dropdown</type>
         <help>Number of firewall log entries evaluated for the Blocked and Passed views. More entries cover a longer period but take longer to read.</help>
     </field>
+    <field>
+        <id>jimmybones.up_targets</id>
+        <label>Uptime Monitor: targets</label>
+        <type>textbox</type>
+        <height>6</height>
+        <help><![CDATA[One target per line, optionally with a name in front. An address or host name is pinged, host:port tests a TCP port and an http:// or https:// address checks a web page. Example:<br><code>NAS 192.168.1.10</code><br><code>Server SSH 192.168.1.5:22</code><br><code>Homepage https://example.com</code><br>Up to 20 targets, checked every minute.]]></help>
+    </field>
+    <field>
+        <id>jimmybones.dev_watch</id>
+        <label>New Devices: watch the network</label>
+        <type>checkbox</type>
+        <help>Remember every device seen in the ARP and NDP tables and show devices that were never seen before in JB New Devices. Devices present on the first run are taken over as known.</help>
+    </field>
+    <field>
+        <id>jimmybones.out_watch</id>
+        <label>Internet Outages: record outages</label>
+        <type>checkbox</type>
+        <help>Record every minute whether the monitored gateways are online and show internet outages in JB Internet Outages.</help>
+    </field>
 </form>

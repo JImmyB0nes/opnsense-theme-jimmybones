@@ -30,4 +30,31 @@ class WidgetsController extends ApiControllerBase
         $data = json_decode(trim((new Backend())->configdpRun('jimmybones speedtest', [$action, $server])), true);
         return is_array($data) ? $data : ['installed' => false, 'running' => false, 'history' => [], 'error' => 'backend'];
     }
+
+    private function monitor($kind, $arg = '')
+    {
+        $data = json_decode(trim((new Backend())->configdpRun('jimmybones monitor', [$kind, $arg])), true);
+        return is_array($data) ? $data : ['error' => 'backend'];
+    }
+
+    public function uptimeAction()
+    {
+        return $this->monitor('uptime');
+    }
+
+    public function devicesAction()
+    {
+        if ($this->request->isPost()) {
+            $mac = strtolower((string)$this->request->getPost('ack', null, ''));
+            if ($mac === 'all' || preg_match('/^([0-9a-f]{2}:){5}[0-9a-f]{2}$/', $mac)) {
+                return $this->monitor('ack', $mac);
+            }
+        }
+        return $this->monitor('devices');
+    }
+
+    public function outagesAction()
+    {
+        return $this->monitor('outages');
+    }
 }

@@ -1,6 +1,6 @@
 <model>
     <mount>//OPNsense/JimmyBones</mount>
-    <version>1.6.0</version>
+    <version>1.7.0</version>
     <description>JimmyBones theme settings</description>
     <items>
         <livebar type="BooleanField"><Default>1</Default><Required>Y</Required></livebar>
@@ -193,5 +193,16 @@
                 <l20000>20,000 entries</l20000>
             </OptionValues>
         </map_logs>
+        <up_targets type="TextField">
+            <Required>N</Required>
+        </up_targets>
+        <dev_watch type="BooleanField">
+            <Default>1</Default>
+            <Required>Y</Required>
+        </dev_watch>
+        <out_watch type="BooleanField">
+            <Default>1</Default>
+            <Required>Y</Required>
+        </out_watch>
     </items>
 </model>

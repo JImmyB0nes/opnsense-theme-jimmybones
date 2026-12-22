@@ -4,7 +4,12 @@ const DE = {
     online: 'online',
     offline: 'offline',
     handshake: 'Handshake vor {t}',
-    never: 'noch kein Handshake'
+    never: 'noch kein Handshake',
+    down: 'Download',
+    up: 'Upload',
+    since: 'Verbunden',
+    stale: 'veraltet',
+    ago: 'vor {t}'
 };
 
 export default class JbVpn extends BaseWidget {
@@ -36,9 +41,23 @@ export default class JbVpn extends BaseWidget {
         return Math.round(sec / 86400) + ' d';
     }
 
+    bytes(b) {
+        b = Number(b);
+        if (!isFinite(b) || b <= 0) {
+            return '–';
+        }
+        const u = ['B', 'KB', 'MB', 'GB', 'TB'];
+        let i = 0;
+        while (b >= 1000 && i < u.length - 1) {
+            b /= 1000;
+            i++;
+        }
+        return (i === 0 ? Math.round(b) : b.toFixed(b < 10 ? 2 : b < 100 ? 1 : 0)) + ' ' + u[i];
+    }
+
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=3054263987">');
         }
         this.$root = $('<div class="jbw jbw-vpn"><div class="jbw-head"></div><div class="jbw-list"><div class="jbw-empty">…</div></div></div>');
         this.$root.attr('id', 'jbw-' + this.id);
@@ -74,9 +93,12 @@ export default class JbVpn extends BaseWidget {
             const raw = Number(r['latest-handshake']) || 0;
             const ago = age !== null && age !== undefined && age !== '' && isFinite(Number(age)) ? Number(age) : (raw > 0 ? now - raw : -1);
             items.push({
-                type: 'WireGuard', name: r.name || r['public-key'] || '', on: r['peer-status'] === 'online',
+                type: 'WireGuard', name: r.name || String(r['public-key'] || '').slice(0, 12), on: r['peer-status'] === 'online',
                 warn: r['peer-status'] === 'stale',
-                sub: ((r.ifname || r.if) ? (r.ifname || r.if) + ' · ' : '') + (ago >= 0 ? this.tr('handshake', { t: this.ago(ago) }) : this.tr('never')),
+                sub: [r.ifname || r.if, r.endpoint && r.endpoint !== '(none)' ? r.endpoint : '', r['allowed-ips'] && r['allowed-ips'] !== '(none)' ? r['allowed-ips'] : '']
+                    .filter(Boolean).join('  ·  '),
+                rx: r['transfer-rx'], tx: r['transfer-tx'],
+                extra: ['Handshake', ago >= 0 ? this.tr('ago', { t: this.ago(ago) }) : this.tr('never')],
                 link: '/ui/wireguard/diagnostics'
             });
         });
@@ -86,14 +108,19 @@ export default class JbVpn extends BaseWidget {
                 type: 'OpenVPN', name: r.description || r.common_name || r.id || '',
                 on: st === 'connected' || st === 'ok', warn: st !== '' && st !== 'failed' && st !== 'connected' && st !== 'ok',
                 sub: [r.common_name && r.common_name !== r.description ? r.common_name : '', r.real_address, r.virtual_address]
-                    .filter(Boolean).join(' · '),
+                    .filter(Boolean).join('  ·  '),
+                rx: r.bytes_received, tx: r.bytes_sent,
+                extra: [this.tr('since'), Number(r.timestamp) > 0 ? this.tr('ago', { t: this.ago(now - Number(r.timestamp)) }) : '–'],
                 link: '/ui/openvpn/status'
             });
         });
         ((ipsec && ipsec.rows) || []).forEach(r => {
+            const it = Number(r['install-time']);
             items.push({
                 type: 'IPsec', name: r.phase1desc || r.name || '', on: !!r.connected, warn: false,
                 sub: [r['local-addrs'], r['remote-addrs']].filter(Boolean).join(' ⇄ '),
+                rx: r['bytes-in'], tx: r['bytes-out'],
+                extra: [this.tr('since'), r.connected && isFinite(it) && it > 0 ? this.tr('ago', { t: this.ago(it) }) : '–'],
                 link: '/ui/ipsec/sessions'
             });
         });
@@ -105,23 +132,32 @@ export default class JbVpn extends BaseWidget {
             return;
         }
         const groups = {};
+        let rxAll = 0;
+        let txAll = 0;
         items.forEach(i => {
             const g = groups[i.type] || (groups[i.type] = { on: 0, all: 0 });
             g.all++;
             if (i.on) g.on++;
+            rxAll += Number(i.rx) || 0;
+            txAll += Number(i.tx) || 0;
         });
         $head.html(Object.keys(groups).map(k => {
             const g = groups[k];
             const cls = g.on === g.all ? 'ok' : (g.on ? 'warn' : 'bad');
             return `<span class="jbw-chip"><i class="jbw-dot ${cls}"></i>${this.esc(k)} <b>${g.on}/${g.all}</b></span>`;
-        }).join(''));
-        items.sort((a, b) => (b.on - a.on) || a.type.localeCompare(b.type) || a.name.localeCompare(b.name));
-        $box.html(items.slice(0, 30).map(i => {
-            const cls = i.on ? 'ok' : (i.warn ? 'warn' : 'bad');
-            return `<div class="jbw-row"><i class="jbw-dot ${cls}"></i><div class="jbw-main">` +
-                `<a class="jbw-name" href="${i.link}" title="${this.esc(i.name)}">${this.esc(i.name)}<span class="jbw-tag">${i.type}</span></a>` +
-                `<span class="jbw-sub">${this.esc(i.sub)}</span></div>` +
-                `<div class="jbw-side">${this.esc(i.on ? this.tr('online') : this.tr('offline'))}</div></div>`;
-        }).join(''));
+        }).join('') + `<span class="jbw-sum"><i class="jbw-down">▼ ${this.bytes(rxAll)}</i> <i class="jbw-up">▲ ${this.bytes(txAll)}</i></span>`);
+        items.sort((a, b) => (b.on - a.on) || (b.warn - a.warn) || a.type.localeCompare(b.type) || a.name.localeCompare(b.name));
+        $box.html('<div class="jbw-tiles">' + items.slice(0, 30).map(i => {
+            const lvl = i.on ? 'ok' : (i.warn ? 'warn' : 'bad');
+            const state = i.on ? this.tr('online') : (i.warn ? this.tr('stale') : this.tr('offline'));
+            const m = (k, v, c) => `<div${c ? ` class="${c}"` : ''}><small>${this.esc(k)}</small><b>${this.esc(v)}</b></div>`;
+            return `<a class="jbw-tile jbw-t-${lvl}" href="${i.link}">` +
+                `<div class="jbw-tile-top"><i class="jbw-dot ${lvl}"></i>` +
+                `<span class="jbw-name" title="${this.esc(i.name)}">${this.esc(i.name)}</span>` +
+                `<span class="jbw-tag">${i.type}</span><span class="jbw-pill ${lvl}">${this.esc(state)}</span></div>` +
+                (i.sub ? `<span class="jbw-sub" title="${this.esc(i.sub)}">${this.esc(i.sub)}</span>` : '') +
+                '<div class="jbw-metrics">' + m('▼ ' + this.tr('down'), this.bytes(i.rx), 'dn') + m('▲ ' + this.tr('up'), this.bytes(i.tx)) +
+                m(i.extra[0], i.extra[1]) + '</div></a>';
+        }).join('') + '</div>');
     }
 }

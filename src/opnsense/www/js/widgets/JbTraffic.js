@@ -61,7 +61,7 @@ export default class JbTraffic extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=3054263987">');
         }
         this.$root = $('<div class="jbw jbw-traffic"><div class="jbw-head jbw-ifs"></div>' +
             '<div class="jbw-stats"></div><div class="jbw-chart"><div class="jbw-empty">…</div></div>' +
@@ -75,7 +75,14 @@ export default class JbTraffic extends BaseWidget {
         if (el) {
             this.$root = $(el);
         }
-        this.$root.off('click.jbw').on('click.jbw', '[data-if]', (e) => {
+        this.$root.off('.jbw').on('mousemove.jbw', '.jbw-chart', (e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            this.hx = r.width ? Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) : null;
+            this.hover();
+        }).on('mouseleave.jbw', '.jbw-chart', () => {
+            this.hx = null;
+            this.hover();
+        }).on('click.jbw', '[data-if]', (e) => {
             this.sel = e.currentTarget.getAttribute('data-if');
             try {
                 window.localStorage.setItem('jbw-traffic-if', this.sel);
@@ -129,6 +136,29 @@ export default class JbTraffic extends BaseWidget {
         this.render();
     }
 
+    hover() {
+        const v = this.view;
+        const $o = this.$root ? this.$root.find('.jbw-hov') : $();
+        if (!v || this.hx === null || this.hx === undefined || !$o.length) {
+            $o.removeClass('on').empty();
+            return;
+        }
+        const t = v.t0 + this.hx * v.len;
+        let p = v.h[0];
+        v.h.forEach(q => { if (Math.abs(q[0] - t) < Math.abs(p[0] - t)) p = q; });
+        const x = Math.min(100, Math.max(0, (p[0] - v.t0) / v.len * 100));
+        const yi = parseFloat(v.Y(p[1])) / v.H * 100;
+        const yo = parseFloat(v.Y(p[2])) / v.H * 100;
+        const loc = window.jbLocale && window.jbLocale.getLang() === 'de' ? 'de-DE' : undefined;
+        const time = new Date(p[0] * 1000).toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        $o.addClass('on').html(`<i class="jbw-hl" style="left:${x.toFixed(2)}%"></i>` +
+            `<i class="jbw-hp in" style="left:${x.toFixed(2)}%;top:${yi.toFixed(2)}%"></i>` +
+            `<i class="jbw-hp out" style="left:${x.toFixed(2)}%;top:${yo.toFixed(2)}%"></i>` +
+            `<div class="jbw-tip${x > 55 ? ' flip' : ''}" style="left:${x.toFixed(2)}%"><b>${this.esc(time)}</b>` +
+            `<span><i class="jbw-sw in"></i>${this.esc(this.tr('down'))}<em>${this.rate(p[1])}</em></span>` +
+            `<span><i class="jbw-sw out"></i>${this.esc(this.tr('up'))}<em>${this.rate(p[2])}</em></span></div>`);
+    }
+
     pick() {
         const keys = Object.keys(this.names);
         if (this.sel && keys.indexOf(this.sel) !== -1) {
@@ -174,12 +204,15 @@ export default class JbTraffic extends BaseWidget {
         const area = line(1) + ` L${X(h[h.length - 1][0])} ${H} L${X(h[0][0])} ${H} Z`;
         const grid = [0.25, 0.5, 0.75].map(f => `<line x1="0" x2="${W}" y1="${(H - f * (H - 6)).toFixed(1)}" ` +
             `y2="${(H - f * (H - 6)).toFixed(1)}" class="jbw-grid"/>`).join('');
+        this.view = { h: h, t0: t0, len: len, H: H, Y: Y };
         $chart.html(`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${this.esc(this.names[key])}">` +
             `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">` +
             `<stop offset="0" class="jbw-g0"/><stop offset="1" class="jbw-g1"/></linearGradient></defs>` + grid +
             `<path d="${area}" fill="url(#${gid})"/><path d="${line(1)}" class="jbw-l-in"/>` +
             `<path d="${line(2)}" class="jbw-l-out"/></svg>` +
-            `<span class="jbw-scale">${this.rate(top)}</span>`);
+            [0.25, 0.5, 0.75, 1].map(f => `<span class="jbw-yl" style="top:${((H - f * (H - 6)) / H * 100).toFixed(1)}%">` +
+                `${this.rate(top * f)}</span>`).join('') + '<div class="jbw-hov"></div>');
+        this.hover();
         this.$root.find('.jbw-foot').html(`<span>${this.esc(this.tr('span', { n: Math.max(1, Math.round(len / 60)) }))}</span>` +
             `<span>${this.esc(this.tr('peak', { v: this.rate(peak) }))}</span>`);
     }

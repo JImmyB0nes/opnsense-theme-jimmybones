@@ -21,7 +21,7 @@ const DE = {
     abuser: 'Angriffe',
     isp: 'Provider',
     asn: 'ASN',
-    host: 'Hostname',
+    host: 'PTR',
     business: 'Business',
     hosting: 'Hosting',
     education: 'Bildung',

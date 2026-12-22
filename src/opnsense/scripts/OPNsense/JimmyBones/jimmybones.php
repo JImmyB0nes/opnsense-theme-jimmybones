@@ -470,18 +470,40 @@ function jb_ipinfo($ip, $d)
     ];
 }
 
+function jb_ptr($ip)
+{
+    $name = '';
+    $dig = is_executable('/usr/bin/drill') ? '/usr/bin/drill' : '';
+    if ($dig !== '') {
+        $out = [];
+        $to = is_executable('/usr/bin/timeout') ? '/usr/bin/timeout 6 ' : '';
+        exec($to . $dig . ' -x ' . escapeshellarg($ip) . ' 2>/dev/null', $out);
+        foreach ($out as $line) {
+            if (preg_match('/\sIN\s+PTR\s+(\S+)/', $line, $m)) {
+                $name = $m[1];
+                break;
+            }
+        }
+    } else {
+        $res = @gethostbyaddr($ip);
+        $name = is_string($res) && $res !== $ip ? $res : '';
+    }
+    $name = rtrim(trim($name), '.');
+    return preg_match('/^[a-z0-9._-]{1,253}$/i', $name) ? strtolower($name) : '';
+}
+
 function jb_ipcheck($refresh)
 {
     $cache = '/tmp/jimmybones_ipcheck.json';
     if (is_file($cache)) {
         $old = @json_decode((string)@file_get_contents($cache), true);
         $age = time() - (int)@filemtime($cache);
-        if (is_array($old) && ($old['ver'] ?? 0) === 3 && ($age < 60 || (!$refresh && $age < 3600))) {
+        if (is_array($old) && ($old['ver'] ?? 0) === 4 && ($age < 60 || (!$refresh && $age < 3600))) {
             echo json_encode($old, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) . "\n";
             return;
         }
     }
-    $out = ['ver' => 3, 'checked' => time(), 'source' => 'proxycheck.io', 'v4' => null, 'v6' => null];
+    $out = ['ver' => 4, 'checked' => time(), 'source' => 'proxycheck.io', 'v4' => null, 'v6' => null];
     $probe = [
         'v4' => [['https://api.ipify.org?format=json', CURL_IPRESOLVE_V4], ['https://api64.ipify.org?format=json', CURL_IPRESOLVE_V4]],
         'v6' => [['https://api6.ipify.org?format=json', CURL_IPRESOLVE_V6], ['https://api64.ipify.org?format=json', CURL_IPRESOLVE_V6]],
@@ -506,6 +528,10 @@ function jb_ipcheck($refresh)
             $out['note'] = substr((string)($j['message'] ?? ''), 0, 200);
         }
         $out[$k] = jb_ipinfo($ip, $d);
+        $ptr = jb_ptr($ip);
+        if ($ptr !== '') {
+            $out[$k]['host'] = $ptr;
+        }
     }
     @file_put_contents($cache, json_encode($out, JSON_INVALID_UTF8_SUBSTITUTE));
     echo json_encode($out, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) . "\n";

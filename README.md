@@ -39,7 +39,7 @@ settings page, live stats, notifications and more are included. Everything insta
 | 🧩 **Arrange button** | Lines up all dashboard widgets on even columns and closes the gaps with one click. |
 | 🔔 **Alerts bell** | Firmware updates, offline or slow gateways, expiring certificates, nearly full disks and system messages in one place. |
 | 🛡 **Live View tools** | Click an address in the firewall Live View to filter by it, look up its hostname or open a prefilled block or allow rule. |
-| 🧱 **New dashboard widgets** | JB Top Talkers, JB VPN Overview (WireGuard, OpenVPN and IPsec together) and JB Network Devices. |
+| 🧱 **Seven dashboard widgets** | JB Traffic Graph, JB vnStat Traffic, JB Gateways, JB Services, JB Top Talkers, JB VPN Overview and JB Network Devices. |
 | 📱 **Responsive** | Phone and tablet layout with a menu drawer, larger tap targets, swipeable tabs and dashboard overview tiles. |
 
 ## 🖼 Screenshots
@@ -73,7 +73,10 @@ All screenshots are rendered from the real compiled theme CSS on OPNsense 26.7.
     <td width="50%"><img src="screenshots/gateways.png" alt="Gateway history in the WAN pop-up"><br><sub><b>WAN pop-up</b> — latency and packet loss history of every gateway</sub></td>
   </tr>
   <tr>
-    <td colspan="2"><img src="screenshots/widgets.png" alt="New dashboard widgets"><br><sub><b>Dashboard widgets</b> — JB Top Talkers, JB VPN Overview and JB Network Devices</sub></td>
+    <td colspan="2"><img src="screenshots/widgets2.png" alt="JB Traffic Graph, JB vnStat Traffic, JB Gateways and JB Services"><br><sub><b>Dashboard widgets (1.17)</b> — JB Traffic Graph, JB vnStat Traffic, JB Gateways and JB Services</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="screenshots/widgets.png" alt="New dashboard widgets"><br><sub><b>Dashboard widgets (1.16)</b> — JB Top Talkers, JB VPN Overview and JB Network Devices</sub></td>
   </tr>
   <tr>
     <td colspan="2"><img src="screenshots/liveview-tools.png" alt="Live View tools"><br><sub><b>Live View tools</b> — click an address to filter, look up the hostname, copy it or open a prefilled rule</sub></td>
@@ -138,6 +141,11 @@ All screenshots are rendered from the real compiled theme CSS on OPNsense 26.7.
   now with download and upload rate), **JB VPN Overview** (WireGuard peers, OpenVPN and IPsec tunnels with an
   online count per type) and **JB Network Devices** (all devices from the ARP table with hostnames from the DHCP
   leases, vendor and a filter box). They also work with the stock OPNsense theme.
+- **More dashboard widgets (1.17):** **JB Traffic Graph** (live download and upload of any interface over the last
+  five minutes, switchable per interface), **JB vnStat Traffic** (hourly, daily and monthly volume with today, this
+  month and total; needs the os-vnstat plugin), **JB Gateways** (status, latency sparkline and packet loss of every
+  gateway) and **JB Services** (all services with filter, start, stop and restart; stop and restart ask for a second
+  click to confirm).
 - **Theme update check (1.16):** the settings page shows when a newer JimmyBones release is on GitHub, with its
   release notes and a button to the firmware page.
 - **Pending changes:** pages with saved but not yet applied changes are listed in the header until you apply them
@@ -317,7 +325,7 @@ Other parts of the plugin:
 | `src/opnsense/mvc/app/models/OPNsense/JimmyBones/Menu/Menu.php` | Firewall → Rules submenu |
 | `src/opnsense/mvc/app/*/OPNsense/JimmyBones/` | settings page (model, API, form, view) |
 | `src/opnsense/scripts/OPNsense/JimmyBones/jimmybones.php` | writes the logos, `settings.json`, the app manifest and the login status |
-| `src/opnsense/www/js/widgets/Jb*.js`, `Metadata/JimmyBones.xml`, `jb-widgets.css` | dashboard widgets JB Top Talkers, JB VPN Overview and JB Network Devices |
+| `src/opnsense/www/js/widgets/Jb*.js`, `Metadata/JimmyBones.xml`, `jb-widgets.css` | dashboard widgets JB Traffic Graph, JB vnStat Traffic, JB Gateways, JB Services, JB Top Talkers, JB VPN Overview and JB Network Devices |
 
 Rebuild the CSS with Dart Sass **1.x** (`npm i -g sass@^1.90.0` — Dart Sass 2.x is incompatible with the bundled Bootstrap 3 Sass mixins):
 

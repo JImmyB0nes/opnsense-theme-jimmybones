@@ -42,4 +42,79 @@
             <devices>{n} devices</devices>
         </translations>
     </jbdevices>
+    <jbtraffic>
+        <filename>JbTraffic.js</filename>
+        <link>/ui/diagnostics/traffic</link>
+        <endpoints>
+            <endpoint>/api/diagnostics/traffic/*</endpoint>
+        </endpoints>
+        <translations>
+            <title>JB Traffic Graph</title>
+            <error>Traffic data is not available.</error>
+            <wait>Measuring…</wait>
+            <down>Download</down>
+            <up>Upload</up>
+            <peak>peak {v}</peak>
+            <span>last {n} min</span>
+        </translations>
+    </jbtraffic>
+    <jbvnstat>
+        <filename>JbVnstat.js</filename>
+        <link>/ui/vnstat/general</link>
+        <endpoints>
+            <endpoint>/api/vnstat/service/*</endpoint>
+            <endpoint>/api/interfaces/overview/*</endpoint>
+        </endpoints>
+        <translations>
+            <title>JB vnStat Traffic</title>
+            <missing>No vnStat data. Is the os-vnstat plugin installed and enabled?</missing>
+            <nodata>No data for this period yet.</nodata>
+            <hours>24 h</hours>
+            <days>30 days</days>
+            <months>12 months</months>
+            <today>Today</today>
+            <month>This month</month>
+            <total>Total</total>
+            <rx>Received</rx>
+            <tx>Sent</tx>
+        </translations>
+    </jbvnstat>
+    <jbgateways>
+        <filename>JbGateways.js</filename>
+        <link>/ui/routing/configuration</link>
+        <endpoints>
+            <endpoint>/api/routes/gateway/*</endpoint>
+        </endpoints>
+        <translations>
+            <title>JB Gateways</title>
+            <none>No gateways are configured.</none>
+            <error>Gateway status is not available.</error>
+            <online>{n} online</online>
+            <issues>{n} with issues</issues>
+            <offline>{n} offline</offline>
+            <disabled>disabled</disabled>
+            <loss>loss</loss>
+        </translations>
+    </jbgateways>
+    <jbservices>
+        <filename>JbServices.js</filename>
+        <link>/ui/core/service</link>
+        <endpoints>
+            <endpoint>/api/core/service/*</endpoint>
+        </endpoints>
+        <translations>
+            <title>JB Services</title>
+            <search>Filter services…</search>
+            <none>No services found.</none>
+            <error>Service list is not available.</error>
+            <running>{n} running</running>
+            <stopped>{n} stopped</stopped>
+            <all>All</all>
+            <start>Start</start>
+            <stop>Stop</stop>
+            <restart>Restart</restart>
+            <sure>Sure?</sure>
+            <failed>Action failed</failed>
+        </translations>
+    </jbservices>
 </metadata>

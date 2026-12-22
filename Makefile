@@ -1,5 +1,5 @@
 PLUGIN_NAME=		theme-jimmybones
-PLUGIN_VERSION=		1.20.1
+PLUGIN_VERSION=		1.20.2
 PLUGIN_COMMENT=		Modern dark theme in the style of jimmybones.de
 PLUGIN_MAINTAINER=	JimmyBones
 PLUGIN_WWW=		https://github.com/JImmyB0nes/opnsense-theme-jimmybones

@@ -72,7 +72,7 @@ export default class JbFirewall extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=1097580833">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=1096871225">');
         }
         const pick = (k, on) => `<button type="button" class="jbw-chip jbw-pick${on ? ' on' : ''}" data-f="${k}" data-tr="${k}">${this.esc(this.tr(k))}</button>`;
         const tab = (k, on) => `<button type="button" class="jbw-tab${on ? ' on' : ''}" data-t="${k}" data-tr="${k}">${this.esc(this.tr(k))}</button>`;

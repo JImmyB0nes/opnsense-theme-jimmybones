@@ -149,7 +149,8 @@ def worker(server):
             if server:
                 cmd += ['--server', server]
         try:
-            out = subprocess.run(cmd, capture_output=True, text=True, timeout=TIMEOUT)
+            env = dict(os.environ, HOME=DB_DIR)
+            out = subprocess.run(cmd, capture_output=True, text=True, timeout=TIMEOUT, env=env)
             text = out.stdout.strip()
             data = None
             for line in text.splitlines()[::-1]:
@@ -185,15 +186,12 @@ def start(server):
     st = state()
     if st.get('running'):
         return
-    subprocess.Popen(
+    proc = subprocess.Popen(
         [sys.executable, os.path.abspath(__file__), 'worker', server],
         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         start_new_session=True, close_fds=True
     )
-    for _ in range(20):
-        time.sleep(0.1)
-        if state().get('running'):
-            break
+    write_json(STATE, {'running': True, 'pid': proc.pid, 'started': int(time.time())})
 
 
 def status():

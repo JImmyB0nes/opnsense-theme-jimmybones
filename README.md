@@ -174,7 +174,7 @@ All screenshots are rendered from the real compiled theme CSS on OPNsense 26.7.
 - **JB Firewall Map (1.19):** a world map of the firewall. **Live** draws every active connection as an animated
   arc from your own location: green for outbound, orange for inbound, grey for both directions. Countries that also
   show up as blocked in the firewall log get a yellow ring. **Blocked** and **Passed** colour the countries by hits
-  from the last 5,000 log entries. Zoom with the mouse wheel, a double click or the buttons, drag the map, hover a country or arc for details (connections, top
+  from the last 5,000 log entries. Zoom with Ctrl or ⌘ and the mouse wheel, a double click or the buttons, drag the map, hover a country or arc for details (connections, top
   addresses with traffic, ports) and see the top countries below. Lookups run locally on the firewall against the
   OPNsense GeoIP data, so a GeoIP source must be set under **Firewall ▸ Aliases ▸ GeoIP settings**. Your own location comes from
   the public address (also behind a second router).

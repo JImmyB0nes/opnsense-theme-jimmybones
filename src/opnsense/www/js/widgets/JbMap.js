@@ -27,7 +27,8 @@ const DE = {
     unknown: '{n} ohne Land',
     zoomIn: 'Vergrößern',
     zoomOut: 'Verkleinern',
-    reset: 'Ansicht zurücksetzen'
+    reset: 'Ansicht zurücksetzen',
+    wheel: 'Strg + Mausrad zum Zoomen'
 };
 
 const ICON = {
@@ -39,6 +40,8 @@ const ICON = {
 export default class JbMap extends BaseWidget {
     constructor() {
         super();
+        this.timeoutPeriod = 120000;
+        this.retryLimit = 0;
         this.tickTimeout = 30;
         this.data = null;
         this.filter = 'live';
@@ -98,7 +101,7 @@ export default class JbMap extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=1097580833">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=1096871225">');
         }
         const pick = k => `<button type="button" class="jbw-chip jbw-pick${k === this.filter ? ' on' : ''}" data-f="${k}">${k === 'live' ? '<i class="jbw-livedot"></i>' : ''}<span data-tr="${k}">${this.esc(this.tr(k))}</span></button>`;
         const zb = (z, i) => `<button type="button" data-z="${z}" data-tt="${z === 'in' ? 'zoomIn' : z === 'out' ? 'zoomOut' : 'reset'}" title="">${ICON[i]}</button>`;
@@ -142,7 +145,10 @@ export default class JbMap extends BaseWidget {
             })
             .on('wheel.jbw', '.jbw-world > svg', e => {
                 const ev = e.originalEvent;
-                if (ev.deltaY > 0 && this.view.k <= 1) {
+                if (this.view.k <= 1 && (ev.deltaY > 0 || !(ev.ctrlKey || ev.metaKey))) {
+                    if (ev.deltaY < 0) {
+                        this.wheelHint();
+                    }
                     return;
                 }
                 e.preventDefault();
@@ -202,6 +208,17 @@ export default class JbMap extends BaseWidget {
                 this.tip(null);
             });
         this.camera();
+    }
+
+    wheelHint() {
+        const $w = this.$root.find('.jbw-world');
+        let $h = $w.find('.jbw-whint');
+        if (!$h.length) {
+            $h = $('<div class="jbw-whint"></div>').appendTo($w);
+        }
+        $h.text(this.tr('wheel').replace('Strg', /Mac/.test(navigator.platform) ? '⌘' : 'Strg').replace('Ctrl', /Mac/.test(navigator.platform) ? '⌘' : 'Ctrl')).addClass('on');
+        clearTimeout(this.hintT);
+        this.hintT = setTimeout(() => $h.removeClass('on'), 1400);
     }
 
     point(ev, svg) {

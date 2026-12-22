@@ -89,6 +89,7 @@
         <link>/ui/routing/configuration</link>
         <endpoints>
             <endpoint>/api/routes/gateway/*</endpoint>
+            <endpoint>/api/routing/settings/search_gateway</endpoint>
         </endpoints>
         <translations>
             <title>JB Gateways</title>
@@ -99,6 +100,8 @@
             <offline>{n} offline</offline>
             <disabled>disabled</disabled>
             <loss>loss</loss>
+            <active>Active</active>
+            <activeTip>Current default gateway ({p})</activeTip>
         </translations>
     </jbgateways>
     <jbservices>
@@ -126,4 +129,114 @@
             <lockTip>Locked: can only be restarted</lockTip>
         </translations>
     </jbservices>
+    <jbsystem>
+        <filename>JbSystem.js</filename>
+        <link>/ui/diagnostics/systemhealth</link>
+        <endpoints>
+            <endpoint>/api/diagnostics/system/*</endpoint>
+            <endpoint>/api/diagnostics/cpu_usage/*</endpoint>
+            <endpoint>/api/diagnostics/firewall/pf_states</endpoint>
+            <endpoint>/api/core/firmware/status</endpoint>
+        </endpoints>
+        <translations>
+            <title>JB System Overview</title>
+            <cpu>CPU</cpu>
+            <memory>Memory</memory>
+            <disk>Disk</disk>
+            <states>States</states>
+            <uptime>Uptime</uptime>
+            <load>Load</load>
+            <temp>Temperature</temp>
+            <swap>Swap</swap>
+            <mbuf>Mbufs</mbuf>
+            <config>Config changed</config>
+            <upToDate>Up to date</upToDate>
+            <updates>{n} updates</updates>
+            <upgrade>Upgrade available</upgrade>
+            <reboot>reboot required</reboot>
+            <check>Check for updates</check>
+            <noSwap>none</noSwap>
+            <live>live · {n} s</live>
+            <now>now</now>
+            <boot>booted {d}</boot>
+            <arc>ARC {v}</arc>
+            <of>{a} of {b}</of>
+            <error>System data is not available.</error>
+        </translations>
+    </jbsystem>
+    <jbcpu>
+        <filename>JbCpu.js</filename>
+        <link>/ui/diagnostics/systemhealth</link>
+        <endpoints>
+            <endpoint>/api/diagnostics/cpu_usage/*</endpoint>
+            <endpoint>/api/diagnostics/system/system_time</endpoint>
+            <endpoint>/api/diagnostics/system/system_temperature</endpoint>
+        </endpoints>
+        <translations>
+            <title>JB CPU</title>
+            <total>Total</total>
+            <user>User</user>
+            <sys>System</sys>
+            <intr>Interrupts</intr>
+            <nice>Nice</nice>
+            <cores>{c} cores · {t} threads</cores>
+            <load>Load</load>
+            <temp>Temperature</temp>
+            <peak>peak</peak>
+            <avg>Avg</avg>
+            <span>last {n} s</span>
+            <now>now</now>
+            <waiting>Waiting for data…</waiting>
+        </translations>
+    </jbcpu>
+    <jbstates>
+        <filename>JbStates.js</filename>
+        <link>/ui/diagnostics/firewall/states</link>
+        <endpoints>
+            <endpoint>/api/diagnostics/firewall/pf_states</endpoint>
+            <endpoint>/api/diagnostics/firewall/pf_statistics/*</endpoint>
+        </endpoints>
+        <translations>
+            <title>JB Firewall States</title>
+            <of>of {n}</of>
+            <used>used</used>
+            <inserts>New / s</inserts>
+            <removals>Removed / s</removals>
+            <searches>Lookups / s</searches>
+            <peak>Peak</peak>
+            <low>Low</low>
+            <trend>Trend</trend>
+            <span>last {n}</span>
+            <error>State table is not available.</error>
+            <states>States</states>
+            <perMin>{v} / min</perMin>
+        </translations>
+    </jbstates>
+    <jbfirewall>
+        <filename>JbFirewall.js</filename>
+        <link>/ui/diagnostics/firewall/log</link>
+        <endpoints>
+            <endpoint>/api/diagnostics/firewall/stream_log</endpoint>
+            <endpoint>/api/diagnostics/interface/get_interface_names</endpoint>
+        </endpoints>
+        <translations>
+            <title>JB Firewall</title>
+            <blocked>{n} blocked</blocked>
+            <passed>{n} passed</passed>
+            <rate>{n} / min</rate>
+            <all>All</all>
+            <block>Block</block>
+            <pass>Pass</pass>
+            <rules>Rules</rules>
+            <sources>Sources</sources>
+            <live>Live</live>
+            <waiting>Waiting for firewall events…</waiting>
+            <none>No matching events yet.</none>
+            <hits>{n} hits</hits>
+            <openLog>Open in firewall log</openLog>
+            <span>last 5 min</span>
+            <events>Events</events>
+            <noLabel>(no description)</noLabel>
+        </translations>
+    </jbfirewall>
 </metadata>

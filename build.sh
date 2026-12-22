@@ -85,7 +85,7 @@ update_build_id() {
   wdir="$(dirname "$THEMES")/js/widgets"
   if [ -f "$wdir/jb-widgets.css" ]; then
     wid=$(cksum < "$wdir/jb-widgets.css" | cut -d' ' -f1)
-    for f in "$wdir"/Jb*.js; do
+    for f in "$wdir"/Jb*.js "$wdir"/jb-base.js; do
       sed -i.bak "s/jb-widgets\.css?v=[0-9a-z]*/jb-widgets.css?v=$wid/" "$f" && rm -f "$f.bak"
     done
     echo "widgets css $wid"

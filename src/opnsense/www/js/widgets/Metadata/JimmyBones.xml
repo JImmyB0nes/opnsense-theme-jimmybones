@@ -475,4 +475,137 @@
             <legendGap>no data</legendGap>
         </translations>
     </jbinternetoutages>
+    <jbcerts>
+        <filename>JbCerts.js</filename>
+        <link>/ui/trust/cert</link>
+        <endpoints>
+            <endpoint>/api/trust/cert/search</endpoint>
+            <endpoint>/api/trust/ca/search</endpoint>
+        </endpoints>
+        <translations>
+            <title>JB Certificates</title>
+            <allGood>All valid</allGood>
+            <soon>{n} expire soon</soon>
+            <soonOne>1 expires soon</soonOne>
+            <gone>{n} expired</gone>
+            <total>{n} certificates · {c} CA</total>
+            <error>Certificate data is not available.</error>
+            <none>No certificates yet.</none>
+            <open>Open certificates</open>
+            <days>{n} days</days>
+            <day>1 day</day>
+            <years>{n} years</years>
+            <today>today</today>
+            <expired>expired</expired>
+            <until>until {t}</until>
+            <used>in use</used>
+            <ca>CA</ca>
+            <acme>ACME renewal</acme>
+            <acmeOk>renewed {t}</acmeOk>
+            <acmeFail>failed {t}</acmeFail>
+            <acmeWait>pending</acmeWait>
+            <acmeOff>disabled</acmeOff>
+            <more>Show {n} more</more>
+            <less>Show less</less>
+        </translations>
+    </jbcerts>
+    <jbusage>
+        <filename>JbUsage.js</filename>
+        <link>/ui/diagnostics/networkinsight</link>
+        <endpoints>
+            <endpoint>/api/jimmybones/widgets/usage</endpoint>
+        </endpoints>
+        <translations>
+            <title>JB Data Usage</title>
+            <today>Today</today>
+            <week>7 days</week>
+            <month>30 days</month>
+            <down>Download</down>
+            <up>Upload</up>
+            <total>Total</total>
+            <devices>Devices</devices>
+            <error>Usage data is not available.</error>
+            <off>Usage per device needs NetFlow: select LAN and WAN under "Listening interfaces", add the WAN to "NAT interfaces" as well and turn on "Capture local".</off>
+            <setup>Set up NetFlow</setup>
+            <empty>No data in this period yet.</empty>
+            <emptyHint>After turning it on, it takes a few minutes until the first values appear.</emptyHint>
+            <others>{n} more devices</others>
+            <otherOne>1 more device</otherOne>
+            <all>All devices</all>
+            <reset>Clear selection</reset>
+            <nat>Downloads missing? Add the WAN to "NAT interfaces" in NetFlow as well.</nat>
+        </translations>
+    </jbusage>
+    <jbinterfaces>
+        <filename>JbInterfaces.js</filename>
+        <link>/ui/interfaces/overview</link>
+        <endpoints>
+            <endpoint>/api/interfaces/overview/interfaces_info</endpoint>
+            <endpoint>/api/diagnostics/traffic/interface</endpoint>
+        </endpoints>
+        <translations>
+            <title>JB Interfaces</title>
+            <ports>{n} of {t} ports connected</ports>
+            <error>Interface data is not available.</error>
+            <noLink>no link</noLink>
+            <up>active</up>
+            <off>disabled</off>
+            <free>not assigned</free>
+            <errors>Errors</errors>
+            <errorsNew>{n} new errors</errorsNew>
+            <noIp>no IP address</noIp>
+            <speed>Speed</speed>
+            <media>Media</media>
+            <port>Port</port>
+            <used>Assigned to</used>
+            <load>Load</load>
+            <drops>Dropped</drops>
+            <collisions>Collisions</collisions>
+            <vlan>VLAN {n}</vlan>
+            <received>Received</received>
+            <sent>Sent</sent>
+        </translations>
+    </jbinterfaces>
+    <jbthreats>
+        <filename>JbThreats.js</filename>
+        <link>/ui/ids</link>
+        <endpoints>
+            <endpoint>/api/jimmybones/widgets/threats</endpoint>
+        </endpoints>
+        <translations>
+            <title>JB Threats</title>
+            <r24>24 h</r24>
+            <r7>7 d</r7>
+            <quiet>Quiet</quiet>
+            <active>{n} severe alerts</active>
+            <activeOne>1 severe alert</activeOne>
+            <watch>{n} alerts</watch>
+            <watchOne>1 alert</watchOne>
+            <events>Alerts</events>
+            <blocked>Blocked</blocked>
+            <sources>Sources</sources>
+            <bans>Active bans</bans>
+            <severe>Severe</severe>
+            <high>High</high>
+            <medium>Medium</medium>
+            <low>Low</low>
+            <cs>CrowdSec</cs>
+            <hosts>Attackers</hosts>
+            <rules>Signatures</rules>
+            <recent>Latest</recent>
+            <error>Threat data is not available.</error>
+            <none>No source for threats found. Turn on intrusion detection (Suricata) or install the CrowdSec plugin.</none>
+            <setup>Set up intrusion detection</setup>
+            <stopped>Suricata is turned on but not running.</stopped>
+            <csFail>CrowdSec does not answer.</csFail>
+            <partial>Very large log: evaluated from {t}</partial>
+            <calm>No attacks in this period</calm>
+            <calmSub>Watched by {s}</calmSub>
+            <now>now</now>
+            <drop>blocked</drop>
+            <alert>alerted</alert>
+            <outbound>outbound</outbound>
+            <lan>internal</lan>
+        </translations>
+    </jbthreats>
 </metadata>

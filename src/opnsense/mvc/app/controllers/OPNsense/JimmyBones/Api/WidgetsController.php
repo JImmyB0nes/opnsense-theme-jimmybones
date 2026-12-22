@@ -57,4 +57,21 @@ class WidgetsController extends ApiControllerBase
     {
         return $this->monitor('outages');
     }
+
+    private function insight($kind, $arg = '')
+    {
+        $data = json_decode(trim((new Backend())->configdpRun('jimmybones insight', [$kind, $arg])), true);
+        return is_array($data) ? $data : ['error' => 'backend'];
+    }
+
+    public function usageAction()
+    {
+        $range = (string)$this->request->get('range');
+        return $this->insight('usage', in_array($range, ['today', 'week', 'month'], true) ? $range : 'today');
+    }
+
+    public function threatsAction()
+    {
+        return $this->insight('threats');
+    }
 }

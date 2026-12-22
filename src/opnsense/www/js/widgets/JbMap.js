@@ -102,7 +102,7 @@ export default class JbMap extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=4071098420">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=1803752270">');
         }
         const pick = k => `<button type="button" class="jbw-chip jbw-pick${k === this.filter ? ' on' : ''}" data-f="${k}">${k === 'live' ? '<i class="jbw-livedot"></i>' : ''}<span data-tr="${k}">${this.esc(this.tr(k))}</span></button>`;
         const zb = (z, i) => `<button type="button" data-z="${z}" data-tt="${z === 'in' ? 'zoomIn' : z === 'out' ? 'zoomOut' : 'reset'}" title="">${ICON[i]}</button>`;

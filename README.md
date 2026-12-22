@@ -39,7 +39,7 @@ settings page, live stats, notifications and more are included. Everything insta
 | 🧩 **Arrange button** | Lines up all dashboard widgets on even columns and closes the gaps with one click. |
 | 🔔 **Alerts bell** | Firmware updates, offline or slow gateways, expiring certificates, nearly full disks and system messages in one place. |
 | 🛡 **Live View tools** | Click an address in the firewall Live View to filter by it, look up its hostname or open a prefilled block or allow rule. |
-| 🧱 **Eighteen dashboard widgets** | JB Uptime Monitor, JB New Devices, JB Internet Outages, JB Speedtest, JB Firewall Map, JB IP Check, JB Picture, JB System Overview, JB CPU, JB Firewall, JB Firewall States, JB Traffic Graph, JB vnStat Traffic, JB Gateways, JB Services, JB Top Talkers, JB VPN Overview and JB Network Devices. |
+| 🧱 **Twenty-two dashboard widgets** | JB Interfaces, JB Data Usage, JB Threats, JB Certificates, JB Uptime Monitor, JB New Devices, JB Internet Outages, JB Speedtest, JB Firewall Map, JB IP Check, JB Picture, JB System Overview, JB CPU, JB Firewall, JB Firewall States, JB Traffic Graph, JB vnStat Traffic, JB Gateways, JB Services, JB Top Talkers, JB VPN Overview and JB Network Devices. |
 | 📱 **Responsive** | Phone and tablet layout with a menu drawer, larger tap targets, swipeable tabs and dashboard overview tiles. |
 
 ## 🖼 Screenshots
@@ -71,6 +71,9 @@ All screenshots are rendered from the real compiled theme CSS on OPNsense 26.7.
   <tr>
     <td width="50%"><img src="screenshots/alerts.png" alt="Alerts bell"><br><sub><b>Alerts bell</b> — gateways, system messages, expiring certificates and firmware updates in one list</sub></td>
     <td width="50%"><img src="screenshots/gateways.png" alt="Gateway history in the WAN pop-up"><br><sub><b>WAN pop-up</b> — latency and packet loss history of every gateway</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="screenshots/widgets7.png" alt="JB Interfaces, JB Certificates, JB Data Usage and JB Threats"><br><sub><b>Dashboard widgets (1.23)</b> — JB Interfaces, JB Certificates, JB Data Usage and JB Threats</sub></td>
   </tr>
   <tr>
     <td colspan="2"><img src="screenshots/widgets4.png" alt="JB Firewall Map, JB IP Check and JB Picture"><br><sub><b>Dashboard widgets (1.19)</b> — JB Firewall Map with live connections, JB IP Check and JB Picture</sub></td>
@@ -167,6 +170,22 @@ All screenshots are rendered from the real compiled theme CSS on OPNsense 26.7.
   charts show a tooltip under the mouse.
 - **Active gateway (1.18):** JB Gateways marks the gateway that is currently used as default route with an
   "Active" badge per IP version and lists it first, so a failover is visible at a glance.
+- **JB Interfaces (1.23):** the network ports of the firewall drawn like its back panel, with link state and speed as
+  colour (blue 2.5 Gbit/s and more, green 1 Gbit/s, amber slower, grey no link), and below every assigned interface
+  with address, VLAN, live download and upload and a small graph. The hover box shows media, load, totals, errors and
+  drops; new interface errors are reported while the dashboard is open.
+- **JB Data Usage (1.23):** which device used how much today, in the last 7 or the last 30 days. Column chart with hover
+  details, ranking with download, upload and share, and a click on a device shows only its own chart. IPv4 and IPv6
+  addresses of one device are added up when its MAC address is known. Needs NetFlow (**Reporting → NetFlow**): LAN and
+  WAN under *Listening interfaces*, the WAN also under *NAT interfaces*, and *Capture local* turned on. Traffic between
+  internal networks counts as well, and the days of the 7 and 30 day view are UTC days, as NetFlow stores them.
+- **JB Threats (1.23):** alerts of the intrusion detection (Suricata) and of the
+  [CrowdSec](https://www.crowdsec.net) plugin in one place for 24 hours or 7 days: number, blocked, sources and active
+  bans, a chart by severity, and lists of the top attackers with country, the top signatures and the latest alerts.
+  Works with one of the two or both. Countries need the GeoIP data of the firewall aliases.
+- **JB Certificates (1.23):** all certificates and authorities sorted by expiry date with the remaining lifetime as a
+  bar, amber from 30 days and red from 7 days. With the ACME client plugin it also shows when each certificate was last
+  renewed or whether the renewal failed.
 - **JB Uptime Monitor (1.22):** checks up to 20 targets of your choice every minute: devices by ping, services by
   TCP port and web pages by HTTP or HTTPS (a server error 5xx counts as down). Each target shows its state, response
   time and average, availability over 24 hours and 30 days and a 24-hour bar in half-hour steps with details under
@@ -402,8 +421,8 @@ Other parts of the plugin:
 | `src/opnsense/mvc/app/models/OPNsense/JimmyBones/Menu/Menu.php` | Firewall → Rules submenu |
 | `src/opnsense/mvc/app/*/OPNsense/JimmyBones/` | settings page (model, API, form, view) |
 | `src/opnsense/scripts/OPNsense/JimmyBones/jimmybones.php` | writes the logos, `settings.json`, the app manifest and the login status; runs the IP check |
-| `src/opnsense/scripts/OPNsense/JimmyBones/geomap.py`, `speedtest.py`, `monitor.py`, `Api/WidgetsController.php` | country index from the GeoIP aliases, firewall log and pf states for JB Firewall Map; speedtest runner and history; uptime checks, device list and gateway outages, run every minute by cron (data in `/var/db/jimmybones`); API for the widgets |
-| `src/opnsense/www/js/widgets/Jb*.js`, `Metadata/JimmyBones.xml`, `jb-widgets.css` | dashboard widgets JB Uptime Monitor, JB New Devices, JB Internet Outages, JB Speedtest, JB Firewall Map (with `jb-world.js`, Natural Earth, public domain), JB IP Check, JB Picture, JB System Overview, JB CPU, JB Firewall, JB Firewall States, JB Traffic Graph, JB vnStat Traffic, JB Gateways, JB Services, JB Top Talkers, JB VPN Overview and JB Network Devices |
+| `src/opnsense/scripts/OPNsense/JimmyBones/geomap.py`, `speedtest.py`, `monitor.py`, `insight.py`, `Api/WidgetsController.php` | country index from the GeoIP aliases, firewall log and pf states for JB Firewall Map; speedtest runner and history; uptime checks, device list and gateway outages, run every minute by cron (data in `/var/db/jimmybones`); usage per device from the NetFlow database and alerts of Suricata and CrowdSec; API for the widgets |
+| `src/opnsense/www/js/widgets/Jb*.js`, `Metadata/JimmyBones.xml`, `jb-widgets.css` | dashboard widgets JB Interfaces, JB Data Usage, JB Threats, JB Certificates, JB Uptime Monitor, JB New Devices, JB Internet Outages, JB Speedtest, JB Firewall Map (with `jb-world.js`, Natural Earth, public domain), JB IP Check, JB Picture, JB System Overview, JB CPU, JB Firewall, JB Firewall States, JB Traffic Graph, JB vnStat Traffic, JB Gateways, JB Services, JB Top Talkers, JB VPN Overview and JB Network Devices |
 
 Rebuild the CSS with Dart Sass **1.x** (`npm i -g sass@^1.90.0` — Dart Sass 2.x is incompatible with the bundled Bootstrap 3 Sass mixins):
 

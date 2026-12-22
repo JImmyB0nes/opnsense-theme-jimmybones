@@ -40,7 +40,7 @@ export default class JbDevices extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=4071098420">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=1803752270">');
         }
         this.$root = $('<div class="jbw jbw-dev"><div class="jbw-head"></div>' +
             '<input type="search" class="jbw-search" autocomplete="off">' +

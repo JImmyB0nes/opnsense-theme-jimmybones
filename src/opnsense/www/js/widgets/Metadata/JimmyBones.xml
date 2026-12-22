@@ -368,6 +368,7 @@
             <zoomIn>Zoom in</zoomIn>
             <zoomOut>Zoom out</zoomOut>
             <reset>Reset view</reset>
+            <wheel>Ctrl + scroll to zoom</wheel>
         </translations>
     </jbmap>
 </metadata>

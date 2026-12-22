@@ -156,11 +156,13 @@ def collect_flows(idx):
 def public_ip():
     stamp = os.path.join(INDEX_DIR, 'public_ip')
     try:
-        if time.time() - os.path.getmtime(stamp) < 86400:
-            with open(stamp) as fh:
-                addr = public(fh.read().strip())
-            if addr:
-                return addr
+        age = time.time() - os.path.getmtime(stamp)
+        with open(stamp) as fh:
+            raw = fh.read().strip()
+        if age < 86400 and public(raw):
+            return public(raw)
+        if age < 3600 and not raw:
+            return None
     except OSError:
         pass
     try:
@@ -169,14 +171,13 @@ def public_ip():
         with urllib.request.urlopen(req, timeout=6) as resp:
             addr = public(json.loads(resp.read().decode()).get('ip'))
     except (OSError, ValueError, AttributeError):
-        return None
-    if addr:
-        try:
-            os.makedirs(INDEX_DIR, mode=0o700, exist_ok=True)
-            with open(stamp, 'w') as fh:
-                fh.write(str(addr))
-        except OSError:
-            pass
+        addr = None
+    try:
+        os.makedirs(INDEX_DIR, mode=0o700, exist_ok=True)
+        with open(stamp, 'w') as fh:
+            fh.write(str(addr) if addr else '')
+    except OSError:
+        pass
     return addr
 
 

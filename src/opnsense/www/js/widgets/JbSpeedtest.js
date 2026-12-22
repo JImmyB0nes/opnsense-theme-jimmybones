@@ -31,6 +31,8 @@ const INSTALL = 'pkg add "https://install.speedtest.net/app/cli/ookla-speedtest-
 export default class JbSpeedtest extends BaseWidget {
     constructor() {
         super();
+        this.timeoutPeriod = 20000;
+        this.retryLimit = 1;
         this.tickTimeout = 60;
         this.data = null;
         this.busy = false;
@@ -60,7 +62,7 @@ export default class JbSpeedtest extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=1097580833">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=1096871225">');
         }
         this.$root = $('<div class="jbw jbw-spd"><div class="jbw-head"><span class="jbw-sum jbw-when"></span>' +
             '<button type="button" class="jbw-spgo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span></span></button></div>' +
@@ -110,8 +112,10 @@ export default class JbSpeedtest extends BaseWidget {
     }
 
     onWidgetClose() {
+        this.closed = true;
         clearTimeout(this.poll);
         this.poll = null;
+        super.onWidgetClose();
     }
 
     async api(run) {
@@ -144,7 +148,7 @@ export default class JbSpeedtest extends BaseWidget {
             d = null;
         }
         this.busy = false;
-        if (!this.$root) {
+        if (!this.$root || this.closed) {
             return;
         }
         if (!d || typeof d !== 'object') {

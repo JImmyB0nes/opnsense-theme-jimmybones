@@ -29,7 +29,7 @@ export default class JbPicture extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=1097580833">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=1096871225">');
         }
         this.$root = $('<div class="jbw jbw-pic"><div class="jbw-frame"><div class="jbw-empty">…</div></div></div>');
         this.$root.attr('id', 'jbw-' + this.id);
@@ -47,8 +47,17 @@ export default class JbPicture extends BaseWidget {
             }
             const $o = $('<div class="jbw-lightbox"><img alt=""></div>');
             $o.find('img').attr('src', this.src);
-            $o.on('click', () => $o.remove());
-            $(document).one('keydown.jbwpic', e => { if (e.key === 'Escape') { $o.remove(); } });
+            const close = () => {
+                $o.remove();
+                $(document).off('keydown.jbwpic');
+            };
+            $('.jbw-lightbox').remove();
+            $(document).off('keydown.jbwpic').on('keydown.jbwpic', e => {
+                if (e.key === 'Escape') {
+                    close();
+                }
+            });
+            $o.on('click', close);
             $('body').append($o);
         });
     }
@@ -69,7 +78,8 @@ export default class JbPicture extends BaseWidget {
                 `<span>${this.esc(this.tr('none'))}</span><a class="jbw-chip jbw-pick" href="/system_general.php">${this.esc(this.tr('upload'))}</a></div>`);
             return;
         }
-        const src = `data:${d.mime};base64,${d.picture}`;
+        const mime = /^image\/[a-z0-9.+-]+$/i.test(String(d.mime || '')) ? d.mime : 'image/png';
+        const src = `data:${mime};base64,${String(d.picture).replace(/[^A-Za-z0-9+/=]/g, '')}`;
         if (src === this.src) {
             return;
         }

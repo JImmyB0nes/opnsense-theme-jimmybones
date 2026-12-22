@@ -6,7 +6,7 @@
             <endpoint>/api/diagnostics/traffic/*</endpoint>
         </endpoints>
         <translations>
-            <title>Top Talkers</title>
+            <title>JB Top Talkers</title>
             <idle>No traffic right now.</idle>
             <error>Traffic data is not available.</error>
             <hosts>{n} active hosts</hosts>
@@ -20,7 +20,7 @@
             <endpoint>/api/ipsec/sessions/*</endpoint>
         </endpoints>
         <translations>
-            <title>VPN Overview</title>
+            <title>JB VPN Overview</title>
             <none>No VPN tunnels are configured.</none>
             <online>online</online>
             <offline>offline</offline>
@@ -35,7 +35,7 @@
             <endpoint>/api/diagnostics/interface/*</endpoint>
         </endpoints>
         <translations>
-            <title>Network Devices</title>
+            <title>JB Network Devices</title>
             <search>Filter devices…</search>
             <none>No devices found.</none>
             <unknown>Unknown device</unknown>

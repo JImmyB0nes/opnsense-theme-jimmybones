@@ -1,5 +1,5 @@
 const DE = {
-    title: 'Top-Talker',
+    title: 'JB Top-Talker',
     idle: 'Gerade kein Verkehr.',
     error: 'Verkehrsdaten sind nicht verfügbar.',
     hosts: '{n} aktive Hosts'
@@ -44,7 +44,16 @@ export default class JbTopTalkers extends BaseWidget {
         }
         this.$root = $('<div class="jbw jbw-top"><div class="jbw-head"><span class="jbw-sum"></span></div>' +
             '<div class="jbw-list"><div class="jbw-empty">…</div></div></div>');
+        this.$root.attr('id', 'jbw-' + this.id);
         return this.$root;
+    }
+
+    async onMarkupRendered() {
+        const id = 'jbw-' + this.id;
+        const el = document.getElementById(id);
+        if (el) {
+            this.$root = $(el);
+        }
     }
 
     async onWidgetTick() {

@@ -103,7 +103,7 @@ export default class JbSystem extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=4219909307">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=2948305263">');
         }
         const ic = p => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
         this.$root = $('<div class="jbw jbw-sys">' +

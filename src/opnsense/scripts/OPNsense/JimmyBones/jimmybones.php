@@ -431,10 +431,19 @@ function jb_score($v)
 function jb_ipinfo($d)
 {
     $asn = is_array($d['asn'] ?? null) ? $d['asn'] : [];
-    $co = is_array($d['company'] ?? null) ? $d['company'] : [];
-    $loc = is_array($d['location'] ?? null) ? $d['location'] : [];
+    if (is_string($d['asn'] ?? null) && preg_match('/^AS(\d+)\s*(.*)$/i', trim($d['asn']), $am)) {
+        $asn = ['asn' => (int)$am[1], 'org' => $am[2]];
+    }
+    $co = is_array($d['company'] ?? null) ? $d['company'] : (is_string($d['company'] ?? null) ? ['name' => $d['company']] : []);
+    $loc = is_array($d['location'] ?? null) ? $d['location'] : [
+        'country' => $d['country'] ?? '',
+        'country_code' => $d['country_code'] ?? '',
+        'state' => $d['region'] ?? '',
+        'city' => $d['city'] ?? '',
+        'timezone' => $d['timezone'] ?? '',
+    ];
     $flag = function ($k) use ($d) {
-        return !empty($d[$k]);
+        return array_key_exists($k, $d) ? !empty($d[$k]) : null;
     };
     $score = jb_score($co['abuser_score'] ?? ($asn['abuser_score'] ?? ''));
     $label = preg_match('/\(([^)]+)\)/', (string)($co['abuser_score'] ?? ($asn['abuser_score'] ?? '')), $m) ? $m[1] : '';
@@ -444,6 +453,7 @@ function jb_ipinfo($d)
     };
     return [
         'ip' => $str($d['ip'] ?? '', 64),
+        'host' => $str($d['hostname'] ?? '', 128),
         'vpn' => $flag('is_vpn'),
         'proxy' => $flag('is_proxy'),
         'tor' => $flag('is_tor'),
@@ -471,18 +481,33 @@ function jb_ipcheck($refresh)
     if (is_file($cache)) {
         $old = @json_decode((string)@file_get_contents($cache), true);
         $age = time() - (int)@filemtime($cache);
-        if (is_array($old) && ($age < 60 || (!$refresh && $age < 1800))) {
+        if (is_array($old) && ($old['ver'] ?? 0) === 2 && ($age < 60 || (!$refresh && $age < 1800))) {
             echo json_encode($old, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) . "\n";
             return;
         }
     }
-    $out = ['checked' => time(), 'v4' => null, 'v6' => null];
-    foreach (['v4' => CURL_IPRESOLVE_V4, 'v6' => CURL_IPRESOLVE_V6] as $k => $res) {
-        $body = jb_fetch_ip('https://api.ipapi.is/', $res);
-        $d = $body !== null ? @json_decode($body, true) : null;
-        if (is_array($d) && !empty($d['ip'])) {
-            $out[$k] = jb_ipinfo($d);
+    $out = ['ver' => 2, 'checked' => time(), 'v4' => null, 'v6' => null];
+    $probe = [
+        'v4' => [['https://api.ipify.org?format=json', CURL_IPRESOLVE_V4], ['https://api.ipapi.is/', CURL_IPRESOLVE_V4]],
+        'v6' => [['https://api6.ipify.org?format=json', CURL_IPRESOLVE_V6], ['https://api64.ipify.org?format=json', CURL_IPRESOLVE_V6]],
+    ];
+    foreach ($probe as $k => $urls) {
+        $ip = '';
+        foreach ($urls as $u) {
+            $body = jb_fetch_ip($u[0], $u[1]);
+            $j = $body !== null ? @json_decode($body, true) : null;
+            $cand = is_array($j) ? trim((string)($j['ip'] ?? '')) : '';
+            if (filter_var($cand, FILTER_VALIDATE_IP, $k === 'v4' ? FILTER_FLAG_IPV4 : FILTER_FLAG_IPV6)) {
+                $ip = $cand;
+                break;
+            }
         }
+        if ($ip === '') {
+            continue;
+        }
+        $body = jb_fetch_ip('https://api.ipapi.is/?q=' . rawurlencode($ip), CURL_IPRESOLVE_WHATEVER);
+        $d = $body !== null ? @json_decode($body, true) : null;
+        $out[$k] = is_array($d) && !empty($d['ip']) ? jb_ipinfo($d) : jb_ipinfo(['ip' => $ip]);
     }
     @file_put_contents($cache, json_encode($out, JSON_INVALID_UTF8_SUBSTITUTE));
     echo json_encode($out, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) . "\n";

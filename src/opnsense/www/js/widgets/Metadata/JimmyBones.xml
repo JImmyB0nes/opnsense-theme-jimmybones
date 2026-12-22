@@ -281,6 +281,8 @@
             <datacenter>Data center</datacenter>
             <abuser>Abuse</abuser>
             <isp>ISP</isp>
+            <asn>ASN</asn>
+            <host>Hostname</host>
             <business>Business</business>
             <hosting>Hosting</hosting>
             <education>Education</education>

@@ -327,7 +327,9 @@ a.jbw-row { color: inherit; text-decoration: none; }
 .jbw-world.live { --t: var(--jbw-ac); }
 .jbw-world > svg { display: block; width: 100%; height: auto; touch-action: none; }
 .jbw-world.zoomed > svg { cursor: grab; }
-.jbw-world.zoomed > svg:active { cursor: grabbing; }
+.jbw-world.zoomed > svg:active, .jbw-world.dragging > svg { cursor: grabbing; }
+.jbw-world > svg { user-select: none; -webkit-user-select: none; }
+.jbw-world.dragging .jbw-mtip { display: none; }
 .jbw-land path, .jbw-arc path, .jbw-pin circle, .jbw-home * { vector-effect: non-scaling-stroke; }
 .jbw-arc { cursor: pointer; }
 .jbw-arc path { fill: none; stroke-linecap: round; }

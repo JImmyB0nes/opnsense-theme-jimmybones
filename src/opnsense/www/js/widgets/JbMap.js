@@ -98,7 +98,7 @@ export default class JbMap extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=4219909307">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=2948305263">');
         }
         const pick = k => `<button type="button" class="jbw-chip jbw-pick${k === this.filter ? ' on' : ''}" data-f="${k}">${k === 'live' ? '<i class="jbw-livedot"></i>' : ''}<span data-tr="${k}">${this.esc(this.tr(k))}</span></button>`;
         const zb = (z, i) => `<button type="button" data-z="${z}" data-tt="${z === 'in' ? 'zoomIn' : z === 'out' ? 'zoomOut' : 'reset'}" title="">${ICON[i]}</button>`;
@@ -137,7 +137,32 @@ export default class JbMap extends BaseWidget {
                 }
                 this.camera();
             })
+            .on('mousedown.jbw touchstart.jbw', '.jbw-world > svg', e => {
+                e.stopPropagation();
+            })
+            .on('wheel.jbw', '.jbw-world > svg', e => {
+                const ev = e.originalEvent;
+                if (ev.deltaY > 0 && this.view.k <= 1) {
+                    return;
+                }
+                e.preventDefault();
+                e.stopPropagation();
+                const p = this.point(ev, e.currentTarget);
+                this.zoom(ev.deltaY < 0 ? 1.25 : 1 / 1.25, p[0], p[1]);
+                this.camera();
+            })
+            .on('dblclick.jbw', '.jbw-world > svg', e => {
+                e.preventDefault();
+                const p = this.point(e.originalEvent, e.currentTarget);
+                this.zoom(e.shiftKey ? 1 / 1.8 : 1.8, p[0], p[1]);
+                this.camera();
+            })
             .on('pointerdown.jbw', '.jbw-world > svg', e => {
+                e.stopPropagation();
+                if (e.button !== undefined && e.button !== 0) {
+                    return;
+                }
+                e.preventDefault();
                 if (this.view.k <= 1) {
                     return;
                 }
@@ -152,11 +177,18 @@ export default class JbMap extends BaseWidget {
                 const dx = (e.clientX - this.drag.x) * this.drag.s;
                 const dy = (e.clientY - this.drag.y) * this.drag.s;
                 this.drag.moved = this.drag.moved || Math.abs(dx) + Math.abs(dy) > 3;
+                if (this.drag.moved) {
+                    this.$root.find('.jbw-world').addClass('dragging');
+                    this.tip(null);
+                }
                 this.view.x = this.drag.vx + dx;
                 this.view.y = this.drag.vy + dy;
                 this.camera();
             })
-            .on('pointerup.jbw pointercancel.jbw', '.jbw-world > svg', () => { this.drag = null; })
+            .on('pointerup.jbw pointercancel.jbw', '.jbw-world > svg', () => {
+                this.drag = null;
+                this.$root.find('.jbw-world').removeClass('dragging');
+            })
             .on('mousemove.jbw', '.jbw-land path, .jbw-mrow, .jbw-arc', e => {
                 if (this.drag && this.drag.moved) {
                     return;
@@ -170,6 +202,11 @@ export default class JbMap extends BaseWidget {
                 this.tip(null);
             });
         this.camera();
+    }
+
+    point(ev, svg) {
+        const r = svg.getBoundingClientRect();
+        return [(ev.clientX - r.left) / r.width * W, (ev.clientY - r.top) / r.height * H];
     }
 
     zoom(f, cx, cy) {

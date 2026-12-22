@@ -164,19 +164,21 @@ All screenshots are rendered from the real compiled theme CSS on OPNsense 26.7.
 - **JB Firewall Map (1.19):** a world map of the firewall. **Live** draws every active connection as an animated
   arc from your own location: green for outbound, orange for inbound, grey for both directions. Countries that also
   show up as blocked in the firewall log get a yellow ring. **Blocked** and **Passed** colour the countries by hits
-  from the last 5,000 log entries. Zoom in, drag the map, hover a country or arc for details (connections, top
+  from the last 5,000 log entries. Zoom with the mouse wheel, a double click or the buttons, drag the map, hover a country or arc for details (connections, top
   addresses with traffic, ports) and see the top countries below. Lookups run locally on the firewall against the
-  OPNsense GeoIP data, so a GeoIP source must be set under **Firewall ▸ Aliases ▸ GeoIP settings**.
+  OPNsense GeoIP data, so a GeoIP source must be set under **Firewall ▸ Aliases ▸ GeoIP settings**. Your own location comes from
+  the public address (also behind a second router).
 - **Settings tabs (1.19):** the settings page is split into the tabs Colours, Header and menu, Pages and tables,
   Login and app, and Logo and icon. The last tab stays selected, and a tab with an invalid field is marked and opened
   on save.
 - **Chart fixes (1.19):** the charts of JB System Overview, JB CPU and JB Firewall States show a time axis and their
   tooltip again, JB Gateways shows time, RTT and loss when hovering the latency trend, and JB Firewall States shows
   new and removed states per second again.
-- **JB IP Check (1.19):** your public IPv4 and IPv6 address (click to copy) with location, provider and ASN,
-  network, connection type, a risk score and VPN, proxy, Tor, data center and abuse flags. The firewall asks
+- **JB IP Check (1.19):** your public IPv4 and IPv6 address (click to copy) with location, provider, ASN and
+  hostname. The firewall finds its addresses with [ipify](https://www.ipify.org) and looks them up at
   [ipapi.is](https://ipapi.is) at most every 30 minutes (or when you press reload); the browser makes no external
-  calls.
+  calls. A risk score and VPN, proxy, Tor, data center and abuse flags are shown when the service returns them; its
+  free tier currently does not.
 - **JB Picture (1.19):** the dashboard picture from **System ▸ Settings ▸ General** with a blurred backdrop and a
   full-size view on click.
 - **Widget cards (1.17.1):** gateways and VPN tunnels are shown as cards with status pill, key figures (RTT, RTTd,

@@ -32,6 +32,7 @@ export default class JbSystem extends BaseWidget {
         this.tickTimeout = 5;
         this.ticks = 0;
         this.cpu = [];
+        this.cpuT = [];
         this.threads = 0;
         this.hoverI = null;
     }
@@ -102,7 +103,7 @@ export default class JbSystem extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=4098172877">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=4219909307">');
         }
         const ic = p => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
         this.$root = $('<div class="jbw jbw-sys">' +
@@ -111,7 +112,9 @@ export default class JbSystem extends BaseWidget {
             '<div class="jbw-gauges">' + ['cpu', 'memory', 'disk', 'states'].map(k => this.gauge(k)).join('') + '</div>' +
             '<div class="jbw-cpubox"><div class="jbw-cpuhead"><span class="jbw-cputype"></span><span class="jbw-cpulive"></span></div>' +
             '<div class="jbw-cpuchart"><svg viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true">' +
-            '<path class="a" d=""/><path class="l" d=""/></svg><div class="jbw-hov"></div></div></div>' +
+            '<g class="jbw-grid"><line x1="0" x2="300" y1="31" y2="31"/></g><path class="a" d=""/><path class="l" d=""/></svg>' +
+            '<span class="jbw-yl" style="top:51.7%">50 %</span><span class="jbw-yl" style="top:6.7%">100 %</span>' +
+            '<div class="jbw-hov"></div></div><div class="jbw-xax"></div></div>' +
             '<div class="jbw-facts">' +
             this.fact('uptime', ic('M12 7v5l3 2M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18')) +
             this.fact('load', ic('M4 19h16M7 16V11M12 16V6M17 16v-3')) +
@@ -169,8 +172,10 @@ export default class JbSystem extends BaseWidget {
                 return;
             }
             this.cpu.push(Math.max(0, Math.min(100, v)));
+            this.cpuT.push(Date.now());
             if (this.cpu.length > 90) {
                 this.cpu.shift();
+                this.cpuT.shift();
             }
             this.drawCpu();
         });
@@ -213,6 +218,7 @@ export default class JbSystem extends BaseWidget {
         $svg.find('.l').attr('d', line);
         $svg.find('.a').attr('d', line + ` L${W} ${H} L0 ${H} Z`);
         this.$root.find('.jbw-cpuchart').attr('class', 'jbw-cpuchart ' + this.level(avg, 65, 85));
+        this.$root.find('.jbw-cpubox .jbw-xax').html(this.xaxis(this.cpuT));
         this.hover();
     }
 
@@ -220,17 +226,33 @@ export default class JbSystem extends BaseWidget {
         const $hov = this.$root.find('.jbw-cpuchart .jbw-hov');
         const n = this.cpu.length;
         if (this.hoverI === null || n < 2) {
-            $hov.empty();
+            $hov.removeClass('on').empty();
             return;
         }
         const i = Math.max(0, Math.min(n - 1, n - 1 + this.hoverI));
         const v = this.cpu[i];
         const x = i / (n - 1) * 100;
         const y = (58 - v / 100 * 54) / 60 * 100;
-        const ago = n - 1 - i;
-        $hov.html(`<i class="jbw-hl" style="left:${x}%"></i><i class="jbw-hp in" style="left:${x}%;top:${y}%"></i>` +
-            `<div class="jbw-tip${x > 55 ? ' flip' : ''}" style="left:${x}%"><b>${this.esc(ago ? '−' + ago + ' s' : this.tr('now'))}</b>` +
+        $hov.addClass('on').html(`<i class="jbw-hl" style="left:${x}%"></i><i class="jbw-hp in" style="left:${x}%;top:${y}%"></i>` +
+            `<div class="jbw-tip${x > 55 ? ' flip' : ''}" style="left:${x}%"><b>${this.esc(new Date(this.cpuT[i] || Date.now()).toLocaleTimeString(window.jbLocale && window.jbLocale.getLang() === 'de' ? 'de-DE' : undefined))}</b>` +
             `<span><i class="jbw-sw"></i>${this.esc(this.tr('cpu'))}<em>${v.toFixed(0)} %</em></span></div>`);
+    }
+
+    ago(ms) {
+        const s = Math.round(ms / 1000);
+        if (s <= 0) {
+            return this.tr('now');
+        }
+        return s < 120 ? '−' + s + ' s' : '−' + Math.round(s / 60) + ' min';
+    }
+
+    xaxis(ts) {
+        const n = ts.length;
+        if (n < 2) {
+            return '';
+        }
+        const last = ts[n - 1];
+        return [ts[0], ts[Math.floor((n - 1) / 2)], last].map(t => `<span>${this.esc(this.ago(last - t))}</span>`).join('');
     }
 
     async get(url) {

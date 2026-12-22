@@ -403,9 +403,96 @@ function jb_release()
     echo json_encode($out, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) . "\n";
 }
 
+function jb_fetch_ip($url, $resolve)
+{
+    if (!function_exists('curl_init')) {
+        return null;
+    }
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 5,
+        CURLOPT_TIMEOUT => 10,
+        CURLOPT_USERAGENT => 'os-theme-jimmybones',
+        CURLOPT_IPRESOLVE => $resolve,
+        CURLOPT_HTTPHEADER => ['Accept: application/json'],
+    ]);
+    $body = curl_exec($ch);
+    $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    return ($body !== false && $code === 200) ? $body : null;
+}
+
+function jb_score($v)
+{
+    return preg_match('/^\s*([0-9.]+)/', (string)$v, $m) ? (float)$m[1] : null;
+}
+
+function jb_ipinfo($d)
+{
+    $asn = is_array($d['asn'] ?? null) ? $d['asn'] : [];
+    $co = is_array($d['company'] ?? null) ? $d['company'] : [];
+    $loc = is_array($d['location'] ?? null) ? $d['location'] : [];
+    $flag = function ($k) use ($d) {
+        return !empty($d[$k]);
+    };
+    $score = jb_score($co['abuser_score'] ?? ($asn['abuser_score'] ?? ''));
+    $label = preg_match('/\(([^)]+)\)/', (string)($co['abuser_score'] ?? ($asn['abuser_score'] ?? '')), $m) ? $m[1] : '';
+    $str = function ($v, $n = 120) {
+        $v = trim((string)$v);
+        return function_exists('mb_substr') ? mb_substr($v, 0, $n, 'UTF-8') : substr($v, 0, $n);
+    };
+    return [
+        'ip' => $str($d['ip'] ?? '', 64),
+        'vpn' => $flag('is_vpn'),
+        'proxy' => $flag('is_proxy'),
+        'tor' => $flag('is_tor'),
+        'datacenter' => $flag('is_datacenter'),
+        'abuser' => $flag('is_abuser'),
+        'mobile' => $flag('is_mobile'),
+        'score' => $score,
+        'risk' => $str($label, 32),
+        'asn' => isset($asn['asn']) ? (int)$asn['asn'] : null,
+        'org' => $str($asn['org'] ?? ($co['name'] ?? '')),
+        'company' => $str($co['name'] ?? ''),
+        'type' => $str($co['type'] ?? ($asn['type'] ?? ''), 32),
+        'route' => $str($asn['route'] ?? '', 64),
+        'country' => $str($loc['country'] ?? ''),
+        'cc' => strtoupper($str($loc['country_code'] ?? '', 2)),
+        'state' => $str($loc['state'] ?? ''),
+        'city' => $str($loc['city'] ?? ''),
+        'tz' => $str($loc['timezone'] ?? '', 64),
+    ];
+}
+
+function jb_ipcheck($refresh)
+{
+    $cache = '/tmp/jimmybones_ipcheck.json';
+    if (is_file($cache)) {
+        $old = @json_decode((string)@file_get_contents($cache), true);
+        $age = time() - (int)@filemtime($cache);
+        if (is_array($old) && ($age < 60 || (!$refresh && $age < 1800))) {
+            echo json_encode($old, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) . "\n";
+            return;
+        }
+    }
+    $out = ['checked' => time(), 'v4' => null, 'v6' => null];
+    foreach (['v4' => CURL_IPRESOLVE_V4, 'v6' => CURL_IPRESOLVE_V6] as $k => $res) {
+        $body = jb_fetch_ip('https://api.ipapi.is/', $res);
+        $d = $body !== null ? @json_decode($body, true) : null;
+        if (is_array($d) && !empty($d['ip'])) {
+            $out[$k] = jb_ipinfo($d);
+        }
+    }
+    @file_put_contents($cache, json_encode($out, JSON_INVALID_UTF8_SUBSTITUTE));
+    echo json_encode($out, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) . "\n";
+}
+
 $action = $argv[1] ?? 'apply';
 if ($action === 'release') {
     jb_release();
+} elseif ($action === 'ipcheck') {
+    jb_ipcheck(($argv[2] ?? '') === 'refresh');
 } elseif ($action === 'status') {
     if (is_dir(JB_DIR)) {
         jb_status();

@@ -202,6 +202,7 @@
             <used>used</used>
             <inserts>New / s</inserts>
             <removals>Removed / s</removals>
+            <now>now</now>
             <searches>Lookups / s</searches>
             <peak>Peak</peak>
             <low>Low</low>
@@ -239,4 +240,89 @@
             <noLabel>(no description)</noLabel>
         </translations>
     </jbfirewall>
+    <jbpicture>
+        <filename>JbPicture.js</filename>
+        <link>/system_general.php</link>
+        <endpoints>
+            <endpoint>/api/core/dashboard/picture</endpoint>
+        </endpoints>
+        <translations>
+            <title>JB Picture</title>
+            <none>No picture uploaded yet.</none>
+            <upload>Upload picture</upload>
+            <open>Open full size</open>
+        </translations>
+    </jbpicture>
+    <jbipcheck>
+        <filename>JbIpCheck.js</filename>
+        <link>/ui/interfaces/overview</link>
+        <endpoints>
+            <endpoint>/api/jimmybones/widgets/ipcheck</endpoint>
+        </endpoints>
+        <translations>
+            <title>JB IP Check</title>
+            <checked>Checked {t}</checked>
+            <refresh>Check again</refresh>
+            <error>IP check is not available.</error>
+            <noV6>No IPv6 connectivity</noV6>
+            <noV4>No IPv4 connectivity</noV4>
+            <risk>Risk</risk>
+            <provider>Provider</provider>
+            <network>Network</network>
+            <location>Location</location>
+            <type>Type</type>
+            <clean>Clean</clean>
+            <flagged>Flagged</flagged>
+            <copied>Copied</copied>
+            <copy>Click to copy</copy>
+            <vpn>VPN</vpn>
+            <proxy>Proxy</proxy>
+            <tor>Tor</tor>
+            <datacenter>Data center</datacenter>
+            <abuser>Abuse</abuser>
+            <isp>ISP</isp>
+            <business>Business</business>
+            <hosting>Hosting</hosting>
+            <education>Education</education>
+            <government>Government</government>
+            <banking>Banking</banking>
+            <mobile>Mobile</mobile>
+        </translations>
+    </jbipcheck>
+    <jbmap>
+        <filename>JbMap.js</filename>
+        <link>/ui/diagnostics/firewall/log</link>
+        <endpoints>
+            <endpoint>/api/jimmybones/widgets/geomap</endpoint>
+        </endpoints>
+        <translations>
+            <title>JB Firewall Map</title>
+            <live>Live</live>
+            <all>All</all>
+            <block>Blocked</block>
+            <pass>Passed</pass>
+            <out>Outbound</out>
+            <in>Inbound</in>
+            <both>Both directions</both>
+            <flagged>Also blocked</flagged>
+            <home>Your location</home>
+            <countries>{n} countries</countries>
+            <events>{n} events</events>
+            <flows>{n} connections</flows>
+            <hosts>{n} hosts</hosts>
+            <ports>Ports</ports>
+            <top>Top countries</top>
+            <span>Last {n} log entries · {t}</span>
+            <liveFoot>{n} active connections · {f} flagged · {t}</liveFoot>
+            <noGeo>The map needs GeoIP data. Add a source under Firewall → Aliases → GeoIP settings.</noGeo>
+            <geoLink>Set up GeoIP</geoLink>
+            <empty>No public addresses in the firewall log yet.</empty>
+            <noFlows>No connections to the internet right now.</noFlows>
+            <error>Map data is not available.</error>
+            <unknown>{n} without country</unknown>
+            <zoomIn>Zoom in</zoomIn>
+            <zoomOut>Zoom out</zoomOut>
+            <reset>Reset view</reset>
+        </translations>
+    </jbmap>
 </metadata>

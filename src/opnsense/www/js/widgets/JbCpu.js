@@ -57,13 +57,13 @@ export default class JbCpu extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=4098172877">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=4219909307">');
         }
         this.$root = $('<div class="jbw jbw-cpu">' +
             '<div class="jbw-cpu-top"><div class="jbw-cpu-big"><b>–</b><small data-tr="total">' + this.esc(this.tr('total')) + '</small></div>' +
             '<div class="jbw-cpu-id"><span class="jbw-name jbw-model">…</span><span class="jbw-sub jbw-cores"></span></div></div>' +
             '<div class="jbw-split"></div>' +
-            '<div class="jbw-chart jbw-cpuc"><div class="jbw-empty">' + this.esc(this.tr('waiting')) + '</div></div>' +
+            '<div class="jbw-chart jbw-cpuc"><div class="jbw-empty">' + this.esc(this.tr('waiting')) + '</div></div><div class="jbw-xax"></div>' +
             '<div class="jbw-foot"><span class="jbw-span"></span><span class="jbw-pk"></span></div>' +
             '<div class="jbw-metrics jbw-cpum">' +
             `<div data-m="load"><small data-tr="load">${this.esc(this.tr('load'))}</small><b>–</b></div>` +
@@ -169,6 +169,7 @@ export default class JbCpu extends BaseWidget {
             stack.join('') + `<path class="jbw-tl" d="${line}"/></svg>` +
             [50, 100].map(g => `<span class="jbw-yl" style="top:${(100 - g) * 0.96}%">${g} %</span>`).join('') +
             '<div class="jbw-hov"></div>');
+        this.$root.find('.jbw-xax').html(this.xaxis(h.map(x => x.t)));
         this.hover();
     }
 
@@ -176,7 +177,7 @@ export default class JbCpu extends BaseWidget {
         const $hov = this.$root.find('.jbw-cpuc .jbw-hov');
         const n = this.h.length;
         if (this.hoverI === null || n < 2) {
-            $hov.empty();
+            $hov.removeClass('on').empty();
             return;
         }
         const i = Math.max(0, Math.min(n - 1, n - 1 + this.hoverI));
@@ -185,11 +186,28 @@ export default class JbCpu extends BaseWidget {
         const y = (119 - Math.min(100, s.total) / 100 * 116) / 120 * 100;
         const de = window.jbLocale && window.jbLocale.getLang() === 'de';
         const t = new Date(s.t).toLocaleTimeString(de ? 'de-DE' : undefined);
-        $hov.html(`<i class="jbw-hl" style="left:${x}%"></i><i class="jbw-hp in" style="left:${x}%;top:${y}%"></i>` +
+        $hov.addClass('on').html(`<i class="jbw-hl" style="left:${x}%"></i><i class="jbw-hp in" style="left:${x}%;top:${y}%"></i>` +
             `<div class="jbw-tip${x > 55 ? ' flip' : ''}" style="left:${x}%"><b>${this.esc(t)}</b>` +
             `<span>${this.esc(this.tr('total'))}<em>${s.total.toFixed(0)} %</em></span>` +
             ['user', 'sys', 'intr'].map(k => `<span class="jbw-sp-${k}"><i class="jbw-sw"></i>${this.esc(this.tr(k))}<em>${s[k].toFixed(0)} %</em></span>`).join('') +
             '</div>');
+    }
+
+    ago(ms) {
+        const s = Math.round(ms / 1000);
+        if (s <= 0) {
+            return this.tr('now');
+        }
+        return s < 120 ? '−' + s + ' s' : '−' + Math.round(s / 60) + ' min';
+    }
+
+    xaxis(ts) {
+        const n = ts.length;
+        if (n < 2) {
+            return '';
+        }
+        const last = ts[n - 1];
+        return [ts[0], ts[Math.floor((n - 1) / 2)], last].map(t => `<span>${this.esc(this.ago(last - t))}</span>`).join('');
     }
 
     async onWidgetTick() {

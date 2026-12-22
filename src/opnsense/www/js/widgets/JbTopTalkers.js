@@ -35,7 +35,7 @@ export default class JbTopTalkers extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=3267772964">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=2714182963">');
         }
         this.$root = $('<div class="jbw jbw-top"><div class="jbw-head"><span class="jbw-sum"></span></div>' +
             '<div class="jbw-list"><div class="jbw-empty">…</div></div></div>');

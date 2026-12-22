@@ -8,6 +8,7 @@ const DE = {
     noV6: 'Keine IPv6-Verbindung',
     noV4: 'Keine IPv4-Verbindung',
     v6off: 'IPv6-Prüfung ist in den Einstellungen ausgeschaltet',
+    note: 'proxycheck.io: {m}',
     risk: 'Risiko',
     provider: 'Provider',
     network: 'Netz',
@@ -69,7 +70,7 @@ export default class JbIpCheck extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=3267772964">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=2714182963">');
         }
         this.$root = $('<div class="jbw jbw-ipc"><div class="jbw-head"><span class="jbw-sum jbw-when"></span>' +
             '<button type="button" class="jbw-act jbw-reload"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button></div>' +
@@ -210,5 +211,9 @@ export default class JbIpCheck extends BaseWidget {
         this.$root.find('.jbw-when').text(t ? this.tr('checked', { t: t }) : '');
         this.$root.find('.jbw-ipgrid').html(this.card('IPv4', d.v4) + this.card('IPv6', d.v6));
         this.$root.find('.jbw-ipsrc').text(d.source ? this.tr('source', { s: d.source }) : '').attr('title', d.note || '');
+        this.$root.find('.jbw-ipnote').remove();
+        if (d.note) {
+            this.$root.find('.jbw-ipgrid').before($('<div class="jbw-ipnote"></div>').text(this.tr('note', { m: d.note })));
+        }
     }
 }

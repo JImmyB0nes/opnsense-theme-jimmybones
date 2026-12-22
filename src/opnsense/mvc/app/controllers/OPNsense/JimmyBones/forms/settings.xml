@@ -282,7 +282,7 @@
     <field>
         <id>jimmybones.ip_key</id>
         <label>IP Check: proxycheck.io API key</label>
-        <type>text</type>
+        <type>password</type>
         <hint>none</hint>
         <help>Optional free key from proxycheck.io. Without a key 100 lookups per day are possible, with a free key 1,000. The key stays on the firewall and is never sent to the browser.</help>
     </field>
@@ -290,7 +290,7 @@
         <id>jimmybones.ip_interval</id>
         <label>IP Check: check interval</label>
         <type>dropdown</type>
-        <help>How often JB IP Check looks up the public addresses. The reload button in the widget always checks at once.</help>
+        <help>How often JB IP Check looks up the public addresses. Each check uses one lookup per address, so every 15 minutes needs an API key. The reload button in the widget always checks at once.</help>
     </field>
     <field>
         <id>jimmybones.ip_v6</id>

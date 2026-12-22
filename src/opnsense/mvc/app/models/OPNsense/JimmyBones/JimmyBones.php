@@ -46,6 +46,10 @@ class JimmyBones extends BaseModel
                 ($validateFullModel || $this->accent->isFieldChanged() || $this->accentcolor->isFieldChanged())) {
             $messages->appendMessage(new Message(gettext('Please choose a custom colour.'), $this->accentcolor->__reference));
         }
+        if ((string)$this->ip_interval === 'm15' && (string)$this->ip_key === '' &&
+                ($validateFullModel || $this->ip_interval->isFieldChanged() || $this->ip_key->isFieldChanged())) {
+            $messages->appendMessage(new Message(gettext('Checking every 15 minutes needs a proxycheck.io API key, because the free limit is 100 lookups per day.'), $this->ip_interval->__reference));
+        }
         foreach (['logo', 'logolight', 'icon'] as $field) {
             $node = $this->$field;
             if (!$validateFullModel && !$node->isFieldChanged()) {

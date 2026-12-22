@@ -334,7 +334,7 @@ configuration and are therefore part of your backups. **Save and apply** writes 
 | Widgets | Refresh rate (`w_pace`) | Fast, Normal, Economical | How often the dashboard widgets fetch data (live streams are not affected) |
 | Widgets | Speedtest: automatic tests (`st_schedule`) | Off, every 1, 3, 6 or 12 hours, once a day | Scheduled tests in the background |
 | Widgets | Speedtest: server ID (`st_server`), history (`st_keep`) | Number, 24 to 200 tests | Fixed speedtest.net server (empty = nearest) and number of stored tests |
-| Widgets | IP Check: proxycheck.io API key (`ip_key`) | Text | Optional free key (1,000 instead of 100 lookups per day); stays on the firewall |
+| Widgets | IP Check: proxycheck.io API key (`ip_key`) | Password field | Optional free key (1,000 instead of 100 lookups per day, needed for checks every 15 minutes); stays on the firewall |
 | Widgets | IP Check: check interval (`ip_interval`), check IPv6 (`ip_v6`), reverse DNS (`ip_ptr`) | 15 minutes to once a day, checkboxes | How often and what JB IP Check looks up |
 | Widgets | Firewall Map: your location (`map_home`) | Country code, e.g. `DE` | Start point of the arcs (empty = detected automatically) |
 | Widgets | Firewall Map: start view (`map_mode`), log entries (`map_logs`) | Live, Blocked, Passed; 1,000 to 20,000 | View shown first and log depth for Blocked and Passed |

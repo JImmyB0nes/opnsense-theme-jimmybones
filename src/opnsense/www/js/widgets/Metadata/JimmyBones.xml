@@ -339,6 +339,7 @@
             <dangerous>Dangerous</dangerous>
             <source>Data: {s}</source>
             <v6off>IPv6 check is turned off in the settings</v6off>
+            <note>proxycheck.io: {m}</note>
         </translations>
     </jbipcheck>
     <jbmap>

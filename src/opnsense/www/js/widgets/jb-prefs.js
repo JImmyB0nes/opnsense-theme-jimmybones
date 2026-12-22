@@ -2,10 +2,18 @@ let cache = null;
 
 export function prefs() {
     if (!cache) {
-        cache = fetch('/ui/themes/JimmyBones/build/custom/settings.json', { cache: 'no-store', credentials: 'same-origin' })
+        const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+        const load = fetch('/ui/themes/JimmyBones/build/custom/settings.json', { cache: 'no-store', credentials: 'same-origin', signal: ctl ? ctl.signal : undefined })
             .then(r => (r.ok ? r.json() : {}))
             .then(s => (s && s.widgets && typeof s.widgets === 'object' ? s.widgets : {}))
             .catch(() => ({}));
+        const late = new Promise(resolve => setTimeout(() => {
+            if (ctl) {
+                ctl.abort();
+            }
+            resolve({});
+        }, 4000));
+        cache = Promise.race([load, late]);
     }
     return cache;
 }

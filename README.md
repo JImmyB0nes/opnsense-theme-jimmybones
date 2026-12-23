@@ -1,16 +1,31 @@
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/JImmyB0nes/opnsense-theme-jimmybones/main/docs/brand/banner-narrow-dark.svg">
+    <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/JImmyB0nes/opnsense-theme-jimmybones/main/docs/brand/banner-narrow-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/JImmyB0nes/opnsense-theme-jimmybones/main/docs/brand/banner-dark.svg">
+    <img src="https://raw.githubusercontent.com/JImmyB0nes/opnsense-theme-jimmybones/main/docs/brand/banner-light.svg" alt="JimmyBones for OPNsense. Web GUI theme with three dark palettes, a light mode, dashboard widgets and a phone layout." width="100%">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="https://github.com/JImmyB0nes/opnsense-theme-jimmybones/releases/latest"><img src="https://img.shields.io/github/v/release/JImmyB0nes/opnsense-theme-jimmybones?style=flat-square&labelColor=2b2e36&color=ff6a33&label=release" alt="Latest release"></a>
+  <a href="https://github.com/JImmyB0nes/opnsense-theme-jimmybones/releases"><img src="https://img.shields.io/github/downloads/JImmyB0nes/opnsense-theme-jimmybones/total?style=flat-square&labelColor=2b2e36&color=ff6a33&label=downloads" alt="Release downloads"></a>
+  <a href="https://opnsense.org/"><img src="https://img.shields.io/badge/OPNsense-25.x%20%7C%2026.x-ff6a33?style=flat-square&labelColor=2b2e36" alt="OPNsense: 25.x | 26.x"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-BSD--2--Clause-ff6a33?style=flat-square&labelColor=2b2e36" alt="license: BSD-2-Clause"></a>
+  <a href="https://git.jimmybones.de/jimmybones/opnsense-theme-jimmybones"><img src="https://img.shields.io/badge/mirror-Forgejo-ff6a33?style=flat-square&labelColor=2b2e36&logo=forgejo&logoColor=white" alt="mirror: Forgejo"></a>
+  <img src="https://komarev.com/ghpvc/?username=JImmyB0nes&repo=opnsense-theme-jimmybones&label=views&color=ff6a33&style=flat-square" alt="README views">
+</p>
+
+<p align="center">
+  <a href="#highlights">Highlights</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#installation">Installation</a> ·
+  <a href="#settings">Settings</a> ·
+  <a href="#development">Development</a>
+</p>
+
 <div align="center">
-
-# JimmyBones Theme for OPNsense
-
-**A modern, polished web GUI theme for OPNsense — anthracite surfaces, glowing orange accents, three dark palettes and a matching light mode.**
-
-[![Release](https://img.shields.io/github/v/release/JImmyB0nes/opnsense-theme-jimmybones?label=release&color=ff6a33)](https://github.com/JImmyB0nes/opnsense-theme-jimmybones/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/JImmyB0nes/opnsense-theme-jimmybones/total?label=downloads&color=ff6a33)](https://github.com/JImmyB0nes/opnsense-theme-jimmybones/releases)
-[![Views](https://hits.sh/github.com/JImmyB0nes/opnsense-theme-jimmybones.svg?label=views&color=ff6a33)](https://hits.sh/github.com/JImmyB0nes/opnsense-theme-jimmybones/)
-[![OPNsense](https://img.shields.io/badge/OPNsense-25.x%20%2F%2026.x-D94F00)](https://opnsense.org/)
-[![License](https://img.shields.io/badge/license-BSD--2--Clause-blue)](LICENSE)
-[![GitHub](https://img.shields.io/badge/GitHub-JImmyB0nes-181717?logo=github)](https://github.com/JImmyB0nes/opnsense-theme-jimmybones)
-[![Forgejo Mirror](https://img.shields.io/badge/Forgejo-mirror-F05032?logo=forgejo&logoColor=white)](https://git.jimmybones.de/jimmybones/opnsense-theme-jimmybones)
 
 <img src="screenshots/dashboard-v3.png" alt="JimmyBones dashboard in the Ember dark palette" width="100%">
 
@@ -24,25 +39,25 @@ gradient, Space Grotesk, rounded cards and a subtle network pattern. A light var
 settings page, live stats, notifications and more are included. Everything installs as a regular OPNsense plugin
 (`os-theme-jimmybones`).
 
-## ✨ Highlights
+## Highlights
 
 | | |
 |---|---|
-| 🎨 **3 dark palettes + light mode** | **Ember** (anthracite), **Glass** (deep slate with translucent panels and ambient glow) and **Carbon** (pure black, flat), plus the matching light theme `JimmyBonesLight`. |
-| 🌗 **Scheduled dark/light mode** | Dark, light, automatic (follows your device), scheduled (configurable times, e.g. `20:00`–`07:00`) or the system theme — stored per browser. |
-| 🧡 **Accent colours** | Ember, Ocean, Emerald, Violet, Crimson, Teal, Amber or any custom colour. In light mode the colour is darkened automatically to keep text readable. |
-| 📐 **Compact density** | Optional compact layout with tighter table rows, boxes and forms, so more rules, logs and settings fit on screen. |
-| 🔐 **Redesigned login** | Greeting by time of day, clock, host pill, show/hide password, Caps Lock warning and an optional status panel with a balanced grid of status tiles and meters. |
-| 🔥 **Refined Live View & tables** | Translucent row tints with left accent stripes, tabular monospace timestamps, sticky table headers and accent-aware hover/selection colours. |
-| 🌍 **German & English + 24h/12h clock** | Theme texts follow the OPNsense GUI language or can be pinned to German/English; clock format 24-hour or 12-hour, also on the login screen. |
-| 📊 **Modern header** | One live capsule for load, RAM, disk space and WAN throughput with detail pop-ups, a user chip with avatar and evenly sized controls. |
-| 🧩 **Arrange button** | Lines up all dashboard widgets on even columns and closes the gaps with one click. |
-| 🔔 **Alerts bell** | Firmware updates, offline or slow gateways, expiring certificates, nearly full disks and system messages in one place. |
-| 🛡 **Live View tools** | Click an address in the firewall Live View to filter by it, look up its hostname or open a prefilled block or allow rule. |
-| 🧱 **Twenty-two dashboard widgets** | JB Interfaces, JB Data Usage, JB Threats, JB Certificates, JB Uptime Monitor, JB New Devices, JB Internet Outages, JB Speedtest, JB Firewall Map, JB IP Check, JB Picture, JB System Overview, JB CPU, JB Firewall, JB Firewall States, JB Traffic Graph, JB vnStat Traffic, JB Gateways, JB Services, JB Top Talkers, JB VPN Overview and JB Network Devices. |
-| 📱 **Responsive** | Phone and tablet layout with a menu drawer, larger tap targets, swipeable tabs and dashboard overview tiles. |
+| **3 dark palettes + light mode** | **Ember** (anthracite), **Glass** (deep slate with translucent panels and ambient glow) and **Carbon** (pure black, flat), plus the matching light theme `JimmyBonesLight`. |
+| **Scheduled dark/light mode** | Dark, light, automatic (follows your device), scheduled (configurable times, e.g. `20:00`–`07:00`) or the system theme — stored per browser. |
+| **Accent colours** | Ember, Ocean, Emerald, Violet, Crimson, Teal, Amber or any custom colour. In light mode the colour is darkened automatically to keep text readable. |
+| **Compact density** | Optional compact layout with tighter table rows, boxes and forms, so more rules, logs and settings fit on screen. |
+| **Redesigned login** | Greeting by time of day, clock, host pill, show/hide password, Caps Lock warning and an optional status panel with a balanced grid of status tiles and meters. |
+| **Refined Live View & tables** | Translucent row tints with left accent stripes, tabular monospace timestamps, sticky table headers and accent-aware hover/selection colours. |
+| **German & English + 24h/12h clock** | Theme texts follow the OPNsense GUI language or can be pinned to German/English; clock format 24-hour or 12-hour, also on the login screen. |
+| **Modern header** | One live capsule for load, RAM, disk space and WAN throughput with detail pop-ups, a user chip with avatar and evenly sized controls. |
+| **Arrange button** | Lines up all dashboard widgets on even columns and closes the gaps with one click. |
+| **Alerts bell** | Firmware updates, offline or slow gateways, expiring certificates, nearly full disks and system messages in one place. |
+| **Live View tools** | Click an address in the firewall Live View to filter by it, look up its hostname or open a prefilled block or allow rule. |
+| **Twenty-two dashboard widgets** | JB Interfaces, JB Data Usage, JB Threats, JB Certificates, JB Uptime Monitor, JB New Devices, JB Internet Outages, JB Speedtest, JB Firewall Map, JB IP Check, JB Picture, JB System Overview, JB CPU, JB Firewall, JB Firewall States, JB Traffic Graph, JB vnStat Traffic, JB Gateways, JB Services, JB Top Talkers, JB VPN Overview and JB Network Devices. |
+| **Responsive** | Phone and tablet layout with a menu drawer, larger tap targets, swipeable tabs and dashboard overview tiles. |
 
-## 🖼 Screenshots
+## Screenshots
 
 All screenshots are rendered from the real compiled theme CSS on OPNsense 26.7.
 
@@ -280,7 +295,7 @@ All screenshots are rendered from the real compiled theme CSS on OPNsense 26.7.
   WAN, gateways, uptime and firmware as a 2 × 2 block of status tiles, and load, memory and disk as a row of three
   meter tiles. By default it is only shown to clients from your internal networks.
 
-## 📦 Installation
+## Installation
 
 JimmyBones comes from its own signed package repository. Once the repository is added, OPNsense treats the
 theme like any other plugin: install it from the GUI, and updates arrive with the normal firmware updates.
@@ -304,7 +319,7 @@ pkg install os-theme-jimmybones
 **3. Select the theme** under **System → Settings → General → Theme**: choose **JimmyBones**, save and reload
 the page with `Ctrl+F5`.
 
-### 🔄 Updating
+### Updating
 
 New versions show up under **System → Firmware → Updates** together with the OPNsense updates. Install them
 there, or run `pkg upgrade os-theme-jimmybones`. Browsers fetch the new theme files automatically; if a page
@@ -313,7 +328,7 @@ still looks outdated, reload it with `Ctrl+F5`.
 > **Installed with `install.sh` before?** Just run step 1. The package from the repository replaces the
 > self-built one with the next update, and `/root/theme-jimmybones` is no longer needed.
 
-### 🗑 Uninstalling
+### Uninstalling
 
 First switch the theme back to `opnsense` under **System → Settings → General**, then remove the plugin under
 **System → Firmware → Plugins** or with:
@@ -329,7 +344,7 @@ well:
 rm /usr/local/etc/pkg/repos/jimmybones.conf /usr/local/etc/pkg/keys/jimmybones-repository.pub
 ```
 
-### 🧰 Building from source
+### Building from source
 
 To build the package yourself on the firewall instead, clone the repository and run `install.sh`. It
 fetches the official plugin build system (`opnsense-code plugins`), builds a real `os-theme-jimmybones` package
@@ -343,7 +358,7 @@ sh /root/theme-jimmybones/install.sh
 
 Update a source install with `cd /root/theme-jimmybones && git pull && sh install.sh`.
 
-## ⚙️ Settings
+## Settings
 
 The settings page is under **System → Settings → JimmyBones Theme**. Settings are stored in the OPNsense
 configuration and are therefore part of your backups. **Save and apply** writes the public theme files to
@@ -397,7 +412,7 @@ Changing palette, density, language or clock format is previewed live on the set
 Browsers only offer this if the firewall has a valid, trusted HTTPS certificate, for example via ACME or
 Let's Encrypt.
 
-## 🛠 Development
+## Development
 
 The sources are in `src/opnsense/www/themes/JimmyBones/assets/stylesheets/`:
 
@@ -486,3 +501,9 @@ the key, every firewall has to run the repository installer from step 1 of the i
 - Space Grotesk: SIL Open Font License 1.1, see [`src/opnsense/www/themes/JimmyBones/build/fonts/LICENSE-SpaceGrotesk.txt`](src/opnsense/www/themes/JimmyBones/build/fonts/LICENSE-SpaceGrotesk.txt)
 - JetBrains Mono: SIL Open Font License 1.1, see [`src/opnsense/www/themes/JimmyBones/build/fonts/LICENSE-JetBrainsMono.txt`](src/opnsense/www/themes/JimmyBones/build/fonts/LICENSE-JetBrainsMono.txt)
 - Logo: jimmybones.de
+
+---
+
+<p align="center">
+  <sub><a href="https://jimmybones.de">jimmybones.de</a> · <a href="https://github.com/JImmyB0nes">More projects by JImmyB0nes</a></sub>
+</p>

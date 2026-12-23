@@ -112,7 +112,7 @@ def public(value):
         addr = ipaddress.ip_address(value or '')
     except ValueError:
         return None
-    return addr if addr.is_global else None
+    return addr if addr.is_global and not addr.is_multicast else None
 
 
 def collect_flows(idx):
@@ -121,7 +121,7 @@ def collect_flows(idx):
         rows = json.loads(out or '{}').get('details', [])
     except (subprocess.SubprocessError, ValueError, OSError, AttributeError):
         rows = []
-    seen = set()
+    found = {}
     flows = {}
     total = 0
     for row in rows:
@@ -140,22 +140,25 @@ def collect_flows(idx):
         else:
             continue
         key = (str(remote), way, port, row.get('proto'))
-        size = sum(row.get('bytes') or [0])
-        if key in seen:
-            continue
-        seen.add(key)
-        total += 1
+        side = found.setdefault(key, {}).setdefault(row.get('direction'), [0, 0])
+        side[0] += 1
+        side[1] += sum(row.get('bytes') or [0])
+    for (ip, way, port, _), sides in found.items():
+        count = max(s[0] for s in sides.values())
+        size = max(s[1] for s in sides.values())
+        remote = ipaddress.ip_address(ip)
+        total += count
         cc = lookup(idx, remote) if idx else None
         if not cc:
             continue
         f = flows.setdefault(cc, {'out': 0, 'in': 0, 'bytes': 0, 'remotes': {}, 'ports': {}})
-        f[way] += 1
+        f[way] += count
         f['bytes'] += size
-        r = f['remotes'].setdefault(str(remote), [0, 0, way])
-        r[0] += 1
+        r = f['remotes'].setdefault(ip, [0, 0, way])
+        r[0] += count
         r[1] += size
         if port:
-            f['ports'][port] = f['ports'].get(port, 0) + 1
+            f['ports'][port] = f['ports'].get(port, 0) + count
     for f in flows.values():
         f['hosts'] = len(f['remotes'])
         f['remotes'] = [[ip, v[0], v[1], v[2]] for ip, v in sorted(f['remotes'].items(), key=lambda x: (-x[1][1], -x[1][0]))[:4]]
@@ -252,7 +255,7 @@ def main():
             addr = ipaddress.ip_address(src)
         except ValueError:
             continue
-        if not addr.is_global:
+        if not addr.is_global or addr.is_multicast:
             continue
         stats['public'] += 1
         cc = lookup(idx, addr) if idx else None

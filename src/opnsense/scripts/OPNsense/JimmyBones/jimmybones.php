@@ -447,7 +447,6 @@ function jb_fetch($url)
         ]);
         $body = curl_exec($ch);
         $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
         return ($body !== false && $code === 200) ? $body : null;
     }
     $ctx = stream_context_create(['http' => [
@@ -505,7 +504,6 @@ function jb_fetch_ip($url, $resolve)
     ]);
     $body = curl_exec($ch);
     $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
     return ($body !== false && $code === 200) ? $body : null;
 }
 
@@ -588,6 +586,12 @@ function jb_ipcheck($refresh)
     if (is_file($cache)) {
         $old = @json_decode((string)@file_get_contents($cache), true);
         $age = time() - (int)@filemtime($cache);
+        $found = is_array($old) ? array_filter([$old['v4'] ?? null, $old['v6'] ?? null]) : [];
+        if (!$found) {
+            $life = 150;
+        } elseif (in_array(null, array_column($found, 'proxy'), true)) {
+            $life = min($life, 1800);
+        }
         if (is_array($old) && ($old['ver'] ?? 0) === 4 && ($old['sig'] ?? '') === $sig && ($age < 60 || (!$refresh && $age < $life - 30))) {
             echo json_encode($old, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) . "\n";
             return;

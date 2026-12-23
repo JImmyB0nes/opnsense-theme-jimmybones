@@ -20,5 +20,9 @@ function jimmybones_cron()
         $jobs[]['autocron'] = ['/usr/local/sbin/configctl -d jimmybones monitorcron', '*'];
     }
 
+    if ((string)($jb['rep_mail'] ?? '0') === '1') {
+        $jobs[]['autocron'] = ['/usr/local/sbin/configctl -d jimmybones reportcron', '4'];
+    }
+
     return $jobs;
 }

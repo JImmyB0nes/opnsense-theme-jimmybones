@@ -13,6 +13,13 @@
             <pattern>api/jimmybones/device/*</pattern>
         </patterns>
     </page-reporting-jimmybones-devices>
+    <page-reporting-jimmybones-report>
+        <name>Reporting: JimmyBones weekly report</name>
+        <patterns>
+            <pattern>ui/jimmybones/report*</pattern>
+            <pattern>api/jimmybones/report/*</pattern>
+        </patterns>
+    </page-reporting-jimmybones-report>
     <page-dashboard-jimmybones>
         <name>Lobby: Dashboard: JimmyBones widgets</name>
         <patterns>

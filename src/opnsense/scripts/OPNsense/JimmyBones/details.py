@@ -85,9 +85,9 @@ def dns_window(kind, now):
     return 3600, now - now % 3600 - 23 * 3600, 24
 
 
-def dns_query(kind, addrs=None, limit=10):
+def dns_query(kind, addrs=None, limit=10, span=None):
     now = int(time.time())
-    step, start, count = dns_window(kind, now)
+    step, start, count = span or dns_window(kind, now)
     out = {'step': step, 'start': start, 'slots': [[0, 0] for _ in range(count)], 'total': 0, 'blocked': 0, 'cached': 0, 'ms': None,
            'top': [], 'denied': [], 'clients': []}
     where = 'time >= ? and time < ?'

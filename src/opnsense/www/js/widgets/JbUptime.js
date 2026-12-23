@@ -59,7 +59,7 @@ export default class JbUptime extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=2730289607">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=680493399">');
         }
         this.$root = $('<div class="jbw jbw-upm"><div class="jbw-head"><span class="jbw-pill jbw-upsum"></span><span class="jbw-sum jbw-when"></span></div>' +
             '<div class="jbw-upbody"><div class="jbw-empty">…</div></div><div class="jbw-tip jbw-uptip"></div></div>');

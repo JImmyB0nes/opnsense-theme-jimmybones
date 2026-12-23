@@ -15,6 +15,7 @@
     .jb-mode-pick { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px; align-items: center; }
     .jb-mode-pick .btn.active { background: var(--jb-accent-strong, #c63a00); border-color: var(--jb-accent-strong, #c63a00); color: #fff; }
     .jb-mode-pick small { flex: 1 1 100%; opacity: .75; }
+    #jb-mail-result small { display: block; overflow-wrap: anywhere; }
     .jb-swatches { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .jb-swatch { width: 30px; height: 30px; border-radius: 50%; border: 2px solid transparent; padding: 0; cursor: pointer;
         box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15); }
@@ -96,7 +97,7 @@
         });
 
         const jbm = window.jbMode;
-        $('.jb-mode-pick .btn').each(function () {
+        $('.jb-mode-pick [data-mode]').each(function () {
             const v = $(this).data('mode');
             $(this).toggleClass('active', !!jbm && (jbm.pref === v || (v === 'server' && jbm.pref === 'server')));
         }).on('click', function () {
@@ -153,7 +154,7 @@
             $hex.on('input change', accentRows);
         }
 
-        const ICONS = ['fa-paint-brush', 'fa-columns', 'fa-table', 'fa-sign-in', 'fa-picture-o'];
+        const ICONS = ['fa-paint-brush', 'fa-columns', 'fa-table', 'fa-sign-in', 'fa-th-large', 'fa-calendar-check-o', 'fa-picture-o'];
         const panes = [];
         $('#frm_jimmybones').children('.table-responsive').each(function () {
             const label = $(this).find('thead b').first().text().trim();
@@ -249,6 +250,45 @@
             });
         });
 
+        const MAIL_ERRORS = {
+            auth: "{{ lang._('The mail server did not accept the user name or password.') }}",
+            recipient: "{{ lang._('The mail server refused the recipient.') }}",
+            sender: "{{ lang._('The mail server refused the sender address.') }}",
+            support: "{{ lang._('The mail server does not support the chosen encryption or login.') }}",
+            cert: "{{ lang._('The certificate of the mail server is not valid.') }}",
+            tls: "{{ lang._('The encrypted connection failed. Port and encryption probably do not match.') }}",
+            connect: "{{ lang._('The mail server cannot be reached.') }}",
+            busy: "{{ lang._('Another e-mail is being sent right now.') }}",
+            setup: "{{ lang._('Please enter a recipient and a mail server first.') }}"
+        };
+        $('#jb-mail-test').on('click', function () {
+            const $b = $(this).prop('disabled', true);
+            const $out = $('#jb-mail-result').attr('class', '').text("{{ lang._('Saving and sending …') }}");
+            const done = function (cls, text, detail) {
+                $b.prop('disabled', false);
+                $out.attr('class', cls).text(text);
+                if (detail) {
+                    $('<small></small>').text(detail).appendTo($out);
+                }
+            };
+            saveFormToEndpoint('/api/jimmybones/settings/set', 'frm_jimmybones', function () {
+                markErrors();
+                $(document).trigger('settings-changed');
+                $.ajax({ type: 'POST', url: '/api/jimmybones/report/send', dataType: 'json', contentType: 'application/json', data: '{}', timeout: 120000 }).done(function (r) {
+                    if (r && r.status === 'ok') {
+                        done('text-success', r.code === 'some' ? "{{ lang._('Sent, but some recipients were refused.') }}" : "{{ lang._('The report has been sent.') }}", r.detail);
+                    } else {
+                        done('text-danger', MAIL_ERRORS[r && r.code] || "{{ lang._('The e-mail could not be sent.') }}", r && r.detail);
+                    }
+                }).fail(function () {
+                    done('text-danger', "{{ lang._('The e-mail could not be sent.') }}");
+                });
+            }, true, function () {
+                setTimeout(markErrors, 50);
+                done('text-danger', "{{ lang._('Please correct the marked fields first.') }}");
+            });
+        });
+
         $('#reconfigureAct').SimpleActionButton({
             onPreAction: function () {
                 const dfObj = $.Deferred();
@@ -302,6 +342,15 @@
         <button type="button" class="btn btn-default" data-mode="schedule"><i class="fa fa-clock-o fa-fw"></i> {{ lang._('Scheduled') }}</button>
         <button type="button" class="btn btn-default" data-mode="server"><i class="fa fa-cog fa-fw"></i> {{ lang._('System theme') }}</button>
         <small>{{ lang._('Stored in this browser only. Automatic follows the light/dark setting of your device. Scheduled switches between dark and light at the times configured above. System theme uses the theme selected under System: Settings: General.') }}</small>
+    </div>
+</div>
+
+<div class="content-box" data-jb-pane="5">
+    <div class="jb-mode-pick">
+        <button type="button" class="btn btn-default" id="jb-mail-test"><i class="fa fa-paper-plane-o fa-fw"></i> {{ lang._('Save and send now') }}</button>
+        <a class="btn btn-default" href="/ui/jimmybones/report"><i class="fa fa-calendar-check-o fa-fw"></i> {{ lang._('Open the report') }}</a>
+        <span id="jb-mail-result" role="status"></span>
+        <small>{{ lang._('Sends the current report once to all recipients, to check the settings. Press Save and apply afterwards to turn the weekly e-mail on or off.') }}</small>
     </div>
 </div>
 

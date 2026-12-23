@@ -4,7 +4,7 @@
     var DARK_DIR = '/themes/JimmyBones/';
     var LIGHT_DIR = '/themes/JimmyBonesLight/';
     var STORE_KEY = 'jimmybones-mode';
-    var BUILD_ID = '2860759631';
+    var BUILD_ID = '1208525483';
     var CUSTOM = '/ui/themes/JimmyBones/build/custom/';
     var IMAGES = '/ui/themes/JimmyBones/build/images/';
     var SET_KEY = 'jimmybones-settings';
@@ -210,6 +210,24 @@
             arrangeTitle: 'Arrange tiles: close gaps and stack them neatly',
             arrangedSave: 'Tiles arranged. Click Save to keep this layout.',
             arrangedNone: 'Tiles are already arranged',
+            templates: 'Templates',
+            templatesTitle: 'Templates: load a ready-made dashboard',
+            tplIntro: 'A click replaces the current dashboard. Your own layouts are kept in this browser (the last three) and can be brought back here.',
+            tplOverview: 'Overview',
+            tplOverviewText: 'State of the firewall, traffic, gateways and services at a glance.',
+            tplNetwork: 'Network',
+            tplNetworkText: 'Ports, lines, usage per device, DNS, DHCP and outages.',
+            tplSecurity: 'Security',
+            tplSecurityText: 'World map, attacks, firewall log, new devices, certificates and backup.',
+            tplLoad: 'Load',
+            tplBack: 'Own layout',
+            tplBackText: '{n} widgets, replaced {t}',
+            tplRestore: 'Bring back',
+            tplClose: 'Close',
+            tplDone: 'Dashboard loaded. Your own layout is kept under Templates.',
+            tplFail: 'The dashboard could not be changed.',
+            tplNoBackup: 'The current layout cannot be kept in this browser. Load the template anyway?',
+            tplMissing: '{n} widgets of this template are not available for your user.',
             overview: 'Overview',
             tileCpu: 'CPU',
             tileMem: 'Memory',
@@ -355,6 +373,24 @@
             arrangeTitle: 'Kacheln anordnen: Lücken schließen und sauber stapeln',
             arrangedSave: 'Kacheln angeordnet. Mit Speichern bleibt das Layout erhalten.',
             arrangedNone: 'Kacheln sind bereits angeordnet',
+            templates: 'Vorlagen',
+            templatesTitle: 'Vorlagen: fertiges Dashboard laden',
+            tplIntro: 'Ein Klick ersetzt das aktuelle Dashboard. Deine eigenen Layouts bleiben in diesem Browser gespeichert (die letzten drei) und lassen sich hier zurückholen.',
+            tplOverview: 'Übersicht',
+            tplOverviewText: 'Zustand der Firewall, Datenverkehr, Gateways und Dienste auf einen Blick.',
+            tplNetwork: 'Netzwerk',
+            tplNetworkText: 'Anschlüsse, Leitungen, Verbrauch pro Gerät, DNS, DHCP und Ausfälle.',
+            tplSecurity: 'Sicherheit',
+            tplSecurityText: 'Weltkarte, Angriffe, Firewall-Protokoll, neue Geräte, Zertifikate und Backup.',
+            tplLoad: 'Laden',
+            tplBack: 'Eigenes Layout',
+            tplBackText: '{n} Widgets, ersetzt {t}',
+            tplRestore: 'Zurückholen',
+            tplClose: 'Schließen',
+            tplDone: 'Dashboard geladen. Dein eigenes Layout findest du unter Vorlagen.',
+            tplFail: 'Das Dashboard konnte nicht geändert werden.',
+            tplNoBackup: 'Das aktuelle Layout kann in diesem Browser nicht gespeichert werden. Vorlage trotzdem laden?',
+            tplMissing: '{n} Widgets dieser Vorlage sind für deinen Benutzer nicht verfügbar.',
             overview: 'Übersicht',
             tileCpu: 'CPU',
             tileMem: 'RAM',
@@ -3361,6 +3397,248 @@
         })();
     }
 
+    var TEMPLATE_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" ' +
+        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg>';
+    var TEMPLATES = [
+        ['tplOverview', [
+            [4, ['jbsystem', 'jbcpu', 'jbuptime']],
+            [4, ['jbtraffic', 'jbgateways', 'jbinternetoutages']],
+            [4, ['jbfirewall', 'jbservices', 'jbusage']]
+        ]],
+        ['tplNetwork', [
+            [4, ['jbinterfaces', 'jbgateways', 'jbvpn']],
+            [4, ['jbtraffic', 'jbusage', 'jbdns']],
+            [4, ['jbspeedtest', 'jbipcheck', 'jbinternetoutages', 'jbdhcp']]
+        ]],
+        ['tplSecurity', [
+            [8, ['jbmap', 'jbthreats', 'jbdns']],
+            [4, ['jbfirewall', 'jbnewdevices', 'jbcerts', 'jbbackup']]
+        ]]
+    ];
+    var TEMPLATE_KEEP = 'jimmybones-dash-prev';
+    var TEMPLATE_ROOM = 900;
+    var TEMPLATE_DONE = 'jimmybones-dash-loaded';
+    function templateWidgets(lanes, usable, current) {
+        var out = [];
+        var x = 0;
+        lanes.forEach(function (lane) {
+            var y = 0;
+            lane[1].forEach(function (id) {
+                if (!usable[id]) {
+                    return;
+                }
+                var w = { id: id, type: id, x: x, y: y, w: lane[0], h: TEMPLATE_ROOM };
+                var old = current.filter(function (c) {
+                    return (c.type || c.id) === id && c.widget;
+                })[0];
+                if (old) {
+                    w.widget = old.widget;
+                }
+                out.push(w);
+                y += TEMPLATE_ROOM;
+            });
+            x += lane[0];
+        });
+        return out;
+    }
+    function boardKey(widgets) {
+        return widgets.map(function (w) {
+            return [w.type || w.id, parseInt(w.x, 10) || 0, parseInt(w.w, 10) || 1].join(':');
+        }).sort().join('|');
+    }
+    function keptLayouts() {
+        try {
+            var d = JSON.parse(localStorage.getItem(TEMPLATE_KEEP) || '[]');
+            return (Array.isArray(d) ? d : []).filter(function (k) {
+                return k && k.board && Array.isArray(k.board.widgets) && k.board.widgets.length;
+            }).slice(0, 3);
+        } catch (e) {
+            return [];
+        }
+    }
+    function keepLayout(board, usable) {
+        var widgets = (board && board.widgets) || [];
+        var key = boardKey(widgets);
+        var known = TEMPLATES.some(function (def) {
+            return boardKey(templateWidgets(def[1], usable, [])) === key;
+        });
+        if (!widgets.length || known) {
+            return;
+        }
+        var list = keptLayouts().filter(function (k) {
+            return boardKey(k.board.widgets) !== key;
+        });
+        list.unshift({ t: Date.now(), board: board });
+        localStorage.setItem(TEMPLATE_KEEP, JSON.stringify(list.slice(0, 3)));
+    }
+    function initTemplates() {
+        var $ = window.jQuery;
+        if (!$ || !window.BootstrapDialog) {
+            return;
+        }
+        try {
+            if (sessionStorage.getItem(TEMPLATE_DONE)) {
+                sessionStorage.removeItem(TEMPLATE_DONE);
+                toast(t('tplDone'), 'success');
+            }
+        } catch (e) { }
+        function save(board) {
+            var plain = function (v) {
+                return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+            };
+            return $.ajax({
+                type: 'POST',
+                url: '/api/core/dashboard/save_widgets',
+                dataType: 'json',
+                contentType: 'application/json; charset=utf-8',
+                data: JSON.stringify({ options: plain(board.options), widgets: board.widgets, layouts: plain(board.layouts) })
+            }).then(function (r) {
+                if (!r || r.result !== 'saved') {
+                    return $.Deferred().reject().promise();
+                }
+                return r;
+            });
+        }
+        function apply(dialog, next) {
+            var $buttons = dialog.getModalBody().find('button').prop('disabled', true);
+            var failed = function () {
+                $buttons.prop('disabled', false);
+                toast(t('tplFail'), 'error');
+            };
+            $.getJSON('/api/core/dashboard/get_dashboard').then(function (now) {
+                var board = next(now);
+                if (!board) {
+                    failed();
+                    return;
+                }
+                var before = null;
+                try {
+                    before = localStorage.getItem(TEMPLATE_KEEP);
+                    var allowed = {};
+                    (now.modules || []).forEach(function (m) {
+                        allowed[m.id] = true;
+                    });
+                    keepLayout(now.dashboard, allowed);
+                } catch (e) {
+                    if (!window.confirm(t('tplNoBackup'))) {
+                        $buttons.prop('disabled', false);
+                        return;
+                    }
+                }
+                save(board).then(function () {
+                    try {
+                        sessionStorage.setItem(TEMPLATE_DONE, '1');
+                    } catch (e) { }
+                    window.location.reload();
+                }, function () {
+                    try {
+                        if (before === null) {
+                            localStorage.removeItem(TEMPLATE_KEEP);
+                        } else {
+                            localStorage.setItem(TEMPLATE_KEEP, before);
+                        }
+                    } catch (e) { }
+                    failed();
+                });
+            }, failed);
+        }
+        function show(state) {
+            var usable = {};
+            (state.modules || []).forEach(function (m) {
+                usable[m.id] = (m.translations && m.translations.title) || m.id;
+            });
+            var $box = $('<div class="jb-tpl"></div>').append($('<p></p>').text(t('tplIntro')));
+            var $grid = $('<div class="jb-tpl-grid"></div>').appendTo($box);
+            var dialog = null;
+            TEMPLATES.forEach(function (def) {
+                var total = 0;
+                var $map = $('<div class="jb-tpl-map" aria-hidden="true"></div>');
+                def[1].forEach(function (lane) {
+                    var $lane = $('<div></div>').css('flex-grow', lane[0]).appendTo($map);
+                    lane[1].forEach(function (id) {
+                        total++;
+                        if (usable[id]) {
+                            $('<i></i>').text(String(usable[id]).replace(/^JB /, '')).appendTo($lane);
+                        }
+                    });
+                });
+                var count = $map.find('i').length;
+                var $card = $('<div class="jb-tpl-card"></div>').append($map, $('<h4></h4>').text(t(def[0])), $('<p></p>').text(t(def[0] + 'Text')));
+                if (count < total) {
+                    $card.append($('<small></small>').text(t('tplMissing', { n: total - count })));
+                }
+                $('<button type="button" class="btn btn-primary"></button>').text(t('tplLoad')).attr('aria-label', t('tplLoad') + ': ' + t(def[0])).prop('disabled', !count).on('click', function () {
+                    apply(dialog, function (now) {
+                        var allowed = {};
+                        (now.modules || []).forEach(function (m) {
+                            allowed[m.id] = true;
+                        });
+                        var old = now.dashboard || {};
+                        var widgets = templateWidgets(def[1], allowed, old.widgets || []);
+                        return widgets.length ? { options: old.options, widgets: widgets, layouts: {} } : null;
+                    });
+                }).appendTo($card);
+                $grid.append($card);
+            });
+            keptLayouts().forEach(function (kept) {
+                var when = new Date(kept.t).toLocaleString(LANG === 'de' ? 'de-DE' : undefined, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+                $('<div class="jb-tpl-back"></div>').append(
+                    $('<span></span>').append($('<b></b>').text(t('tplBack')), $('<small></small>').text(t('tplBackText', { n: kept.board.widgets.length, t: when }))),
+                    $('<button type="button" class="btn btn-default"></button>').text(t('tplRestore')).on('click', function () {
+                        apply(dialog, function () {
+                            return kept.board;
+                        });
+                    })
+                ).appendTo($box);
+            });
+            dialog = window.BootstrapDialog.show({
+                title: t('templates'),
+                message: $box,
+                cssClass: 'jb-tpl-dialog',
+                size: window.BootstrapDialog.SIZE_WIDE,
+                animate: false,
+                buttons: [{
+                    label: t('tplClose'),
+                    action: function (d) {
+                        d.close();
+                    }
+                }]
+            });
+        }
+        function addButton() {
+            var edit = document.getElementById('edit-grid');
+            if (document.getElementById('jb-tpl-btn') || !edit || !edit.parentNode || !edit.parentNode.parentNode) {
+                return;
+            }
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.id = 'jb-tpl-btn';
+            b.className = 'btn btn-default jb-kiosk-btn';
+            b.title = t('templatesTitle');
+            b.setAttribute('aria-label', b.title);
+            b.innerHTML = TEMPLATE_SVG + '<span>' + t('templates') + '</span>';
+            b.addEventListener('click', function () {
+                b.disabled = true;
+                $.getJSON('/api/core/dashboard/get_dashboard').then(show, function () {
+                    toast(t('tplFail'), 'error');
+                }).always(function () {
+                    b.disabled = false;
+                    b.blur();
+                });
+            });
+            edit.parentNode.parentNode.insertBefore(b, edit.parentNode);
+        }
+        var tries = 0;
+        (function wait() {
+            if (document.getElementById('edit-grid') || tries > 20) {
+                addButton();
+                return;
+            }
+            tries++;
+            setTimeout(wait, 150);
+        })();
+    }
+
     var tiles = null;
     var TILE_DEF = [
         ['cpu', t('tileCpu'), 'cpu'], ['mem', t('tileMem'), 'memory'], ['wan', t('tileWan'), 'traffic'], ['gw', t('tileGw'), 'gateways'],
@@ -3500,6 +3778,7 @@
         initCollapse(grid);
         initKiosk();
         initArrange();
+        initTemplates();
         initTiles(grid);
     }
 

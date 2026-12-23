@@ -1,6 +1,7 @@
 <menu>
     <Reporting>
         <JimmyBonesDevices order="25" VisibleName="JB Devices" url="/ui/jimmybones/device" cssClass="fa fa-laptop fa-fw"/>
+        <JimmyBonesReport order="26" VisibleName="JB Weekly Report" url="/ui/jimmybones/report" cssClass="fa fa-calendar-check-o fa-fw"/>
     </Reporting>
     <System>
         <Settings>

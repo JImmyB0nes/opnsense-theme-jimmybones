@@ -342,4 +342,74 @@
         <type>checkbox</type>
         <help>Record every minute whether the monitored gateways are online and show internet outages in JB Internet Outages.</help>
     </field>
+    <field>
+        <type>header</type>
+        <label>Weekly report</label>
+    </field>
+    <field>
+        <id>jimmybones.rep_mail</id>
+        <label>Send by e-mail</label>
+        <type>checkbox</type>
+        <help>Send the report from Reporting: JB Weekly Report once a week by e-mail. It covers the last seven full days.</help>
+    </field>
+    <field>
+        <id>jimmybones.rep_day</id>
+        <label>Day</label>
+        <type>dropdown</type>
+        <help>Day of the week on which the report is sent.</help>
+    </field>
+    <field>
+        <id>jimmybones.rep_hour</id>
+        <label>Time</label>
+        <type>dropdown</type>
+        <help>The e-mail goes out a few minutes after this hour. If the firewall is off or the mail server cannot be reached, it is tried again every hour for one day.</help>
+    </field>
+    <field>
+        <id>jimmybones.rep_to</id>
+        <label>Recipients</label>
+        <type>text</type>
+        <help>One or more e-mail addresses, separated by commas. Up to ten are possible.</help>
+    </field>
+    <field>
+        <id>jimmybones.rep_from</id>
+        <label>Sender</label>
+        <type>text</type>
+        <help>Leave empty to use the user name, if it is an e-mail address, or else the first recipient. Many mail providers only accept your own address here.</help>
+    </field>
+    <field>
+        <id>jimmybones.rep_server</id>
+        <label>Mail server</label>
+        <type>text</type>
+        <help>SMTP server of your mail provider, for example smtp.example.com.</help>
+    </field>
+    <field>
+        <id>jimmybones.rep_port</id>
+        <label>Port</label>
+        <type>text</type>
+        <help>587 for STARTTLS, 465 for TLS.</help>
+    </field>
+    <field>
+        <id>jimmybones.rep_security</id>
+        <label>Encryption</label>
+        <type>dropdown</type>
+        <help>Without encryption the user name, the password and the report can be read on the way to the mail server.</help>
+    </field>
+    <field>
+        <id>jimmybones.rep_verify</id>
+        <label>Check certificate</label>
+        <type>checkbox</type>
+        <help>Only turn this off for your own mail server with a self-signed certificate.</help>
+    </field>
+    <field>
+        <id>jimmybones.rep_user</id>
+        <label>User name</label>
+        <type>text</type>
+        <help>Leave empty if the mail server needs no login.</help>
+    </field>
+    <field>
+        <id>jimmybones.rep_pass</id>
+        <label>Password</label>
+        <type>password</type>
+        <help>Leave empty to keep the saved password. It is stored in the configuration of the firewall and never shown again. Providers with two-factor login usually need an app password.</help>
+    </field>
 </form>

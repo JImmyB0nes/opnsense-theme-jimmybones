@@ -24,8 +24,8 @@ const BUCKET = 10000;
 const BUCKETS = 30;
 
 export default class JbFirewall extends BaseWidget {
-    constructor() {
-        super();
+    constructor(config) {
+        super(config);
         this.tickTimeout = 10;
         this.ifMap = {};
         this.rules = {};
@@ -74,7 +74,7 @@ export default class JbFirewall extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=2730289607">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=680493399">');
         }
         const pick = (k, on) => `<button type="button" class="jbw-chip jbw-pick${on ? ' on' : ''}" data-f="${k}" data-tr="${k}">${this.esc(this.tr(k))}</button>`;
         const tab = (k, on) => `<button type="button" class="jbw-tab${on ? ' on' : ''}" data-t="${k}" data-tr="${k}">${this.esc(this.tr(k))}</button>`;
@@ -129,6 +129,11 @@ export default class JbFirewall extends BaseWidget {
             if (this.dirty) {
                 this.dirty = false;
                 this.render();
+                const high = this.$root[0].offsetHeight;
+                if (Math.abs(high - (this.high || 0)) > 8 && this.config?.callbacks?.updateGrid) {
+                    this.high = high;
+                    this.config.callbacks.updateGrid();
+                }
             }
         }, 1000);
     }

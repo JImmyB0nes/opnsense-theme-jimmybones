@@ -255,6 +255,8 @@ def ids_events(since):
                                'proto': str(r.get('proto') or ''), 'text': str(a.get('signature') or '')[:200], 'cat': str(a.get('category') or '')[:120],
                                'blocked': a.get('action') == 'blocked'})
             budget -= os.path.getsize(path)
+            if budget < 0:
+                return events, events[-1]['t'] if events else None
         except OSError:
             continue
     return events, None

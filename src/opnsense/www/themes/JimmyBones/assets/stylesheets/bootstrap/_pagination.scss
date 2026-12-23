@@ -1,6 +1,3 @@
-//
-// Pagination (multiple pages)
-// --------------------------------------------------
 .pagination {
   display: inline-block;
   padding-left: 0;
@@ -8,11 +5,11 @@
   border-radius: $border-radius-base;
 
   > li {
-    display: inline; // Remove list-style and block-level defaults
+    display: inline;
     > a,
     > span {
       position: relative;
-      float: left; // Collapse white-space
+      float: left;
       padding: $padding-base-vertical $padding-base-horizontal;
       line-height: $line-height-base;
       text-decoration: none;
@@ -74,15 +71,10 @@
   }
 }
 
-// Sizing
-// --------------------------------------------------
-
-// Large
 .pagination-lg {
   @include pagination-size($padding-large-vertical, $padding-large-horizontal, $font-size-large, $border-radius-large);
 }
 
-// Small
 .pagination-sm {
   @include pagination-size($padding-small-vertical, $padding-small-horizontal, $font-size-small, $border-radius-small);
 }

@@ -525,6 +525,7 @@ the key, every firewall has to run the repository installer from step 1 of the i
 - Base styles from OPNsense core: BSD 2-Clause
 - Space Grotesk: SIL Open Font License 1.1, see [`src/opnsense/www/themes/JimmyBones/build/fonts/LICENSE-SpaceGrotesk.txt`](src/opnsense/www/themes/JimmyBones/build/fonts/LICENSE-SpaceGrotesk.txt)
 - JetBrains Mono: SIL Open Font License 1.1, see [`src/opnsense/www/themes/JimmyBones/build/fonts/LICENSE-JetBrainsMono.txt`](src/opnsense/www/themes/JimmyBones/build/fonts/LICENSE-JetBrainsMono.txt)
+- Bootstrap, normalize.css, bootstrap3-dialog, Font Awesome: see [`src/opnsense/www/themes/JimmyBones/LICENSE-third-party.txt`](src/opnsense/www/themes/JimmyBones/LICENSE-third-party.txt)
 - Logo: jimmybones.de
 
 ---

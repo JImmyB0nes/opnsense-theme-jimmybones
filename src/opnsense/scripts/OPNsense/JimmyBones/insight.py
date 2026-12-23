@@ -81,11 +81,10 @@ def address_owners():
             owners[p[0].split('%')[0].lower()] = ':'.join(x.zfill(2) for x in p[1].split(':'))
     known = monitor.read_json(monitor.DEVICES, {}).get('devices')
     known = known if isinstance(known, dict) else {}
-    for mac, d in known.items():
-        if isinstance(d, dict):
-            for key in ('ip', 'ip6'):
-                if d.get(key):
-                    owners.setdefault(str(d[key]).lower(), mac)
+    for mac, d in sorted(((m, d) for m, d in known.items() if isinstance(d, dict)), key=lambda x: x[1].get('last') or 0, reverse=True):
+        for key in ('ip', 'ip6'):
+            if d.get(key):
+                owners.setdefault(str(d[key]).lower(), mac)
     return owners, known
 
 
@@ -140,6 +139,10 @@ def flow_rows(step, start, addrs=None):
             db.close()
 
 
+def outside(dev, wans):
+    return dev in wans or str(dev) in ('0', '-1', 'None') or str(dev).startswith('lo')
+
+
 def usage(kind):
     now = int(time.time())
     root = config()
@@ -157,7 +160,7 @@ def usage(kind):
     good = {}
     for stamp, dev, addr, direction, octets in flow_rows(step, slots[0]):
         addr = addr.decode() if isinstance(addr, bytes) else str(addr or '')
-        if dev in wans or str(dev) in ('0', '-1', 'None') or str(dev).startswith('lo'):
+        if outside(dev, wans):
             continue
         if addr not in good:
             good[addr] = usable(addr, own)

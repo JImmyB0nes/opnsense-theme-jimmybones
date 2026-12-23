@@ -9,11 +9,11 @@
     .jb-logo-prev.is-light { background: #f4f4f6; border-color: rgba(0, 0, 0, .08); }
     .jb-logo-prev img { max-width: 100%; max-height: 64px; object-fit: contain; }
     .jb-logo-card .jb-logo-state { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; opacity: .7; }
-    .jb-logo-card .jb-logo-state.is-custom { color: var(--jb-accent, #f0571d); opacity: 1; }
+    .jb-logo-card .jb-logo-state.is-custom { color: var(--jb-accent-t, #f0571d); opacity: 1; }
     .jb-logo-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .jb-logo-actions input[type=file] { display: none; }
     .jb-mode-pick { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px; align-items: center; }
-    .jb-mode-pick .btn.active { background: var(--jb-accent, #f0571d); border-color: var(--jb-accent, #f0571d); color: #fff; }
+    .jb-mode-pick .btn.active { background: var(--jb-accent-strong, #c63a00); border-color: var(--jb-accent-strong, #c63a00); color: #fff; }
     .jb-mode-pick small { flex: 1 1 100%; opacity: .75; }
     .jb-swatches { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .jb-swatch { width: 30px; height: 30px; border-radius: 50%; border: 2px solid transparent; padding: 0; cursor: pointer;
@@ -26,7 +26,7 @@
     .jb-tabs li { margin: 0; }
     .jb-tabs a { display: inline-flex; gap: 7px; align-items: center; padding: 7px 14px; border-radius: 9px; color: inherit; font-weight: 600; opacity: .72; text-decoration: none; transition: background .2s, opacity .2s; }
     .jb-tabs a:hover, .jb-tabs a:focus-visible { opacity: 1; background: color-mix(in srgb, var(--jb-accent, #f0571d) 10%, transparent); text-decoration: none; }
-    .jb-tabs li.active a { opacity: 1; background: var(--jb-accent, #f0571d); color: #fff; }
+    .jb-tabs li.active a { opacity: 1; background: var(--jb-accent-strong, #c63a00); color: #fff; }
     .jb-tabs a .jb-tab-err { width: 7px; height: 7px; border-radius: 50%; background: #ef4444; }
     .jb-pane-hidden { display: none !important; }
     #frm_jimmybones #jimmybones\.accentcolor { display: inline-block; width: calc(100% - 60px) !important; max-width: 290px; vertical-align: middle; }

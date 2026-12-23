@@ -4,7 +4,7 @@
     var DARK_DIR = '/themes/JimmyBones/';
     var LIGHT_DIR = '/themes/JimmyBonesLight/';
     var STORE_KEY = 'jimmybones-mode';
-    var BUILD_ID = '1757905280';
+    var BUILD_ID = '2860759631';
     var CUSTOM = '/ui/themes/JimmyBones/build/custom/';
     var IMAGES = '/ui/themes/JimmyBones/build/images/';
     var SET_KEY = 'jimmybones-settings';
@@ -1626,6 +1626,36 @@
         el.appendChild(u);
         el.appendChild(h);
     }
+    function initHeadFit() {
+        var head = document.querySelector('.page-head');
+        if (!head || !window.ResizeObserver || document.body.classList.contains('page-login')) {
+            return;
+        }
+        var root = document.documentElement;
+        var steps = 8;
+        var step = 0;
+        var width = 0;
+        function set(n) {
+            for (var i = 1; i <= steps; i++) {
+                root.classList.toggle('jb-fit-' + i, i <= n);
+            }
+            step = n;
+        }
+        new ResizeObserver(function () {
+            if (window.innerWidth < 768) {
+                set(0);
+                width = 0;
+                return;
+            }
+            if (head.offsetWidth !== width) {
+                width = head.offsetWidth;
+                set(0);
+            }
+            while (step < steps && head.offsetHeight > 80) {
+                set(step + 1);
+            }
+        }).observe(head);
+    }
     function initStats() {
         var nav = document.querySelector('.page-head .navbar-right');
         if (!feat('livebar') || !nav || document.body.classList.contains('page-login') ||
@@ -1736,7 +1766,7 @@
                 q('.jb-l1').textContent = parts[0] || '–';
                 q('.jb-l5').textContent = parts[1] || '–';
                 q('.jb-l15').textContent = parts[2] || '–';
-                q('.jb-up-t').textContent = d.uptime || '–';
+                q('.jb-up-t').textContent = upText(d.uptime);
                 alive('load', q('.jb-stat-load'));
             }).catch(function () { hideIfDead('load', q('.jb-stat-load')); });
         }
@@ -2015,6 +2045,14 @@
         sync();
     }
 
+    function upText(raw, brief) {
+        var m = /^\s*(?:(\d+)\s*days?,?\s*)?(\d{1,2}:\d{2})/.exec(raw || '');
+        if (!m) {
+            return String(raw || '–');
+        }
+        var days = m[1] ? m[1] + ' ' + t(m[1] === '1' ? 'day1' : 'daysN') : '';
+        return days ? (brief ? days : days + ' ' + m[2] + ' ' + t('unitH')) : m[2] + ' ' + t('unitH');
+    }
     function fmtUptime(sec) {
         var d = Math.floor(sec / 86400);
         var h = Math.floor(sec % 86400 / 3600);
@@ -3414,8 +3452,7 @@
             if (!poll.n || poll.n % 3 === 0) {
                 getJSON('/api/diagnostics/system/system_time').then(function (d) {
                     if (d && d.uptime) {
-                        var up = String(d.uptime).replace(/\s+\d{1,2}:\d{2}:\d{2}$/, '').trim() || String(d.uptime);
-                        setTile('up', up, d.loadavg ? t('loadSub', { v: String(d.loadavg).split(',')[0].trim() }) : '', 'ok');
+                        setTile('up', upText(d.uptime, true), d.loadavg ? t('loadSub', { v: String(d.loadavg).split(',')[0].trim() }) : '', 'ok');
                     }
                 }).catch(function () { });
             }
@@ -4312,6 +4349,7 @@
         initMobileDrawer();
         initShortcuts();
         initUserChip();
+        initHeadFit();
         initStats();
         initAlerts();
         initLogTools();

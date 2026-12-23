@@ -92,7 +92,7 @@ export default class JbBase extends BaseWidget {
 
     frame(cls, html) {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=4068994744">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=2730289607">');
         }
         this.$root = $(`<div class="jbw ${cls}">${html}</div>`);
         this.$root.attr('id', 'jbw-' + this.id);

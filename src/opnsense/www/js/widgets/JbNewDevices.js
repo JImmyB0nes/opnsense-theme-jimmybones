@@ -52,7 +52,7 @@ export default class JbNewDevices extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=4068994744">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=2730289607">');
         }
         this.$root = $('<div class="jbw jbw-nd"><div class="jbw-head"><span class="jbw-pill jbw-ndsum"></span><span class="jbw-sum jbw-ndknown"></span>' +
             '<button type="button" class="jbw-act jbw-ndall" hidden></button></div><div class="jbw-ndbody"><div class="jbw-empty">…</div></div></div>');

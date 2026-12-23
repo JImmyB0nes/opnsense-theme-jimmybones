@@ -232,9 +232,11 @@ def neighbours():
         if len(p) >= 3 and re.match(r'^([0-9a-f]{1,2}:){5}[0-9a-f]{1,2}$', p[1]) and 'permanent' not in line:
             mac = ':'.join(x.zfill(2) for x in p[1].split(':'))
             ip = p[0].split('%')[0]
-            if mac not in found and not ip.lower().startswith('fe80'):
+            if ip.lower().startswith('fe80'):
+                continue
+            if mac not in found:
                 found[mac] = {'ip': ip, 'intf': p[2]}
-            elif mac in found:
+            else:
                 found[mac].setdefault('ip6', ip)
     return found
 
@@ -288,6 +290,8 @@ def merge_devices(now, seen, names, ifn):
         rec.update({'ip': info['ip'], 'intf': intf, 'name': name, 'last': now})
         if info.get('ip6'):
             rec['ip6'] = info['ip6']
+        elif str(rec.get('ip6') or '').lower().startswith('fe80'):
+            del rec['ip6']
     if len(known) > MAX_DEVICES:
         keep = sorted(known.items(), key=lambda kv: (bool(kv[1].get('label')), kv[1].get('last', 0)), reverse=True)[:MAX_DEVICES]
         known = dict(keep)

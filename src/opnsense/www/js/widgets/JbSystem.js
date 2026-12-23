@@ -7,6 +7,8 @@ const DE = {
     disk: 'Speicher',
     states: 'States',
     uptime: 'Laufzeit',
+    day1: 'Tag',
+    daysn: 'Tage',
     load: 'Last',
     temp: 'Temperatur',
     swap: 'Swap',
@@ -105,7 +107,7 @@ export default class JbSystem extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=4068994744">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=2730289607">');
         }
         const ic = p => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
         this.$root = $('<div class="jbw jbw-sys">' +
@@ -201,10 +203,18 @@ export default class JbSystem extends BaseWidget {
         $g.find('.jbw-gs').text(sub || '\u00a0').attr('title', sub || '');
     }
 
+    upText(raw) {
+        const m = /^\s*(?:(\d+)\s*days?,?\s*)?(\d{1,2}:\d{2})/.exec(raw || '');
+        if (!m) {
+            return String(raw || '–');
+        }
+        return (m[1] ? m[1] + ' ' + this.tr(m[1] === '1' ? 'day1' : 'daysn') + ' · ' : '') + m[2] + ' h';
+    }
+
     setFact(key, val, sub, lvl) {
         const $f = this.$root.find(`[data-f="${key}"]`);
         $f.attr('class', 'jbw-fact ' + (lvl || ''));
-        $f.find('b').text(val);
+        $f.find('b').text(val).attr('title', val);
         $f.find('div > span').text(sub || '').attr('title', sub || '');
     }
 
@@ -311,7 +321,7 @@ export default class JbSystem extends BaseWidget {
                 p !== null ? (p < 10 ? p.toFixed(1) : Math.round(p)) + ' % · ' + this.fmt(l) : '', this.level(p, 60, 80));
         }
         if (time) {
-            this.setFact('uptime', String(time.uptime || '–').replace(/,\s*/, ' · '), time.boottime ? this.tr('boot', { d: this.cfgDate(time.boottime) }) : '');
+            this.setFact('uptime', this.upText(time.uptime), time.boottime ? this.tr('boot', { d: this.cfgDate(time.boottime) }) : '');
             const la = String(time.loadavg || '').split(/,\s*/).map(v => this.num(v));
             if (la.length === 3 && la[0] !== null) {
                 const rel = this.threads ? la[0] / this.threads * 100 : null;

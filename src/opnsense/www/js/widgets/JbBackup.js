@@ -1,4 +1,4 @@
-import JbBase from './jb-base.js?v=2913995335';
+import JbBase from './jb-base.js?v=336711063';
 
 const DE = {
     title: 'JB Backup',
@@ -98,7 +98,7 @@ export default class JbBackup extends JbBase {
         this.busy = false;
         this.problem = !saved;
         if (this.data) {
-            this.show(d || this.data);
+            this.show(d && Array.isArray(d.items) ? d : this.data);
         }
     }
 
@@ -122,7 +122,7 @@ export default class JbBackup extends JbBase {
         const may = document.querySelector('#mainmenu a[href^="/ui/core/backup/history"]') !== null;
         let html = `<div class="jbw-bckhero ${cls}">${SHIELD}${cls ? '<path d="M12 8v5M12 16v.2"/>' : '<path d="M8.5 12l2.5 2.5 4.5-5"/>'}</svg><div class="jbw-main"><small>${this.t('last')}</small>` +
             `<b title="${d.last ? this.esc(this.date(d.last * 1000)) : ''}">${d.last ? this.esc(this.ago(d.now - d.last)) : this.t('nothing')}</b>${since ? `<small>${this.esc(since)}</small>` : ''}</div>` +
-            (may ? `<button type="button" class="jbw-act jbw-bckget">${this.t('download')}</button>` : '') + '</div>';
+            (may ? `<button type="button" class="jbw-act jbw-bckget"${this.busy ? ' disabled' : ''}>${this.t(this.busy ? 'loading' : 'download')}</button>` : '') + '</div>';
         if (this.problem) {
             html += `<div class="jbw-thrwarn">${this.t('dlFail')}</div>`;
         }

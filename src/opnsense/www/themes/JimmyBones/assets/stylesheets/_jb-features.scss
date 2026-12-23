@@ -52,7 +52,7 @@ html.jb-no-mono .jb-mono {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: var(--jb-info);
+    color: var(--jb-info-t);
     background: rgba(79, 168, 240, 0.14);
   }
   .jb-toast-msg { flex: 1 1 auto; line-height: 1.35; overflow-wrap: anywhere; }
@@ -67,12 +67,12 @@ html.jb-no-mono .jb-mono {
     cursor: pointer;
     &:hover { color: var(--jb-text); background: rgba($jb-ink, 0.06); }
   }
-  &.jb-toast-success .jb-toast-ic { color: var(--jb-success); background: rgba(95, 208, 122, 0.14); }
-  &.jb-toast-copy .jb-toast-ic    { color: var(--jb-accent); background: var(--jb-accent-soft); }
-  &.jb-toast-warn .jb-toast-ic    { color: var(--jb-warning); background: rgba(255, 179, 71, 0.15); }
+  &.jb-toast-success .jb-toast-ic { color: var(--jb-success-t); background: rgba(95, 208, 122, 0.14); }
+  &.jb-toast-copy .jb-toast-ic    { color: var(--jb-accent-t); background: var(--jb-accent-soft); }
+  &.jb-toast-warn .jb-toast-ic    { color: var(--jb-warning-t); background: rgba(255, 179, 71, 0.15); }
   &.jb-toast-error {
     border-color: rgba(255, 90, 79, 0.45);
-    .jb-toast-ic { color: var(--jb-danger); background: rgba(255, 90, 79, 0.15); }
+    .jb-toast-ic { color: var(--jb-danger-t); background: rgba(255, 90, 79, 0.15); }
   }
 }
 @media (max-width: 767px) {
@@ -369,8 +369,8 @@ html body .tabulator .tabulator-row:not(.tabulator-group):hover {
   cursor: pointer;
   transition: color .12s ease, border-color .12s ease, transform .12s ease;
   &[hidden] { display: none; }
-  &:hover { color: var(--jb-accent); border-color: var(--jb-accent-ring); transform: scale(1.06); }
-  &.is-done { color: var(--jb-success); border-color: rgba(95, 208, 122, 0.5); }
+  &:hover { color: var(--jb-accent-t); border-color: var(--jb-accent-ring); transform: scale(1.06); }
+  &.is-done { color: var(--jb-success-t); border-color: rgba(95, 208, 122, 0.5); }
 }
 .jb-login-chip {
   display: inline-flex;
@@ -410,8 +410,8 @@ html body .tabulator .tabulator-row:not(.tabulator-group):hover {
   gap: 8px;
   align-items: center;
   b { color: var(--jb-text); font-family: $jb-mono-font; font-size: 11px; font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
-  b.jb-down { color: var(--jb-info); }
-  b.jb-up { color: var(--jb-accent); }
+  b.jb-down { color: var(--jb-info-t); }
+  b.jb-up { color: var(--jb-accent-t); }
 }
 .jb-if-n { overflow: hidden; text-overflow: ellipsis; color: var(--jb-text-soft); }
 .jb-spark-if { display: block; overflow: visible; width: 64px; height: 18px; }
@@ -546,7 +546,7 @@ html body .login-modal-content .jb-pwd-wrap {
   background: transparent;
   color: var(--jb-text-muted);
   cursor: pointer;
-  &:hover, &:focus-visible { color: var(--jb-accent); outline: none; }
+  &:hover, &:focus-visible { color: var(--jb-accent-t); outline: none; }
 }
 .jb-caps {
   display: flex;
@@ -598,7 +598,7 @@ html body .jb-collapse-handle {
   color: var(--jb-text-muted);
   transition: background .15s ease, color .15s ease;
   svg { transition: transform .2s ease; }
-  &:hover, &:focus-visible { background: var(--jb-accent-soft); color: var(--jb-accent); outline: none; }
+  &:hover, &:focus-visible { background: var(--jb-accent-soft); color: var(--jb-accent-t); outline: none; }
 }
 html body .widget.jb-collapsed .jb-collapse-handle svg { transform: rotate(-90deg); }
 html body .widget.jb-collapsed .widget-content > :not(.widget-header) { display: none !important; }
@@ -659,7 +659,7 @@ html.jb-kiosk {
     color: var(--jb-text-soft);
     opacity: .55;
     transition: opacity .2s ease;
-    &:hover, &:focus-visible { opacity: 1; color: var(--jb-accent); outline: none; }
+    &:hover, &:focus-visible { opacity: 1; color: var(--jb-accent-t); outline: none; }
   }
   .jb-collapse-handle { display: none; }
 }
@@ -707,7 +707,7 @@ html.jb-kiosk {
 }
 .jb-tile-s { min-height: 15px; color: var(--jb-text-muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .jb-tile.jb-lvl-warn { border-color: rgba(map-get($jb, warning), .5); .jb-tile-v { color: if($jb-light, #9a5800, map-get($jb, warning)); } }
-.jb-tile.jb-lvl-crit { border-color: rgba(map-get($jb, danger), .55); .jb-tile-v { color: var(--jb-danger); } }
+.jb-tile.jb-lvl-crit { border-color: rgba(map-get($jb, danger), .55); .jb-tile-v { color: var(--jb-danger-t); } }
 .jb-tile[data-tile="wan"] .jb-tile-v { font-size: 17px; }
 
 html.jb-mood body.page-login {
@@ -944,9 +944,9 @@ li.jb-alerts.open .jb-al-btn { color: var(--jb-text); border-color: var(--jb-acc
   &[hidden] { display: none; }
 }
 li.jb-al-warn .jb-al-n { background: var(--jb-warning); color: #241500; }
-li.jb-al-crit .jb-al-n { background: var(--jb-danger); }
-li.jb-al-warn .jb-al-btn { color: var(--jb-warning); }
-li.jb-al-crit .jb-al-btn { color: var(--jb-danger); }
+li.jb-al-crit .jb-al-n { background: color-mix(in srgb, var(--jb-danger) 72%, #000); }
+li.jb-al-warn .jb-al-btn { color: var(--jb-warning-t); }
+li.jb-al-crit .jb-al-btn { color: var(--jb-danger-t); }
 html:not(.jb-no-animations) li.jb-al-crit .jb-al-btn svg { animation: jb-bell 2.4s ease-in-out infinite; transform-origin: 50% 10%; }
 @keyframes jb-bell {
   0%, 82%, 100% { transform: rotate(0); }
@@ -1029,7 +1029,7 @@ a.jb-al-item:hover { background: rgba($jb-ink, .05); border-radius: 9px; }
 .jb-gw-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--jb-success); }
 .jb-gw-warn .jb-gw-dot { background: var(--jb-warning); }
 .jb-gw-down .jb-gw-dot { background: var(--jb-danger); }
-.jb-gw-down .jb-if-n { color: var(--jb-danger); }
+.jb-gw-down .jb-if-n { color: var(--jb-danger-t); }
 .jb-spark-gw { display: block; overflow: visible; width: 64px; height: 18px; }
 .jb-spark-gw .jb-sp-rx { stroke: var(--jb-success); }
 .jb-spark-gw .jb-sp-rx-area { fill: rgba(map-get($jb, success), .14); }
@@ -1043,7 +1043,7 @@ body.jb-lv-tools #livelog-table .tabulator-cell[tabulator-field="dst"],
 body.jb-lv-tools #livelog-table .tabulator-cell[tabulator-field="srchostname"],
 body.jb-lv-tools #livelog-table .tabulator-cell[tabulator-field="dsthostname"] {
   cursor: pointer;
-  &:hover { color: var(--jb-accent); text-decoration: underline dotted; text-underline-offset: 3px; }
+  &:hover { color: var(--jb-accent-t); text-decoration: underline dotted; text-underline-offset: 3px; }
 }
 .jb-lv-menu {
   position: fixed;
@@ -1072,7 +1072,7 @@ body.jb-lv-tools #livelog-table .tabulator-cell[tabulator-field="dsthostname"] {
     text-align: left;
     &:hover, &:focus-visible { background: var(--jb-accent-soft); background: color-mix(in srgb, var(--jb-accent) 12%, transparent); outline: none; }
   }
-  button[data-act="block"] { color: var(--jb-danger); }
+  button[data-act="block"] { color: var(--jb-danger-t); }
 }
 .jb-lv-head {
   display: flex;
@@ -1104,7 +1104,7 @@ body.jb-lv-tools #livelog-table .tabulator-cell[tabulator-field="dsthostname"] {
   width: 38px;
   height: 38px;
   border-radius: 11px;
-  background: var(--jb-accent);
+  background: var(--jb-accent-strong);
   color: #fff;
 }
 .jb-upd-body {
@@ -1145,6 +1145,20 @@ html.jb-no-zebra {
   body .tabulator-row.tabulator-row-even .tabulator-cell.tabulator-frozen { background-image: none; }
 }
 html body .bootgrid-header .actions > button[id$="-reset"].fa-share-square {
-  color: var(--jb-accent);
+  color: var(--jb-accent-t);
   border-color: var(--jb-accent-ring);
+}
+@media (min-width: 768px) {
+  html.jb-fit-1 body .page-head #menu_messages > .navbar-text.jb-userchip .jb-host { display: none; }
+  html.jb-fit-2 body .page-head .navbar-form .input-group > .form-control { width: 140px !important; }
+  html.jb-fit-2 body .page-head .navbar-form .jb-kbd { display: none; }
+  html.jb-fit-3 .jb-pend-desk .jb-pend-l { display: none; }
+  html.jb-fit-4 .jb-stat .jb-bar,
+  html.jb-fit-4 .jb-stats .jb-spark-box { display: none !important; }
+  html.jb-fit-5 body .page-head #menu_messages > .navbar-text.jb-userchip { padding-right: 4px; gap: 0; }
+  html.jb-fit-5 body .page-head #menu_messages > .navbar-text.jb-userchip .jb-user { display: none; }
+  html.jb-fit-6 body .page-head .navbar-right > li.jb-stats > a.jb-stat.jb-stat-load,
+  html.jb-fit-6 body .page-head .navbar-right > li.jb-stats > a.jb-stat.jb-stat-disk { display: none; }
+  html.jb-fit-7 body .page-head .navbar-right > li.jb-stats > a.jb-stat.jb-stat-mem { display: none; }
+  html.jb-fit-8 body .page-head .navbar-right > li.jb-stats { display: none !important; }
 }

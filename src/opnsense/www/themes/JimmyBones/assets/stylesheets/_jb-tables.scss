@@ -110,7 +110,7 @@ html body .tabulator .tabulator-header .tabulator-frozen {
   html:not(.jb-no-tabletools) body .page-content-main .modal table.table:not(.jb-sticky-ok) > thead > tr > :is(th, td),
   html body .grid-stack-item-content table > thead > tr > :is(th, td),
   html body .widget-content table > thead > tr > :is(th, td) {
-    position: static;
+    position: relative;
     top: auto;
     box-shadow: none;
   }

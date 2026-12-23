@@ -33,6 +33,7 @@
     #frm_jimmybones #jimmybones\.accentcolor { display: inline-block; width: calc(100% - 60px) !important; max-width: 290px; vertical-align: middle; }
 </style>
 
+<script src="{{ cache_safe('/ui/js/widgets/jb-settings.js') }}"></script>
 <script>
     $(document).ready(function () {
         const DEF = {
@@ -71,11 +72,11 @@
                 return;
             }
             if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type)) {
-                BootstrapDialog.alert('{{ lang._('Please choose a PNG, JPG, WebP or GIF image.') }}');
+                BootstrapDialog.alert(window.jbSettingsText.tr('{{ lang._('Please choose a PNG, JPG, WebP or GIF image.') }}'));
                 return;
             }
             if (file.size > MAX) {
-                BootstrapDialog.alert('{{ lang._('The image is too large (max. 256 KB).') }}');
+                BootstrapDialog.alert(window.jbSettingsText.tr('{{ lang._('The image is too large (max. 256 KB).') }}'));
                 return;
             }
             const reader = new FileReader();
@@ -128,7 +129,7 @@
             const $box = $('<div class="jb-swatches"></div>');
             $sel.find('option').each(function () {
                 const v = $(this).val();
-                const $b = $('<button type="button" class="jb-swatch"></button>').attr({ 'data-accent': v, title: $(this).text() });
+                const $b = $('<button type="button" class="jb-swatch"></button>').attr({ 'data-accent': v, title: window.jbSettingsText.source(this) });
                 if (v === 'custom') {
                     $b.addClass('jb-swatch-custom');
                 } else if (SWATCH[v]) {
@@ -199,6 +200,7 @@
             });
             $nav.append($('<li role="presentation"></li>').append($a));
         });
+        const translateAll = window.jbSettingsText.start(document.querySelector('.jb-tabs').parentElement);
         let start = 0;
         try {
             start = parseInt(localStorage.getItem('jimmybones-settings-tab') || '0', 10) || 0;
@@ -222,6 +224,7 @@
         }
 
         mapDataToFormUI({'frm_jimmybones': '/api/jimmybones/settings/get'}).done(function () {
+            translateAll();
             buildSwatches();
             accentRows();
             renderAll();

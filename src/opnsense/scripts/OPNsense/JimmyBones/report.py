@@ -274,7 +274,7 @@ TEXT = {
         'none_thr': 'Keine Angriffe aufgezeichnet.', 'none_dev': 'Keine neuen Geräte.', 'denied': 'Geblockte Domains', 'targets': 'Überwachte Ziele', 'more': 'und {n} weitere',
         'vs': 'zur Vorwoche', 'same': 'wie in der Vorwoche', 'nblocked': '{n} geblockt', 'ofq': '{n} von {t} Anfragen', 'known': '{n} insgesamt bekannt',
         'offnet': 'aus', 'ping': 'Ping', 'tests': '{n} Tests, niedrigster Download {m}', 'unknown': 'Unbekanntes Gerät', 'failed': 'konnte nicht geladen werden',
-        'foot': 'Gesendet vom JimmyBones-Theme auf {h}. Abschalten lässt sich diese E-Mail unter System: Einstellungen: JimmyBones Theme, Reiter Weekly report.', 'gw': 'Einzelne Gateways',
+        'foot': 'Gesendet vom JimmyBones-Theme auf {h}. Abschalten lässt sich diese E-Mail unter System: Einstellungen: JimmyBones Theme, Reiter Wochenbericht.', 'gw': 'Einzelne Gateways',
         'gwrow': '{n}, zusammen {d}', 'nodata': 'keine Daten', 'untold': 'Aufgezeichnet seit {t}', 'partial': 'Meldungen vorhanden seit {t}'}
 }
 

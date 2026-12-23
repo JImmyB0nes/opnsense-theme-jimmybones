@@ -409,7 +409,7 @@ configuration and are therefore part of your backups. **Save and apply** writes 
 |---|---|---|---|
 | Colours | Dark palette (`variant`) | Ember (anthracite), Glass (translucent), Carbon (pure black) | Palette used in dark mode |
 | Colours | Density (`density`) | Normal, Compact | Spacing of tables, boxes and forms |
-| Colours | Language (`language`) | Automatic (OPNsense / browser), Deutsch, English | Language of theme-injected texts |
+| Colours | Language (`language`) | Automatic (OPNsense / browser), Deutsch, English | Language of the theme texts, the widgets and the settings page |
 | Colours | Clock format (`clock_format`) | Automatic (locale default), 24-hour (13:45), 12-hour (01:45 PM) | Clock on the login page and in Wall Mode |
 | Colours | Accent colour (`accent`) | Ember (orange), Ocean (blue), Emerald (green), Violet, Crimson (red), Teal, Amber (yellow), Custom colour | Accent used for buttons, highlights, selection and charts |
 | Colours | Custom colour (`accentcolor`) | Colour value | Used when the accent is *Custom colour* |
@@ -439,7 +439,8 @@ configuration and are therefore part of your backups. **Save and apply** writes 
 | Logo and icon | Logo (dark mode), Logo (light mode, optional), Icon | PNG, JPG, WebP or GIF up to 256 KB | Custom branding; **Default** restores the JimmyBones images |
 
 Logo: ideally about 390 × 96 px with a transparent background. Icon: square, at least 192 × 192 px.
-Changing palette, density, language or clock format is previewed live on the settings page.
+Changing palette, density, language or clock format is previewed live on the settings page. Since 1.26 the settings page
+itself, with all help texts and error messages, is available in German and English and follows the language setting.
 
 > **Note:** the login page can be opened without logging in. With "internal networks only" (on by default) the
 > status is only sent to clients from the subnets of your internal interfaces (no gateway, no DHCP/PPPoE uplink)
@@ -483,6 +484,7 @@ Other parts of the plugin:
 | `src/opnsense/scripts/OPNsense/JimmyBones/jimmybones.php` | writes the logos, `settings.json`, the app manifest and the login status; runs the IP check |
 | `src/opnsense/scripts/OPNsense/JimmyBones/geomap.py`, `speedtest.py`, `monitor.py`, `insight.py`, `details.py`, `report.py`, `Api/WidgetsController.php`, `Api/DeviceController.php`, `Api/ReportController.php` | country index from the GeoIP aliases, firewall log and pf states for JB Firewall Map; speedtest runner and history; uptime checks, device list and gateway outages, run every minute by cron (data in `/var/db/jimmybones`); usage per device from the NetFlow database and alerts of Suricata and CrowdSec; DNS, DHCP, backup, disk and device details; weekly report and its e-mail; API for the widgets and the two report pages |
 | `DeviceController.php`, `views/OPNsense/JimmyBones/device.volt`, `src/opnsense/www/js/widgets/jb-device.js` | page **Reporting → JB Devices** |
+| `src/opnsense/www/js/widgets/jb-settings.js` | German texts of the settings page |
 | `ReportController.php`, `views/OPNsense/JimmyBones/report.volt`, `src/opnsense/www/js/widgets/jb-report.js` | page **Reporting → JB Weekly Report** |
 | `src/opnsense/www/js/widgets/Jb*.js`, `Metadata/JimmyBones.xml`, `jb-widgets.css` | dashboard widgets JB DNS, JB DHCP, JB Backup, JB Disks, JB Interfaces, JB Data Usage, JB Threats, JB Certificates, JB Uptime Monitor, JB New Devices, JB Internet Outages, JB Speedtest, JB Firewall Map (with `jb-world.js`, Natural Earth, public domain), JB IP Check, JB Picture, JB System Overview, JB CPU, JB Firewall, JB Firewall States, JB Traffic Graph, JB vnStat Traffic, JB Gateways, JB Services, JB Top Talkers, JB VPN Overview and JB Network Devices |
 

@@ -1,4 +1,4 @@
-import { pace, rate as jbRate } from './jb-prefs.js';
+import { pace, rate as jbRate } from './jb-prefs.js?v=3291455182';
 
 const DE = {
     title: 'JB Top-Talker',
@@ -35,7 +35,7 @@ export default class JbTopTalkers extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=1803752270">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=4068994744">');
         }
         this.$root = $('<div class="jbw jbw-top"><div class="jbw-head"><span class="jbw-sum"></span></div>' +
             '<div class="jbw-list"><div class="jbw-empty">…</div></div></div>');

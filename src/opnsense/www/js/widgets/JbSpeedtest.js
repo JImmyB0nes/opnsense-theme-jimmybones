@@ -1,4 +1,4 @@
-import { pace } from './jb-prefs.js';
+import { pace } from './jb-prefs.js?v=3291455182';
 
 const DE = {
     title: 'JB Speedtest',
@@ -70,7 +70,7 @@ export default class JbSpeedtest extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=1803752270">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=4068994744">');
         }
         this.$root = $('<div class="jbw jbw-spd"><div class="jbw-head"><span class="jbw-sum jbw-when"></span>' +
             '<button type="button" class="jbw-spgo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span></span></button></div>' +

@@ -1,4 +1,4 @@
-import JbBase from './jb-base.js';
+import JbBase from './jb-base.js?v=2913995335';
 
 const DE = {
     title: 'JB Zertifikate',

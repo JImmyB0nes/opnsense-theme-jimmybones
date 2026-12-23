@@ -1,4 +1,4 @@
-import JbBase from './jb-base.js';
+import JbBase from './jb-base.js?v=2913995335';
 
 const DE = {
     title: 'JB Datenverbrauch',
@@ -18,6 +18,7 @@ const DE = {
     otherOne: '1 weiteres Gerät',
     all: 'Alle Geräte',
     reset: 'Auswahl aufheben',
+    details: 'Details',
     nat: 'Downloads fehlen? Trage das WAN bei NetFlow auch unter „NAT interfaces“ ein.'
 };
 
@@ -132,7 +133,7 @@ export default class JbUsage extends JbBase {
         if (!one) {
             this.sel = null;
         }
-        $who.html(one ? `<button type="button" class="jbw-chip jbw-pick on jbw-usgall" title="${this.t('reset')}">${this.esc(this.label(one.h))} ✕</button>` : `<span class="jbw-chip">${this.t('all')}</span>`);
+        $who.html(one ? `<button type="button" class="jbw-chip jbw-pick on jbw-usgall" title="${this.t('reset')}">${this.esc(this.label(one.h))} ✕</button>${this.deviceUrl(this.key(one.h)) ? ` <a class="jbw-devlink" href="${this.deviceUrl(this.key(one.h))}">${this.t('details')} →</a>` : ''}` : `<span class="jbw-chip">${this.t('all')}</span>`);
         const src = one ? one.h : d;
         const sd = one ? one.down : down;
         const su = one ? one.up : up;

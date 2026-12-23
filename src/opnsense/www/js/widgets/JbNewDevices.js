@@ -1,4 +1,4 @@
-import { pace } from './jb-prefs.js';
+import { pace } from './jb-prefs.js?v=3291455182';
 
 const DE = {
     title: 'JB Neue Geräte',
@@ -52,7 +52,7 @@ export default class JbNewDevices extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=1803752270">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=4068994744">');
         }
         this.$root = $('<div class="jbw jbw-nd"><div class="jbw-head"><span class="jbw-pill jbw-ndsum"></span><span class="jbw-sum jbw-ndknown"></span>' +
             '<button type="button" class="jbw-act jbw-ndall" hidden></button></div><div class="jbw-ndbody"><div class="jbw-empty">…</div></div></div>');
@@ -172,13 +172,17 @@ export default class JbNewDevices extends BaseWidget {
         return new Date(t * 1000).toLocaleString(this.de() ? 'de-DE' : undefined, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     }
 
+    link(title, mac) {
+        return document.querySelector('#mainmenu a[href="/ui/jimmybones/device"]') ? `<a class="jbw-devlink" href="/ui/jimmybones/device#${encodeURIComponent(mac)}">${this.esc(title)}</a>` : this.esc(title);
+    }
+
     row(r) {
         const title = r.name || r.vendor || this.tr('unknown');
         const sub = [r.ip, r.mac, r.intf].filter(Boolean).join(' · ');
         const extra = r.name && r.vendor ? r.vendor : '';
         return `<div class="jbw-ndrow${r.new ? ' new' : ''}">` +
             `<span class="jbw-dot ${r.online ? 'ok' : ''}" title="${this.esc(this.tr(r.online ? 'online' : 'offline'))}"></span>` +
-            `<div class="jbw-main"><span class="jbw-name">${this.esc(title)}${r.new ? `<span class="jbw-tag">${this.esc(this.tr('isNew'))}</span>` : ''}</span>` +
+            `<div class="jbw-main"><span class="jbw-name">${this.link(title, r.mac)}${r.new ? `<span class="jbw-tag">${this.esc(this.tr('isNew'))}</span>` : ''}</span>` +
             `<span class="jbw-sub" title="${this.esc([sub, extra, r.ip6].filter(Boolean).join('\n'))}">${this.esc(sub)}${extra ? ' · ' + this.esc(extra) : ''}</span></div>` +
             `<div class="jbw-side"><span title="${this.esc(this.stamp(r.first))}">${this.esc(this.ago(r.first))}</span>` +
             `<small title="${this.esc(this.stamp(r.last))}">${this.esc(r.online ? this.tr('online') : this.tr('lastSeen', { t: this.ago(r.last) }))}</small></div>` +

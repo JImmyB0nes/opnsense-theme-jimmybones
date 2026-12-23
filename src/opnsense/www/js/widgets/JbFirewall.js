@@ -1,4 +1,4 @@
-import { pace } from './jb-prefs.js';
+import { pace } from './jb-prefs.js?v=3291455182';
 
 const DE = {
     title: 'JB Firewall',
@@ -74,7 +74,7 @@ export default class JbFirewall extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=1803752270">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=4068994744">');
         }
         const pick = (k, on) => `<button type="button" class="jbw-chip jbw-pick${on ? ' on' : ''}" data-f="${k}" data-tr="${k}">${this.esc(this.tr(k))}</button>`;
         const tab = (k, on) => `<button type="button" class="jbw-tab${on ? ' on' : ''}" data-t="${k}" data-tr="${k}">${this.esc(this.tr(k))}</button>`;

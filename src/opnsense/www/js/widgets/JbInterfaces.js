@@ -1,5 +1,5 @@
-import JbBase from './jb-base.js';
-import { rate as jbRate } from './jb-prefs.js';
+import JbBase from './jb-base.js?v=2913995335';
+import { rate as jbRate } from './jb-prefs.js?v=3291455182';
 
 const DE = {
     title: 'JB Schnittstellen',

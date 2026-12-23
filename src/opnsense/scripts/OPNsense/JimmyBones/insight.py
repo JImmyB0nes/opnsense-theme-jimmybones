@@ -143,15 +143,8 @@ def outside(dev, wans):
     return dev in wans or str(dev) in ('0', '-1', 'None') or str(dev).startswith('lo')
 
 
-def usage(kind):
-    now = int(time.time())
-    root = config()
-    enabled = flows_enabled(root)
-    step, slots = window(kind, now)
-    out = {'now': now, 'enabled': enabled, 'range': kind, 'step': step, 'slots': slots,
-           'down': [0] * len(slots), 'up': [0] * len(slots), 'hosts': [], 'count': 0}
-    if not enabled:
-        return out
+def collect(root, step, slots, limit=TOP_HOSTS):
+    out = {'down': [0] * len(slots), 'up': [0] * len(slots), 'hosts': []}
     wans, out['nat'] = wan_devices(root)
     own = own_addresses()
     owners, known = address_owners()
@@ -179,12 +172,24 @@ def usage(kind):
     names = monitor.leases()
     ifn = monitor.iface_names()
     ranked = sorted(hosts.values(), key=lambda h: sum(h['down']) + sum(h['up']), reverse=True)
-    for h in ranked[:TOP_HOSTS]:
+    for h in ranked[:limit]:
         d = known.get(h['mac']) if isinstance(known.get(h['mac']), dict) else {}
         addrs = sorted(h['addrs'], key=lambda a: (':' in a, -h['addrs'][a]))
         out['hosts'].append({'ip': addrs[0], 'more': addrs[1:5], 'mac': h['mac'], 'name': d.get('label') or names.get(h['mac']) or d.get('name') or '',
                              'vendor': d.get('vendor') or '', 'intf': ifn.get(h['intf'], h['intf']), 'down': h['down'], 'up': h['up']})
     out['count'] = len(ranked)
+    return out
+
+
+def usage(kind):
+    now = int(time.time())
+    root = config()
+    enabled = flows_enabled(root)
+    step, slots = window(kind, now)
+    out = {'now': now, 'enabled': enabled, 'range': kind, 'step': step, 'slots': slots,
+           'down': [0] * len(slots), 'up': [0] * len(slots), 'hosts': [], 'count': 0}
+    if enabled:
+        out.update(collect(root, step, slots))
     return out
 
 
@@ -264,7 +269,8 @@ def parse_iso(value):
 
 
 def crowdsec_events(since):
-    data = run_json([CSCLI, 'alerts', 'list', '--since', '168h', '-l', '1000', '-o', 'json'], 25)
+    hours = max(1, (int(time.time()) - since + 3599) // 3600)
+    data = run_json([CSCLI, 'alerts', 'list', '--since', '%dh' % hours, '-l', '1000', '-o', 'json'], 25)
     events = []
     bans = set()
     for a in data if isinstance(data, list) else []:
@@ -319,6 +325,18 @@ def summarise(events, now, span, count):
             'rules': top(rules.values()), 'countries': sorted(countries.items(), key=lambda c: -c[1])[:6]}
 
 
+def locate(events):
+    idx = geomap.load_index() if events else None
+    places = {}
+    for e in events:
+        if e.get('cc'):
+            continue
+        if e['ip'] not in places:
+            addr = geomap.public(e['ip'])
+            places[e['ip']] = (geomap.lookup(idx, addr) or '') if idx and addr else ''
+        e['cc'] = places[e['ip']]
+
+
 def threats():
     now = int(time.time())
     cached = monitor.read_json(CACHE, {})
@@ -336,15 +354,7 @@ def threats():
     if cs_on:
         more, out['cs']['bans'], out['cs']['ok'] = crowdsec_events(since)
         events += more
-    idx = geomap.load_index() if events else None
-    places = {}
-    for e in events:
-        if e.get('cc'):
-            continue
-        if e['ip'] not in places:
-            addr = geomap.public(e['ip'])
-            places[e['ip']] = (geomap.lookup(idx, addr) or '') if idx and addr else ''
-        e['cc'] = places[e['ip']]
+    locate(events)
     events.sort(key=lambda e: e['t'], reverse=True)
     out['r24'] = summarise(events, now, DAY, 24)
     out['r7'] = summarise(events, now, 7 * DAY, 28)

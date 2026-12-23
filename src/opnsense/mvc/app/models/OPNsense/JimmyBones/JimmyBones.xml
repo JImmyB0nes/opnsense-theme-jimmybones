@@ -204,5 +204,88 @@
             <Default>1</Default>
             <Required>Y</Required>
         </out_watch>
+        <rep_mail type="BooleanField">
+            <Default>0</Default>
+            <Required>Y</Required>
+        </rep_mail>
+        <rep_day type="OptionField">
+            <Default>mon</Default>
+            <Required>Y</Required>
+            <OptionValues>
+                <mon>Monday</mon>
+                <tue>Tuesday</tue>
+                <wed>Wednesday</wed>
+                <thu>Thursday</thu>
+                <fri>Friday</fri>
+                <sat>Saturday</sat>
+                <sun>Sunday</sun>
+            </OptionValues>
+        </rep_day>
+        <rep_hour type="OptionField">
+            <Default>h7</Default>
+            <Required>Y</Required>
+            <OptionValues>
+                <h0>00:00</h0>
+                <h1>01:00</h1>
+                <h2>02:00</h2>
+                <h3>03:00</h3>
+                <h4>04:00</h4>
+                <h5>05:00</h5>
+                <h6>06:00</h6>
+                <h7>07:00</h7>
+                <h8>08:00</h8>
+                <h9>09:00</h9>
+                <h10>10:00</h10>
+                <h11>11:00</h11>
+                <h12>12:00</h12>
+                <h13>13:00</h13>
+                <h14>14:00</h14>
+                <h15>15:00</h15>
+                <h16>16:00</h16>
+                <h17>17:00</h17>
+                <h18>18:00</h18>
+                <h19>19:00</h19>
+                <h20>20:00</h20>
+                <h21>21:00</h21>
+                <h22>22:00</h22>
+                <h23>23:00</h23>
+            </OptionValues>
+        </rep_hour>
+        <rep_to type="TextField">
+            <Required>N</Required>
+        </rep_to>
+        <rep_from type="EmailField">
+            <Required>N</Required>
+        </rep_from>
+        <rep_server type="HostnameField">
+            <Required>N</Required>
+            <ValidationMessage>Please enter a host name or an IP address.</ValidationMessage>
+        </rep_server>
+        <rep_port type="IntegerField">
+            <Default>587</Default>
+            <Required>Y</Required>
+            <MinimumValue>1</MinimumValue>
+            <MaximumValue>65535</MaximumValue>
+            <ValidationMessage>Please enter a port between 1 and 65535.</ValidationMessage>
+        </rep_port>
+        <rep_security type="OptionField">
+            <Default>starttls</Default>
+            <Required>Y</Required>
+            <OptionValues>
+                <starttls>STARTTLS (usually port 587)</starttls>
+                <ssl>TLS (usually port 465)</ssl>
+                <none>None (usually port 25)</none>
+            </OptionValues>
+        </rep_security>
+        <rep_verify type="BooleanField">
+            <Default>1</Default>
+            <Required>Y</Required>
+        </rep_verify>
+        <rep_user type="TextField">
+            <Required>N</Required>
+        </rep_user>
+        <rep_pass type="UpdateOnlyTextField">
+            <Required>N</Required>
+        </rep_pass>
     </items>
 </model>

@@ -52,6 +52,8 @@ settings page, live stats, notifications and more are included. Everything insta
 | **German & English + 24h/12h clock** | Theme texts follow the OPNsense GUI language or can be pinned to German/English; clock format 24-hour or 12-hour, also on the login screen. |
 | **Modern header** | One live capsule for load, RAM, disk space and WAN throughput with detail pop-ups, a user chip with avatar and evenly sized controls. |
 | **Arrange button** | Lines up all dashboard widgets on even columns and closes the gaps with one click. |
+| **Dashboard templates** | Ready-made dashboards *Overview*, *Network* and *Security*, loaded with one click. |
+| **Weekly report** | Usage, outages, attacks and new devices of the last seven days on one page, on request by e-mail. |
 | **Alerts bell** | Firmware updates, offline or slow gateways, expiring certificates, nearly full disks and system messages in one place. |
 | **Live View tools** | Click an address in the firewall Live View to filter by it, look up its hostname or open a prefilled block or allow rule. |
 | **Device page** | Everything about one device on one page: data usage, open connections, blocked access and DNS queries, with your own device names. |
@@ -87,6 +89,10 @@ All screenshots are rendered from the real compiled theme CSS on OPNsense 26.7.
   <tr>
     <td width="50%"><img src="screenshots/alerts.png" alt="Alerts bell"><br><sub><b>Alerts bell</b> — gateways, system messages, expiring certificates and firmware updates in one list</sub></td>
     <td width="50%"><img src="screenshots/gateways.png" alt="Gateway history in the WAN pop-up"><br><sub><b>WAN pop-up</b> — latency and packet loss history of every gateway</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="screenshots/report.png" alt="JB Weekly Report page"><br><sub><b>Reporting → JB Weekly Report (1.25)</b> — the last seven days compared with the week before</sub></td>
+    <td width="50%"><img src="screenshots/templates.png" alt="Dashboard templates"><br><sub><b>Dashboard templates (1.25)</b> — Overview, Network and Security with one click</sub></td>
   </tr>
   <tr>
     <td colspan="2"><img src="screenshots/devices.png" alt="JB Devices page"><br><sub><b>Reporting → JB Devices (1.24)</b> — data usage, connections, DNS queries and blocked access of one device</sub></td>
@@ -192,6 +198,17 @@ All screenshots are rendered from the real compiled theme CSS on OPNsense 26.7.
   charts show a tooltip under the mouse.
 - **Active gateway (1.18):** JB Gateways marks the gateway that is currently used as default route with an
   "Active" badge per IP version and lists it first, so a failover is visible at a glance.
+- **Weekly report (1.25):** **Reporting → JB Weekly Report** sums up the last seven full days: data usage with the top
+  devices, internet availability and outages, attacks seen by Suricata and CrowdSec, new devices, DNS queries, monitored
+  targets and speedtests. Usage, outages and speedtests are compared with the week before as soon as there is enough data.
+  The page can be printed or saved as PDF. On request it is sent once a week by e-mail through your own mail server
+  (STARTTLS or TLS); day, time and recipients are set in the **Weekly report** tab of the theme settings, where a test
+  mail can be sent as well. The e-mail is in German or English like the theme. Sections whose data source is turned off
+  say so and link to the setting. Days of the data usage are UTC days, as NetFlow stores them. Access can be granted
+  separately with the privilege *Reporting: JimmyBones weekly report*.
+- **Dashboard templates (1.25):** the **Templates** button on the dashboard loads one of three ready-made arrangements of
+  the JB widgets: *Overview*, *Network* and *Security*. Options of widgets that are already in use are kept, and widgets your user may
+  not see are left out. Your last three own layouts are remembered in the browser and can be brought back in the same dialog.
 - **JB Devices page (1.24):** **Reporting → JB Devices** lists every device the firewall has seen, with search. A click
   opens one page with addresses, vendor, DHCP lease, data usage for today and 30 days, open connections with country,
   blocked access from the firewall log and the DNS queries of the last 24 hours. Devices can be given their own name,
@@ -414,6 +431,10 @@ configuration and are therefore part of your backups. **Save and apply** writes 
 | Widgets | Firewall Map: start view (`map_mode`), log entries (`map_logs`) | Live, Blocked, Passed; 1,000 to 20,000 | View shown first and log depth for Blocked and Passed |
 | Widgets | Uptime Monitor: targets (`up_targets`) | One target per line: `[name] address`, `host:port` or `https://…` | Up to 20 targets, checked every minute |
 | Widgets | New Devices: watch the network (`dev_watch`), Internet Outages: record outages (`out_watch`) | Checkbox | Turn the background recording of JB New Devices and JB Internet Outages on or off |
+| Weekly report | Send by e-mail (`rep_mail`), day (`rep_day`), time (`rep_hour`) | Checkbox, weekday, hour | Sends the weekly report; if it fails, it is tried again every hour for one day |
+| Weekly report | Recipients (`rep_to`), sender (`rep_from`) | E-mail addresses | Up to ten recipients; an empty sender uses the user name or the first recipient |
+| Weekly report | Mail server (`rep_server`), port (`rep_port`), encryption (`rep_security`), check certificate (`rep_verify`) | Host name, number, STARTTLS / TLS / none, checkbox | SMTP server of your mail provider |
+| Weekly report | User name (`rep_user`), password (`rep_pass`) | Text, password field | Login at the mail server; the password is stored in the OPNsense configuration (and its backups) and is never shown again |
 | Appearance in this browser | Mode | Dark, Light, Automatic, Scheduled, System theme | Stored in the browser, so every device can have its own |
 | Logo and icon | Logo (dark mode), Logo (light mode, optional), Icon | PNG, JPG, WebP or GIF up to 256 KB | Custom branding; **Default** restores the JimmyBones images |
 
@@ -460,8 +481,9 @@ Other parts of the plugin:
 | `src/opnsense/mvc/app/models/OPNsense/JimmyBones/Menu/Menu.php` | Firewall → Rules submenu |
 | `src/opnsense/mvc/app/*/OPNsense/JimmyBones/` | settings page (model, API, form, view) |
 | `src/opnsense/scripts/OPNsense/JimmyBones/jimmybones.php` | writes the logos, `settings.json`, the app manifest and the login status; runs the IP check |
-| `src/opnsense/scripts/OPNsense/JimmyBones/geomap.py`, `speedtest.py`, `monitor.py`, `insight.py`, `details.py`, `Api/WidgetsController.php`, `Api/DeviceController.php` | country index from the GeoIP aliases, firewall log and pf states for JB Firewall Map; speedtest runner and history; uptime checks, device list and gateway outages, run every minute by cron (data in `/var/db/jimmybones`); usage per device from the NetFlow database and alerts of Suricata and CrowdSec; DNS, DHCP, backup, disk and device details; API for the widgets and the device page |
+| `src/opnsense/scripts/OPNsense/JimmyBones/geomap.py`, `speedtest.py`, `monitor.py`, `insight.py`, `details.py`, `report.py`, `Api/WidgetsController.php`, `Api/DeviceController.php`, `Api/ReportController.php` | country index from the GeoIP aliases, firewall log and pf states for JB Firewall Map; speedtest runner and history; uptime checks, device list and gateway outages, run every minute by cron (data in `/var/db/jimmybones`); usage per device from the NetFlow database and alerts of Suricata and CrowdSec; DNS, DHCP, backup, disk and device details; weekly report and its e-mail; API for the widgets and the two report pages |
 | `DeviceController.php`, `views/OPNsense/JimmyBones/device.volt`, `src/opnsense/www/js/widgets/jb-device.js` | page **Reporting → JB Devices** |
+| `ReportController.php`, `views/OPNsense/JimmyBones/report.volt`, `src/opnsense/www/js/widgets/jb-report.js` | page **Reporting → JB Weekly Report** |
 | `src/opnsense/www/js/widgets/Jb*.js`, `Metadata/JimmyBones.xml`, `jb-widgets.css` | dashboard widgets JB DNS, JB DHCP, JB Backup, JB Disks, JB Interfaces, JB Data Usage, JB Threats, JB Certificates, JB Uptime Monitor, JB New Devices, JB Internet Outages, JB Speedtest, JB Firewall Map (with `jb-world.js`, Natural Earth, public domain), JB IP Check, JB Picture, JB System Overview, JB CPU, JB Firewall, JB Firewall States, JB Traffic Graph, JB vnStat Traffic, JB Gateways, JB Services, JB Top Talkers, JB VPN Overview and JB Network Devices |
 
 Rebuild the CSS with Dart Sass **1.x** (`npm i -g sass@^1.90.0` — Dart Sass 2.x is incompatible with the bundled Bootstrap 3 Sass mixins):

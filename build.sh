@@ -90,7 +90,7 @@ update_build_id() {
     done
     for m in prefs world base; do
       mid=$(cksum < "$wdir/jb-$m.js" | cut -d' ' -f1)
-      for f in "$wdir"/Jb*.js "$wdir"/jb-base.js "$wdir"/jb-device.js; do
+      for f in "$wdir"/Jb*.js "$wdir"/jb-base.js "$wdir"/jb-device.js "$wdir"/jb-report.js; do
         sed -i.bak "s/'\.\/jb-$m\.js[^']*'/'.\/jb-$m.js?v=$mid'/" "$f" && rm -f "$f.bak"
       done
     done

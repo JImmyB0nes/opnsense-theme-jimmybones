@@ -64,7 +64,7 @@ export default class JbStates extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=2730289607">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=680493399">');
         }
         this.$root = $('<div class="jbw jbw-states">' +
             '<div class="jbw-st-top"><div class="jbw-st-big"><b>–</b><small></small></div>' +

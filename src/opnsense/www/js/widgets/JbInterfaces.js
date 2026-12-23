@@ -1,4 +1,4 @@
-import JbBase from './jb-base.js?v=336711063';
+import JbBase from './jb-base.js?v=3185302058';
 import { rate as jbRate } from './jb-prefs.js?v=3291455182';
 
 const DE = {

@@ -93,6 +93,26 @@ class JimmyBones extends BaseModel
                 $messages->appendMessage(new Message(gettext('Up to 20 targets are possible.'), $this->up_targets->__reference));
             }
         }
+        $to = preg_split('/[\s,;]+/', (string)$this->rep_to, -1, PREG_SPLIT_NO_EMPTY);
+        if ($validateFullModel || $this->rep_to->isFieldChanged()) {
+            foreach ($to as $address) {
+                if (!preg_match('/^[a-z0-9._%+-]+@[a-z0-9.-]+$/i', $address)) {
+                    $messages->appendMessage(new Message(sprintf(gettext('"%s" is not an e-mail address.'), $address), $this->rep_to->__reference));
+                    break;
+                }
+            }
+            if (count($to) > 10) {
+                $messages->appendMessage(new Message(gettext('Up to 10 recipients are possible.'), $this->rep_to->__reference));
+            }
+        }
+        if ((string)$this->rep_mail === '1' && ($validateFullModel || $this->rep_mail->isFieldChanged() || $this->rep_to->isFieldChanged() || $this->rep_server->isFieldChanged())) {
+            if (!$to) {
+                $messages->appendMessage(new Message(gettext('Please enter at least one recipient.'), $this->rep_to->__reference));
+            }
+            if ((string)$this->rep_server === '') {
+                $messages->appendMessage(new Message(gettext('Please enter the mail server.'), $this->rep_server->__reference));
+            }
+        }
         foreach (['logo', 'logolight', 'icon'] as $field) {
             $node = $this->$field;
             if (!$validateFullModel && !$node->isFieldChanged()) {

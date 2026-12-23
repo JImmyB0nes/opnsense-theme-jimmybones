@@ -1,4 +1,4 @@
-import JbBase from './jb-base.js?v=336711063';
+import JbBase from './jb-base.js?v=3185302058';
 
 const EN = {
     search: 'Search name, IP, MAC or vendor',

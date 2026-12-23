@@ -152,8 +152,14 @@ export default class DevicePage extends JbBase {
         $(host).append(this.frame('jbw-devpage', '<div class="jbw-devside"><input type="search" class="jbw-devfind" autocomplete="off" spellcheck="false">' +
             '<div class="jbw-devbar"><span class="jbw-devpicks"></span><span class="jbw-sum"></span></div><div class="jbw-devlist"></div></div>' +
             '<div class="jbw-devmain"></div><div class="jbw-tip jbw-xtip"></div>'));
-        this.$root.find('.jbw-devfind').attr({ placeholder: this.tr('search'), 'aria-label': this.tr('search') });
-        this.$root.find('.jbw-devpicks').html(this.picks('f', FILTERS));
+        this.label();
+        document.addEventListener('jb-locale', () => {
+            this.label();
+            this.renderList();
+            if (this.data && !this.editing) {
+                this.render();
+            }
+        });
         this.$root.on('input', '.jbw-devfind', () => this.renderList())
             .on('click', '.jbw-devpicks .jbw-pick', e => {
                 this.filter = e.currentTarget.dataset.f;
@@ -187,6 +193,11 @@ export default class DevicePage extends JbBase {
         const listed = this.loadList();
         this.route();
         await listed;
+    }
+
+    label() {
+        this.$root.find('.jbw-devfind').attr({ placeholder: this.tr('search'), 'aria-label': this.tr('search') });
+        this.$root.find('.jbw-devpicks').html(this.picks('f', FILTERS));
     }
 
     route() {

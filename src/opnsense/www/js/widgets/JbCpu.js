@@ -20,8 +20,8 @@ const DE = {
 const KEYS = ['user', 'sys', 'intr', 'nice'];
 
 export default class JbCpu extends BaseWidget {
-    constructor() {
-        super();
+    constructor(config) {
+        super(config);
         this.tickTimeout = 10;
         this.h = [];
         this.max = 120;
@@ -30,7 +30,7 @@ export default class JbCpu extends BaseWidget {
     }
 
     getGridOptions() {
-        return { sizeToContent: 420 };
+        return { sizeToContent: 520 };
     }
 
     tr(key, vars = {}) {
@@ -137,6 +137,11 @@ export default class JbCpu extends BaseWidget {
                 this.h.shift();
             }
             this.draw();
+            const high = this.$root[0].offsetHeight;
+            if (Math.abs(high - (this.high || 0)) > 8 && this.config?.callbacks?.updateGrid) {
+                this.high = high;
+                this.config.callbacks.updateGrid();
+            }
         });
     }
 

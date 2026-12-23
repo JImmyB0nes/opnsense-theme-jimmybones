@@ -42,7 +42,7 @@ export default class JbSystem extends BaseWidget {
     }
 
     getGridOptions() {
-        return { sizeToContent: 560 };
+        return { sizeToContent: 920 };
     }
 
     tr(key, vars = {}) {

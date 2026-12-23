@@ -30,7 +30,7 @@ export default class JbStates extends BaseWidget {
     }
 
     getGridOptions() {
-        return { sizeToContent: 400 };
+        return { sizeToContent: 480 };
     }
 
     tr(key, vars = {}) {

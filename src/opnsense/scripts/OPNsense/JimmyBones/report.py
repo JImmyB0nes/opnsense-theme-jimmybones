@@ -8,7 +8,6 @@ import json
 import os
 import re
 import smtplib
-import socket
 import ssl
 import sys
 import time
@@ -482,12 +481,21 @@ def deliver(m, message, host):
         server = smtplib.SMTP_SSL(m['server'], m['port'], local_hostname=host, timeout=20, context=ctx)
     else:
         server = smtplib.SMTP(m['server'], m['port'], local_hostname=host, timeout=20)
-    with server:
+    try:
         if m['security'] == 'starttls':
             server.starttls(context=ctx)
         if m['user']:
             login(server, m['user'], m['password'])
-        return server.send_message(message)
+        server.sock.settimeout(80)
+        refused = server.send_message(message)
+        try:
+            server.sock.settimeout(5)
+            server.quit()
+        except (OSError, AttributeError):
+            pass
+        return refused
+    finally:
+        server.close()
 
 
 def reason(exc):
@@ -503,9 +511,11 @@ def reason(exc):
         return 'cert'
     if isinstance(exc, ssl.SSLError):
         return 'tls'
-    if isinstance(exc, (socket.timeout, socket.gaierror, OSError, smtplib.SMTPServerDisconnected)) and not isinstance(exc, smtplib.SMTPResponseException):
+    if isinstance(exc, smtplib.SMTPServerDisconnected):
         return 'connect'
-    return 'other'
+    if isinstance(exc, smtplib.SMTPException):
+        return 'support' if 'authentication method' in str(exc) else 'other'
+    return 'connect' if isinstance(exc, OSError) else 'other'
 
 
 def explain(exc):

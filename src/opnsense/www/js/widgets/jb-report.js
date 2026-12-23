@@ -211,6 +211,7 @@ export default class ReportPage extends JbBase {
             .on('click', '.jbw-repsend', () => this.send())
             .on('mouseenter', '.jbw-usgcol', e => this.tip(e.currentTarget))
             .on('mouseleave', '.jbw-usgcol', () => this.$root.find('.jbw-xtip').removeClass('on'));
+        document.addEventListener('jb-locale', () => this.data && this.render());
         await this.load(false);
     }
 

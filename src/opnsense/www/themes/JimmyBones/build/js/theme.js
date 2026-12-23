@@ -67,9 +67,13 @@
     }
     var LANG = resolveLang();
     function applyLocale() {
+        var before = LANG;
         LANG = resolveLang();
         if (loginTickFn) {
             loginTickFn();
+        }
+        if (LANG !== before) {
+            document.dispatchEvent(new Event('jb-locale'));
         }
     }
     window.jbLocale = {
@@ -3471,6 +3475,24 @@
         list.unshift({ t: Date.now(), board: board });
         localStorage.setItem(TEMPLATE_KEEP, JSON.stringify(list.slice(0, 3)));
     }
+    function initClippedTitles() {
+        document.addEventListener('mouseover', function (e) {
+            var el = e.target && e.target.closest ? e.target.closest('.jbw small, .jbw b, .jbw span') : null;
+            while (el && !el.classList.contains('jbw') && window.getComputedStyle(el).textOverflow !== 'ellipsis') {
+                el = el.parentElement;
+            }
+            if (!el || el.classList.contains('jbw') || (el.closest('[title]') && !el.jbClipped)) {
+                return;
+            }
+            if (el.scrollWidth > el.clientWidth) {
+                el.title = el.textContent.trim();
+                el.jbClipped = true;
+            } else if (el.jbClipped) {
+                el.removeAttribute('title');
+                el.jbClipped = false;
+            }
+        });
+    }
     function initTemplates() {
         var $ = window.jQuery;
         if (!$ || !window.BootstrapDialog) {
@@ -4635,6 +4657,7 @@
         initUpdateCheck();
         initToasts();
         initCopy();
+        initClippedTitles();
         initCpuKpi();
         initBadges();
         initPending();

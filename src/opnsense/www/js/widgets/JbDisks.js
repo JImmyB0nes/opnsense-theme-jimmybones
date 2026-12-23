@@ -109,7 +109,7 @@ export default class JbDisks extends JbBase {
         }
         return `<div class="jbw-dskcard ${lvl}"><div class="jbw-dsktop"><div class="jbw-main"><span class="jbw-name" title="${this.esc(d.model || d.dev)}">${this.esc(d.model || d.dev)}</span><span class="jbw-sub" title="${this.esc(sub)}">${this.esc(sub)}</span></div>` +
             (d.smart ? `<span class="jbw-pill ${lvl === 'ok' ? '' : lvl}">${this.t(lvl)}</span>` : '') + '</div>' +
-            (d.smart ? '' : `<span class="jbw-sub">${this.t('silent')}</span>`) +
+            (d.smart ? '' : `<span class="jbw-sub" title="${this.t('silent')}">${this.t('silent')}</span>`) +
             (left === null ? '' : `<div class="jbw-dsklife"><span>${this.t('left')}</span><b>${this.esc(this.pct(left, 0))}</b><div class="jbw-crtbar"><i style="width:${left}%"></i></div></div>`) +
             (d.smart ? `<div class="jbw-dskfacts">${this.fact('temp', d.temp === null ? null : d.temp + ' °C', this.hot(d))}${this.fact('hours', d.hours === null ? null : this.run(d.hours))}` +
                 `${this.fact('written', d.written ? this.bytes(d.written) : null)}${this.fact('cycles', d.cycles === null ? null : this.count(d.cycles))}</div>` : '') +

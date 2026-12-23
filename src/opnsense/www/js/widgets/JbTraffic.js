@@ -27,7 +27,7 @@ export default class JbTraffic extends BaseWidget {
     }
 
     getGridOptions() {
-        return { sizeToContent: 420 };
+        return { sizeToContent: 480 };
     }
 
     tr(key, vars = {}) {

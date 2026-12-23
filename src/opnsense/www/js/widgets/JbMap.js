@@ -319,6 +319,9 @@ export default class JbMap extends BaseWidget {
         const d = this.data;
         const live = this.filter === 'live';
         this.$root.find('[data-f]').each((i, b) => $(b).toggleClass('on', $(b).attr('data-f') === this.filter));
+        if (!d) {
+            return;
+        }
         const $note = this.$root.find('.jbw-mnote');
         const list = this.rows();
         this.max = list.length ? list[0].v : 1;

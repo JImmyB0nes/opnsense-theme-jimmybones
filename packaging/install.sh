@@ -39,7 +39,7 @@ else
 fi
 install -m 0644 "${TEMP_DIR}/jimmybones.conf" "${REPO_PATH}"
 
-pkg update -f
+pkg update -f -r JimmyBones
 
 echo
 echo 'JimmyBones repository added.'

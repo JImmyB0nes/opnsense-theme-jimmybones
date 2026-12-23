@@ -1,4 +1,4 @@
-import JbBase from './jb-base.js?v=2913995335';
+import JbBase from './jb-base.js?v=336711063';
 
 const DE = {
     title: 'JB DNS',
@@ -91,9 +91,9 @@ export default class JbDns extends JbBase {
         const t = (d.start + d.step * i) * 1000;
         const h = { hour: '2-digit', minute: '2-digit' };
         if (long) {
-            return this.date(t, this.range === 'week' ? undefined : h) + ' – ' + this.date(t + d.step * 1000, h);
+            return this.date(t, d.range === 'week' ? undefined : h) + ' – ' + this.date(t + d.step * 1000, h);
         }
-        return this.date(t, this.range === 'week' ? { day: '2-digit', month: '2-digit' } : h);
+        return this.date(t, d.range === 'week' ? { day: '2-digit', month: '2-digit' } : h);
     }
 
     render() {
@@ -113,7 +113,7 @@ export default class JbDns extends JbBase {
         }
         $sum.text(this.tr('share', { p: this.pct(d.blocked / d.total * 100) }));
         const max = Math.max(1, ...d.slots.map(s => s[0] + s[1]));
-        const every = this.range === 'week' ? 4 : this.range === 'day' ? 4 : 5;
+        const every = d.range === 'week' ? 4 : d.range === 'day' ? 4 : 5;
         const cols = d.slots.map((s, i) => `<div class="jbw-col jbw-usgcol" data-i="${i}"><div class="jbw-stack"><i class="jbw-dno" style="height:${(s[1] / max * 100).toFixed(2)}%"></i>` +
             `<i class="jbw-dok" style="height:${(s[0] / max * 100).toFixed(2)}%"></i></div><span>${i % every === 0 ? this.esc(this.slot(i)) : ''}</span></div>`).join('');
         let html = `<div class="jbw-outkpi">${this.kpi('queries', this.count(d.total))}${this.kpi('blocked', this.count(d.blocked), d.blocked ? 'bad' : '')}` +

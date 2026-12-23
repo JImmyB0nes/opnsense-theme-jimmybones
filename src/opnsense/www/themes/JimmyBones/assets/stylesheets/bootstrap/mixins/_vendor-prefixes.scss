@@ -1,21 +1,3 @@
-// Vendor Prefixes
-//
-// All vendor mixins are deprecated as of v3.2.0 due to the introduction of
-// Autoprefixer in our Gruntfile. They will be removed in v4.
-
-// - Animations
-// - Backface visibility
-// - Box shadow
-// - Box sizing
-// - Content columns
-// - Hyphens
-// - Placeholder text
-// - Transformations
-// - Transitions
-// - User Select
-
-
-// Animations
 @mixin animation($animation) {
   -webkit-animation: $animation;
        -o-animation: $animation;
@@ -50,34 +32,23 @@
           animation-fill-mode: $fill-mode;
 }
 
-// Backface visibility
-// Prevent browsers from flickering when using CSS 3D transforms.
-// Default value is `visible`, but can be changed to `hidden`
-
 @mixin backface-visibility($visibility){
   -webkit-backface-visibility: $visibility;
      -moz-backface-visibility: $visibility;
           backface-visibility: $visibility;
 }
 
-// Drop shadows
-//
-// Note: Deprecated `.box-shadow()` as of v3.1.0 since all of Bootstrap's
-// supported browsers that have box shadow capabilities now support it.
-
 @mixin box-shadow($shadow...) {
-  -webkit-box-shadow: $shadow; // iOS <4.3 & Android <4.1
+  -webkit-box-shadow: $shadow;
           box-shadow: $shadow;
 }
 
-// Box sizing
 @mixin box-sizing($boxmodel) {
   -webkit-box-sizing: $boxmodel;
      -moz-box-sizing: $boxmodel;
           box-sizing: $boxmodel;
 }
 
-// CSS3 Content Columns
 @mixin content-columns($column-count, $column-gap: $grid-gutter-width) {
   -webkit-column-count: $column-count;
      -moz-column-count: $column-count;
@@ -87,53 +58,50 @@
           column-gap: $column-gap;
 }
 
-// Optional hyphenation
 @mixin hyphens($mode: auto) {
   word-wrap: break-word;
   -webkit-hyphens: $mode;
      -moz-hyphens: $mode;
-      -ms-hyphens: $mode; // IE10+
+      -ms-hyphens: $mode;
        -o-hyphens: $mode;
           hyphens: $mode;
 }
 
-// Placeholder text
 @mixin placeholder($color: $input-color-placeholder) {
-  &::-moz-placeholder           { color: $color;   // Firefox
-                                  opacity: 1; } // See https://github.com/twbs/bootstrap/pull/11526
-  &:-ms-input-placeholder       { color: $color; } // Internet Explorer 10+
-  &::-webkit-input-placeholder  { color: $color; } // Safari and Chrome
+  &::-moz-placeholder           { color: $color;
+                                  opacity: 1; }
+  &:-ms-input-placeholder       { color: $color; }
+  &::-webkit-input-placeholder  { color: $color; }
 }
 
-// Transformations
 @mixin scale($ratio...) {
   -webkit-transform: scale($ratio);
-      -ms-transform: scale($ratio); // IE9 only
+      -ms-transform: scale($ratio);
        -o-transform: scale($ratio);
           transform: scale($ratio);
 }
 
 @mixin scaleX($ratio) {
   -webkit-transform: scaleX($ratio);
-      -ms-transform: scaleX($ratio); // IE9 only
+      -ms-transform: scaleX($ratio);
        -o-transform: scaleX($ratio);
           transform: scaleX($ratio);
 }
 @mixin scaleY($ratio) {
   -webkit-transform: scaleY($ratio);
-      -ms-transform: scaleY($ratio); // IE9 only
+      -ms-transform: scaleY($ratio);
        -o-transform: scaleY($ratio);
           transform: scaleY($ratio);
 }
 @mixin skew($x, $y) {
   -webkit-transform: skewX($x) skewY($y);
-      -ms-transform: skewX($x) skewY($y); // See https://github.com/twbs/bootstrap/issues/4885; IE9+
+      -ms-transform: skewX($x) skewY($y);
        -o-transform: skewX($x) skewY($y);
           transform: skewX($x) skewY($y);
 }
 @mixin translate($x, $y) {
   -webkit-transform: translate($x, $y);
-      -ms-transform: translate($x, $y); // IE9 only
+      -ms-transform: translate($x, $y);
        -o-transform: translate($x, $y);
           transform: translate($x, $y);
 }
@@ -143,19 +111,19 @@
 }
 @mixin rotate($degrees) {
   -webkit-transform: rotate($degrees);
-      -ms-transform: rotate($degrees); // IE9 only
+      -ms-transform: rotate($degrees);
        -o-transform: rotate($degrees);
           transform: rotate($degrees);
 }
 @mixin rotateX($degrees) {
   -webkit-transform: rotateX($degrees);
-      -ms-transform: rotateX($degrees); // IE9 only
+      -ms-transform: rotateX($degrees);
        -o-transform: rotateX($degrees);
           transform: rotateX($degrees);
 }
 @mixin rotateY($degrees) {
   -webkit-transform: rotateY($degrees);
-      -ms-transform: rotateY($degrees); // IE9 only
+      -ms-transform: rotateY($degrees);
        -o-transform: rotateY($degrees);
           transform: rotateY($degrees);
 }
@@ -172,12 +140,9 @@
 @mixin transform-origin($origin) {
   -webkit-transform-origin: $origin;
      -moz-transform-origin: $origin;
-      -ms-transform-origin: $origin; // IE9 only
+      -ms-transform-origin: $origin;
           transform-origin: $origin;
 }
-
-
-// Transitions
 
 @mixin transition($transition...) {
   -webkit-transition: $transition;
@@ -207,13 +172,9 @@
           transition: transform $transition;
 }
 
-
-// User select
-// For selecting text on the page
-
 @mixin user-select($select) {
   -webkit-user-select: $select;
      -moz-user-select: $select;
-      -ms-user-select: $select; // IE10+
+      -ms-user-select: $select;
           user-select: $select;
 }

@@ -1,4 +1,4 @@
-import JbBase from './jb-base.js?v=2913995335';
+import JbBase from './jb-base.js?v=336711063';
 
 const EN = {
     search: 'Search name, IP, MAC or vendor',
@@ -149,7 +149,7 @@ export default class DevicePage extends JbBase {
     }
 
     async start(host) {
-        $(host).append(this.frame('jbw-dev', '<div class="jbw-devside"><input type="search" class="jbw-devfind" autocomplete="off" spellcheck="false">' +
+        $(host).append(this.frame('jbw-devpage', '<div class="jbw-devside"><input type="search" class="jbw-devfind" autocomplete="off" spellcheck="false">' +
             '<div class="jbw-devbar"><span class="jbw-devpicks"></span><span class="jbw-sum"></span></div><div class="jbw-devlist"></div></div>' +
             '<div class="jbw-devmain"></div><div class="jbw-tip jbw-xtip"></div>'));
         this.$root.find('.jbw-devfind').attr({ placeholder: this.tr('search'), 'aria-label': this.tr('search') });
@@ -165,7 +165,10 @@ export default class DevicePage extends JbBase {
                 this.keep('jb-device-period', this.period);
                 this.$root.find('.jbw-devusage').html(this.usage());
             })
-            .on('click', '.jbw-devre', () => this.open())
+            .on('click', '.jbw-devre', () => {
+                this.loadList();
+                this.open();
+            })
             .on('click', '.jbw-devedit', () => this.edit(true))
             .on('click', '.jbw-devno', () => this.edit(false))
             .on('submit', '.jbw-devform', e => {
@@ -230,7 +233,7 @@ export default class DevicePage extends JbBase {
         rows.sort((a, b) => (b.online - a.online) || (this.order(a.ip) - this.order(b.ip)) || a.mac.localeCompare(b.mac));
         $sum.text(rows.length === 1 ? this.tr('shownOne') : this.tr('shown', { n: this.count(rows.length) }));
         const at = $list.scrollTop();
-        $list.html(rows.map(r => `<a class="jbw-devrow${this.key && (this.key === r.mac || this.key === r.ip || this.key === String(r.ip6).toLowerCase()) ? ' on' : ''}" href="#${encodeURIComponent(r.mac)}">` +
+        $list.html(rows.map(r => `<a class="jbw-devitem${this.key && (this.key === r.mac || this.key === r.ip || this.key === String(r.ip6).toLowerCase()) ? ' on' : ''}" href="#${encodeURIComponent(r.mac)}">` +
             `<span class="jbw-dot ${r.online ? 'ok' : ''}" title="${this.t(r.online ? 'online' : 'offline')}"></span><span class="jbw-main"><span class="jbw-name">${this.esc(this.name(r))}</span>` +
             `<span class="jbw-sub">${this.esc([r.ip || r.ip6, r.intf].filter(Boolean).join(' · ') || r.mac)}</span></span></a>`).join('') || `<div class="jbw-empty">${this.t(this.list.length ? 'none' : 'learn')}</div>`);
         $list.scrollTop(at);

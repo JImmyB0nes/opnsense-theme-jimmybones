@@ -145,6 +145,8 @@
             <disk>Disk</disk>
             <states>States</states>
             <uptime>Uptime</uptime>
+            <day1>day</day1>
+            <daysn>days</daysn>
             <load>Load</load>
             <temp>Temperature</temp>
             <swap>Swap</swap>

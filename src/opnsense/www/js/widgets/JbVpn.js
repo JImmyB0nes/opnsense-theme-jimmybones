@@ -59,7 +59,7 @@ export default class JbVpn extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=4068994744">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=2730289607">');
         }
         this.$root = $('<div class="jbw jbw-vpn"><div class="jbw-head"></div><div class="jbw-list"><div class="jbw-empty">…</div></div></div>');
         this.$root.attr('id', 'jbw-' + this.id);
@@ -153,7 +153,7 @@ export default class JbVpn extends BaseWidget {
         $box.html('<div class="jbw-tiles">' + items.slice(0, 30).map(i => {
             const lvl = i.on ? 'ok' : (i.warn ? 'warn' : 'bad');
             const state = i.on ? this.tr('online') : (i.warn ? this.tr('stale') : this.tr('offline'));
-            const m = (k, v, c) => `<div${c ? ` class="${c}"` : ''}><small>${this.esc(k)}</small><b>${this.esc(v)}</b></div>`;
+            const m = (k, v, c) => `<div${c ? ` class="${c}"` : ''} title="${this.esc(k)}: ${this.esc(v)}"><small>${this.esc(k)}</small><b>${this.esc(v)}</b></div>`;
             return `<a class="jbw-tile jbw-t-${lvl}" href="${i.link}">` +
                 `<div class="jbw-tile-top"><i class="jbw-dot ${lvl}"></i>` +
                 `<span class="jbw-name" title="${this.esc(i.name)}">${this.esc(i.name)}</span>` +

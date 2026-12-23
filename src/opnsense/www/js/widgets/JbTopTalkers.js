@@ -35,7 +35,7 @@ export default class JbTopTalkers extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=4068994744">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=2730289607">');
         }
         this.$root = $('<div class="jbw jbw-top"><div class="jbw-head"><span class="jbw-sum"></span></div>' +
             '<div class="jbw-list"><div class="jbw-empty">…</div></div></div>');
@@ -94,7 +94,7 @@ export default class JbTopTalkers extends BaseWidget {
             const sub = (name !== h.address ? h.address + ' · ' : '') + String(h.intf).toUpperCase();
             const pct = Math.max(2, Math.round((h.rate_bits || 0) / max * 100));
             return `<div class="jbw-row jbw-rank${i < 3 ? ' top' : ''}"><span class="jbw-no">${i + 1}</span><div class="jbw-main"><span class="jbw-name" title="${this.esc(name)}">${this.esc(name)}</span>` +
-                `<span class="jbw-sub">${this.esc(sub)}</span></div>` +
+                `<span class="jbw-sub" title="${this.esc(sub)}">${this.esc(sub)}</span></div>` +
                 `<div class="jbw-side"><span class="jbw-down">▼ ${this.rate(h.rate_bits_in)}</span>` +
                 `<small class="jbw-up">▲ ${this.rate(h.rate_bits_out)}</small></div>` +
                 `<div class="jbw-bar"><i style="width:${pct}%"></i></div></div>`;

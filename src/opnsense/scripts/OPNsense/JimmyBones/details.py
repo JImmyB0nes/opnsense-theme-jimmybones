@@ -467,7 +467,7 @@ def ata_written(data, table):
 
 
 def disk(dev):
-    path = '/dev/' + ('nvme' + dev[3:] if re.match(r'^nda\d+$', dev) else dev)
+    path = '/dev/' + ('nvme' + dev[3:] if re.match(r'^(nda|nvd)\d+$', dev) else dev)
     data = insight.run_json([SMARTCTL, '-j', '-n', 'standby', '-a', '-l', 'devstat', path], 25)
     data = data if isinstance(data, dict) else {}
     row = {'dev': dev, 'model': str(data.get('model_name') or data.get('scsi_model_name') or data.get('product') or ''), 'serial': str(data.get('serial_number') or ''),
@@ -556,10 +556,12 @@ def device_list():
     return {'now': now, 'devices': rows}
 
 
-def flows_of(addrs, step, slots):
+def flows_of(addrs, step, slots, wans):
     marks = {t: i for i, t in enumerate(slots)}
     down, up = [0] * len(slots), [0] * len(slots)
-    for stamp, _, addr, direction, octets in insight.flow_rows(step, slots[0], sorted(addrs)):
+    for stamp, dev, _, direction, octets in insight.flow_rows(step, slots[0], sorted(addrs)):
+        if insight.outside(dev, wans):
+            continue
         i = marks.get(insight.slot_of(stamp, step))
         if i is not None:
             (up if direction == 'in' else down)[i] += number(octets)
@@ -570,10 +572,11 @@ def device_usage(root, addrs):
     if not insight.flows_enabled(root):
         return {'enabled': False}
     now = int(time.time())
+    wans, _ = insight.wan_devices(root)
     out = {'enabled': True}
     for kind in ('today', 'month'):
         step, slots = insight.window(kind, now)
-        down, up = flows_of(addrs, step, slots)
+        down, up = flows_of(addrs, step, slots, wans)
         out[kind] = {'step': step, 'slots': slots, 'down': down, 'up': up}
     return out
 
@@ -654,12 +657,12 @@ def device(key):
     now = int(time.time())
     root = insight.config()
     owners, _ = insight.address_owners()
-    mac = key if MAC.match(key) else owners.get(key, '')
-    if not mac:
+    if not MAC.match(key):
         try:
             key = str(ipaddress.ip_address(key))
         except ValueError:
             return {'error': 'unknown device'}
+    mac = key if MAC.match(key) else owners.get(key, '')
     addrs = {a.lower() for a, m in owners.items() if mac and m == mac and not a.lower().startswith('fe80')} | (set() if MAC.match(key) else {key})
     info = next((r for r in device_list()['devices'] if mac and r['mac'] == mac), None)
     if info is None and mac:

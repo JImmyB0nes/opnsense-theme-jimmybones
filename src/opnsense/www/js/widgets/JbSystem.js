@@ -1,4 +1,4 @@
-import { pace } from './jb-prefs.js';
+import { pace } from './jb-prefs.js?v=3291455182';
 
 const DE = {
     title: 'JB System Overview',
@@ -105,7 +105,7 @@ export default class JbSystem extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=1803752270">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=4068994744">');
         }
         const ic = p => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
         this.$root = $('<div class="jbw jbw-sys">' +

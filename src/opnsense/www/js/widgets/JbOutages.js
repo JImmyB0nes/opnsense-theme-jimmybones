@@ -1,4 +1,4 @@
-import { pace } from './jb-prefs.js';
+import { pace } from './jb-prefs.js?v=3291455182';
 
 const DE = {
     title: 'JB Internet-Ausfälle',
@@ -74,7 +74,7 @@ export default class JbOutages extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=1803752270">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=4068994744">');
         }
         const picks = Object.keys(RANGES).map(r => `<button type="button" class="jbw-chip jbw-pick" data-r="${r}"></button>`).join('');
         this.$root = $('<div class="jbw jbw-otg"><div class="jbw-head"><span class="jbw-pill jbw-outsum"></span>' +

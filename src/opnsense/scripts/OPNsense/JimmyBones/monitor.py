@@ -278,6 +278,9 @@ def merge_devices(now, seen, names, ifn):
             rec = {'first': now, 'new': not first_run, 'vendor': str(vendors(mac))[:48]}
             known[mac] = rec
             changed = True
+        if 'vendor' not in rec:
+            vendors = vendors or vendor_db()
+            rec['vendor'] = str(vendors(mac))[:48]
         intf = ifn.get(info['intf'], info['intf'])
         name = names.get(mac, rec.get('name', ''))
         if rec.get('ip') != info['ip'] or rec.get('intf') != intf or rec.get('name', '') != name or now - rec.get('last', 0) >= 600:
@@ -286,7 +289,7 @@ def merge_devices(now, seen, names, ifn):
         if info.get('ip6'):
             rec['ip6'] = info['ip6']
     if len(known) > MAX_DEVICES:
-        keep = sorted(known.items(), key=lambda kv: kv[1].get('last', 0), reverse=True)[:MAX_DEVICES]
+        keep = sorted(known.items(), key=lambda kv: (bool(kv[1].get('label')), kv[1].get('last', 0)), reverse=True)[:MAX_DEVICES]
         known = dict(keep)
         changed = True
     if changed:
@@ -429,7 +432,7 @@ def status_devices():
         if not isinstance(d, dict):
             continue
         if d.get('new') or now - d.get('first', 0) < 7 * DAY and d.get('first', 0) > db.get('baseline', 0):
-            rows.append(dict(d, mac=mac, online=now - d.get('last', 0) < 900))
+            rows.append(dict(d, mac=mac, name=d.get('label') or d.get('name', ''), online=now - d.get('last', 0) < 900))
     rows.sort(key=lambda r: r.get('first', 0), reverse=True)
     online = sum(1 for d in devs.values() if isinstance(d, dict) and now - d.get('last', 0) < 900)
     return {'now': now, 'enabled': p.get('dev_watch', True), 'baseline': db.get('baseline'),

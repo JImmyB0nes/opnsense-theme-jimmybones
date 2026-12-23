@@ -110,7 +110,19 @@ def window(kind, now):
     return DAY, [today - (days - 1 - i) * DAY for i in range(days)]
 
 
-def flow_rows(step, start):
+def flows_enabled(root):
+    return root.findtext('OPNsense/Netflow/collect/enable') == '1' and bool(root.findtext('OPNsense/Netflow/capture/interfaces'))
+
+
+def slot_of(stamp, step):
+    try:
+        t = calendar.timegm(time.strptime(str(stamp)[:19], '%Y-%m-%d %H:%M:%S'))
+    except ValueError:
+        return None
+    return t - t % step
+
+
+def flow_rows(step, start, addrs=None):
     path = '%s/src_addr_%06d.sqlite' % (NETFLOW_DIR, step)
     if not os.path.isfile(path):
         return []
@@ -119,8 +131,8 @@ def flow_rows(step, start):
         db = sqlite3.connect('file:%s?mode=ro' % path, uri=True, timeout=8)
         return db.execute(
             'select cast(mtime as text), "if", src_addr, direction, sum(octets) from timeserie '
-            'where mtime >= ? group by mtime, "if", src_addr, direction',
-            (time.strftime('%Y-%m-%d %H:%M:%S', time.gmtime(start)),)).fetchall()
+            'where mtime >= ? %s group by mtime, "if", src_addr, direction' % ('' if addrs is None else 'and src_addr in (%s)' % ','.join('?' * len(addrs))),
+            [time.strftime('%Y-%m-%d %H:%M:%S', time.gmtime(start))] + list(addrs or [])).fetchall()
     except sqlite3.Error:
         return []
     finally:
@@ -131,7 +143,7 @@ def flow_rows(step, start):
 def usage(kind):
     now = int(time.time())
     root = config()
-    enabled = root.findtext('OPNsense/Netflow/collect/enable') == '1' and bool(root.findtext('OPNsense/Netflow/capture/interfaces'))
+    enabled = flows_enabled(root)
     step, slots = window(kind, now)
     out = {'now': now, 'enabled': enabled, 'range': kind, 'step': step, 'slots': slots,
            'down': [0] * len(slots), 'up': [0] * len(slots), 'hosts': [], 'count': 0}
@@ -151,11 +163,7 @@ def usage(kind):
             good[addr] = usable(addr, own)
         if not good[addr]:
             continue
-        try:
-            t = calendar.timegm(time.strptime(str(stamp)[:19], '%Y-%m-%d %H:%M:%S'))
-        except ValueError:
-            continue
-        i = index.get(t - t % step)
+        i = index.get(slot_of(stamp, step))
         if i is None:
             continue
         mac = owners.get(addr.lower(), '')
@@ -171,7 +179,7 @@ def usage(kind):
     for h in ranked[:TOP_HOSTS]:
         d = known.get(h['mac']) if isinstance(known.get(h['mac']), dict) else {}
         addrs = sorted(h['addrs'], key=lambda a: (':' in a, -h['addrs'][a]))
-        out['hosts'].append({'ip': addrs[0], 'more': addrs[1:5], 'mac': h['mac'], 'name': names.get(h['mac']) or d.get('name') or '',
+        out['hosts'].append({'ip': addrs[0], 'more': addrs[1:5], 'mac': h['mac'], 'name': d.get('label') or names.get(h['mac']) or d.get('name') or '',
                              'vendor': d.get('vendor') or '', 'intf': ifn.get(h['intf'], h['intf']), 'down': h['down'], 'up': h['up']})
     out['count'] = len(ranked)
     return out

@@ -88,6 +88,12 @@ update_build_id() {
     for f in "$wdir"/Jb*.js "$wdir"/jb-base.js; do
       sed -i.bak "s/jb-widgets\.css?v=[0-9a-z]*/jb-widgets.css?v=$wid/" "$f" && rm -f "$f.bak"
     done
+    for m in prefs world base; do
+      mid=$(cksum < "$wdir/jb-$m.js" | cut -d' ' -f1)
+      for f in "$wdir"/Jb*.js "$wdir"/jb-base.js "$wdir"/jb-device.js; do
+        sed -i.bak "s/'\.\/jb-$m\.js[^']*'/'.\/jb-$m.js?v=$mid'/" "$f" && rm -f "$f.bak"
+      done
+    done
     echo "widgets css $wid"
   fi
 }

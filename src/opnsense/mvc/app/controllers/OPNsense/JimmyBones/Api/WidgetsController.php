@@ -74,4 +74,31 @@ class WidgetsController extends ApiControllerBase
     {
         return $this->insight('threats');
     }
+
+    private function details($kind, $arg = '')
+    {
+        $data = json_decode(trim((new Backend())->configdpRun('jimmybones details', [$kind, $arg, ''])), true);
+        return is_array($data) ? $data : ['error' => 'backend'];
+    }
+
+    public function dnsAction()
+    {
+        $range = (string)$this->request->get('range');
+        return $this->details('dns', in_array($range, ['hour', 'day', 'week'], true) ? $range : 'day');
+    }
+
+    public function dhcpAction()
+    {
+        return $this->details('dhcp');
+    }
+
+    public function disksAction()
+    {
+        return $this->details('disks');
+    }
+
+    public function backupAction()
+    {
+        return $this->details($this->request->isPost() && $this->request->getPost('done') === '1' ? 'backupmark' : 'backup');
+    }
 }

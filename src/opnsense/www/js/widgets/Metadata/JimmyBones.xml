@@ -533,6 +533,7 @@
             <otherOne>1 more device</otherOne>
             <all>All devices</all>
             <reset>Clear selection</reset>
+            <details>Details</details>
             <nat>Downloads missing? Add the WAN to "NAT interfaces" in NetFlow as well.</nat>
         </translations>
     </jbusage>
@@ -608,4 +609,138 @@
             <lan>internal</lan>
         </translations>
     </jbthreats>
+    <jbdns>
+        <filename>JbDns.js</filename>
+        <link>/ui/unbound/overview</link>
+        <endpoints>
+            <endpoint>/api/jimmybones/widgets/dns</endpoint>
+        </endpoints>
+        <translations>
+            <title>JB DNS</title>
+            <hour>1 h</hour>
+            <day>24 h</day>
+            <week>7 days</week>
+            <queries>Queries</queries>
+            <blocked>Blocked</blocked>
+            <cached>From cache</cached>
+            <clients>Devices</clients>
+            <allowed>Allowed</allowed>
+            <share>{p} blocked</share>
+            <denied>Blocked domains</denied>
+            <top>Most queried</top>
+            <who>Devices</who>
+            <ms>Average answer time without cache {n} ms</ms>
+            <noList>No blocklist is active.</noList>
+            <error>DNS data is not available.</error>
+            <off>This needs Unbound DNS with statistics turned on: Reporting → Unbound DNS, in the settings there.</off>
+            <setup>Open Unbound DNS</setup>
+            <empty>No DNS queries in this period.</empty>
+            <noneDenied>Nothing blocked in this period</noneDenied>
+            <firewall>This firewall</firewall>
+        </translations>
+    </jbdns>
+    <jbdhcp>
+        <filename>JbDhcp.js</filename>
+        <endpoints>
+            <endpoint>/api/jimmybones/widgets/dhcp</endpoint>
+        </endpoints>
+        <translations>
+            <title>JB DHCP</title>
+            <fine>Enough free addresses</fine>
+            <tight>A range is getting tight</tight>
+            <full>A range is almost full</full>
+            <active>Active leases</active>
+            <free>Free</free>
+            <fixed>Reserved</fixed>
+            <six>IPv6</six>
+            <used>{u} of {n} in use</used>
+            <recent>Latest leases</recent>
+            <ending>Expiring next</ending>
+            <until>{t} left</until>
+            <forever>unlimited</forever>
+            <reserved>reserved</reserved>
+            <unknown>Unknown device</unknown>
+            <error>DHCP data is not available.</error>
+            <off>No DHCP server is turned on on this firewall.</off>
+            <setup>Set up DHCP</setup>
+            <noPool>No IPv4 address range is configured.</noPool>
+            <noLease>No leases yet.</noLease>
+            <renew>Devices usually renew their lease on their own after half of its lifetime.</renew>
+        </translations>
+    </jbdhcp>
+    <jbbackup>
+        <filename>JbBackup.js</filename>
+        <link>/diag_backup.php</link>
+        <endpoints>
+            <endpoint>/api/jimmybones/widgets/backup</endpoint>
+        </endpoints>
+        <translations>
+            <title>JB Backup</title>
+            <good>Backed up</good>
+            <stale>Backup is outdated</stale>
+            <never>No external backup</never>
+            <failed>Backup failed</failed>
+            <last>Last backup outside the firewall</last>
+            <nothing>none yet</nothing>
+            <none>No changes since then</none>
+            <one>1 change since then</one>
+            <many>{n} changes since then</many>
+            <more>At least {n} changes since then</more>
+            <areas>Changed areas</areas>
+            <auto>Automatic via {s}</auto>
+            <autoRun>last run {t}</autoRun>
+            <autoFail>last run {t} failed</autoFail>
+            <autoWait>no run found yet</autoWait>
+            <noAuto>No automatic backup set up</noAuto>
+            <setup>Set up</setup>
+            <download>Download now</download>
+            <loading>Loading …</loading>
+            <dlFail>The download did not work.</dlFail>
+            <keepSafe>The file contains passwords and keys. Keep it in a safe place.</keepSafe>
+            <local>{n} revisions on the firewall, oldest from {t}</local>
+            <changes>Latest changes</changes>
+            <history>History and compare</history>
+            <changed>changed</changed>
+            <error>Backup data is not available.</error>
+        </translations>
+    </jbbackup>
+    <jbdisks>
+        <filename>JbDisks.js</filename>
+        <endpoints>
+            <endpoint>/api/jimmybones/widgets/disks</endpoint>
+        </endpoints>
+        <translations>
+            <title>JB Disks</title>
+            <healthy>All good</healthy>
+            <watch>Keep an eye on it</watch>
+            <broken>Replace a disk</broken>
+            <noSmart>No health data</noSmart>
+            <left>Life left</left>
+            <temp>Temperature</temp>
+            <hours>Running time</hours>
+            <written>Written</written>
+            <cycles>Starts</cycles>
+            <years>{n} years</years>
+            <days>{n} days</days>
+            <ok>healthy</ok>
+            <bad>failing</bad>
+            <warn>needs attention</warn>
+            <silent>no SMART data (asleep or not supported)</silent>
+            <media>{n} media errors</media>
+            <spare>Only {n} % spare space left</spare>
+            <warning>The drive reports a warning</warning>
+            <realloc>{n} replaced sectors</realloc>
+            <pending>{n} unreadable sectors</pending>
+            <uncorrect>{n} uncorrectable sectors</uncorrect>
+            <failing>A value is below its limit</failing>
+            <worn>Almost worn out</worn>
+            <hot>Too warm</hot>
+            <volumes>Storage space</volumes>
+            <used>{u} of {n} used</used>
+            <pool>Pool status: {s}</pool>
+            <error>Disk data is not available.</error>
+            <tool>Install the plugin "os-smart" for health, temperature and wear.</tool>
+            <plugins>Open plugins</plugins>
+        </translations>
+    </jbdisks>
 </metadata>

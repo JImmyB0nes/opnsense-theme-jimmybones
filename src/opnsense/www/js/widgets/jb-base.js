@@ -1,4 +1,4 @@
-import { pace } from './jb-prefs.js';
+import { pace } from './jb-prefs.js?v=3291455182';
 
 export default class JbBase extends BaseWidget {
     constructor(words) {
@@ -92,7 +92,7 @@ export default class JbBase extends BaseWidget {
 
     frame(cls, html) {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=1803752270">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=4068994744">');
         }
         this.$root = $(`<div class="jbw ${cls}">${html}</div>`);
         this.$root.attr('id', 'jbw-' + this.id);
@@ -114,6 +114,34 @@ export default class JbBase extends BaseWidget {
         } catch (e) {
             return null;
         }
+    }
+
+    post(url, data) {
+        return new Promise(resolve => {
+            $.ajax({
+                type: 'POST',
+                url,
+                dataType: 'json',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                timeout: this.timeoutPeriod,
+                success: resolve,
+                error: () => resolve(null)
+            });
+        });
+    }
+
+    deviceUrl(key) {
+        return key && document.querySelector('#mainmenu a[href="/ui/jimmybones/device"]') ? '/ui/jimmybones/device#' + encodeURIComponent(key) : '';
+    }
+
+    deviceName(name, key) {
+        const url = this.deviceUrl(key);
+        return url ? `<a class="jbw-devlink" href="${url}">${this.esc(name)}</a>` : this.esc(name);
+    }
+
+    pct(v, digits = 1) {
+        return Number(v || 0).toLocaleString(this.de() ? 'de-DE' : 'en-US', { maximumFractionDigits: digits }) + ' %';
     }
 
     note(sel, text, href, label) {

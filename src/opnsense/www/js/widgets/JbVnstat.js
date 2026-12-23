@@ -1,4 +1,4 @@
-import { pace } from './jb-prefs.js';
+import { pace } from './jb-prefs.js?v=3291455182';
 
 const DE = {
     title: 'JB vnStat-Traffic',
@@ -61,7 +61,7 @@ export default class JbVnstat extends BaseWidget {
 
     getMarkup() {
         if (!document.getElementById('jb-widgets-css')) {
-            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=1803752270">');
+            $('head').append('<link id="jb-widgets-css" rel="stylesheet" href="/ui/js/widgets/jb-widgets.css?v=4068994744">');
         }
         this.$root = $('<div class="jbw jbw-vn"><div class="jbw-head jbw-ifs"></div><div class="jbw-tabs"></div>' +
             '<div class="jbw-stats"></div><div class="jbw-bars"><div class="jbw-empty">…</div></div></div>');

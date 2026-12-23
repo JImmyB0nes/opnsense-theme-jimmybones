@@ -1,4 +1,7 @@
 <menu>
+    <Reporting>
+        <JimmyBonesDevices order="25" VisibleName="JB Devices" url="/ui/jimmybones/device" cssClass="fa fa-laptop fa-fw"/>
+    </Reporting>
     <System>
         <Settings>
             <JimmyBones VisibleName="JimmyBones Theme" url="/ui/jimmybones"/>

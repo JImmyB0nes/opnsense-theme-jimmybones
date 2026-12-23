@@ -29,7 +29,7 @@
 
 <img src="screenshots/dashboard-v3.png" alt="JimmyBones dashboard in the Ember dark palette" width="100%">
 
-<sub>Dashboard · Ember dark palette · v1.13.0</sub>
+<sub>Dashboard · Ember dark palette</sub>
 
 </div>
 
@@ -83,7 +83,7 @@ All screenshots are rendered from the real compiled theme CSS on OPNsense 26.7.
   </tr>
 </table>
 
-### New in 1.16
+### Pages, widgets and tools
 
 <table>
   <tr>
@@ -91,35 +91,35 @@ All screenshots are rendered from the real compiled theme CSS on OPNsense 26.7.
     <td width="50%"><img src="screenshots/gateways.png" alt="Gateway history in the WAN pop-up"><br><sub><b>WAN pop-up</b> — latency and packet loss history of every gateway</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="screenshots/report.png" alt="JB Weekly Report page"><br><sub><b>Reporting → JB Weekly Report (1.25)</b> — the last seven days compared with the week before</sub></td>
-    <td width="50%"><img src="screenshots/templates.png" alt="Dashboard templates"><br><sub><b>Dashboard templates (1.25)</b> — Overview, Network and Security with one click</sub></td>
+    <td width="50%"><img src="screenshots/report.png" alt="JB Weekly Report page"><br><sub><b>Reporting → JB Weekly Report</b> — the last seven days compared with the week before</sub></td>
+    <td width="50%"><img src="screenshots/templates.png" alt="Dashboard templates"><br><sub><b>Dashboard templates</b> — Overview, Network and Security with one click</sub></td>
   </tr>
   <tr>
-    <td colspan="2"><img src="screenshots/devices.png" alt="JB Devices page"><br><sub><b>Reporting → JB Devices (1.24)</b> — data usage, connections, DNS queries and blocked access of one device</sub></td>
+    <td colspan="2"><img src="screenshots/devices.png" alt="JB Devices page"><br><sub><b>Reporting → JB Devices</b> — data usage, connections, DNS queries and blocked access of one device</sub></td>
   </tr>
   <tr>
-    <td colspan="2"><img src="screenshots/widgets8.png" alt="JB DNS, JB DHCP, JB Backup and JB Disks"><br><sub><b>Dashboard widgets (1.24)</b> — JB DNS, JB DHCP, JB Backup and JB Disks</sub></td>
+    <td colspan="2"><img src="screenshots/widgets8.png" alt="JB DNS, JB DHCP, JB Backup and JB Disks"><br><sub><b>Dashboard widgets</b> — JB DNS, JB DHCP, JB Backup and JB Disks</sub></td>
   </tr>
   <tr>
-    <td colspan="2"><img src="screenshots/widgets7.png" alt="JB Interfaces, JB Certificates, JB Data Usage and JB Threats"><br><sub><b>Dashboard widgets (1.23)</b> — JB Interfaces, JB Certificates, JB Data Usage and JB Threats</sub></td>
+    <td colspan="2"><img src="screenshots/widgets7.png" alt="JB Interfaces, JB Certificates, JB Data Usage and JB Threats"><br><sub><b>Dashboard widgets</b> — JB Interfaces, JB Certificates, JB Data Usage and JB Threats</sub></td>
   </tr>
   <tr>
-    <td colspan="2"><img src="screenshots/widgets4.png" alt="JB Firewall Map, JB IP Check and JB Picture"><br><sub><b>Dashboard widgets (1.19)</b> — JB Firewall Map with live connections, JB IP Check and JB Picture</sub></td>
+    <td colspan="2"><img src="screenshots/widgets4.png" alt="JB Firewall Map, JB IP Check and JB Picture"><br><sub><b>Dashboard widgets</b> — JB Firewall Map with live connections, JB IP Check and JB Picture</sub></td>
   </tr>
   <tr>
-    <td colspan="2"><img src="screenshots/widgets6.png" alt="JB Uptime Monitor, JB New Devices and JB Internet Outages"><br><sub><b>Dashboard widgets (1.22)</b> — JB Uptime Monitor, JB New Devices and JB Internet Outages</sub></td>
+    <td colspan="2"><img src="screenshots/widgets6.png" alt="JB Uptime Monitor, JB New Devices and JB Internet Outages"><br><sub><b>Dashboard widgets</b> — JB Uptime Monitor, JB New Devices and JB Internet Outages</sub></td>
   </tr>
   <tr>
-    <td colspan="2"><img src="screenshots/widgets5.png" alt="JB Speedtest and JB IP Check"><br><sub><b>Dashboard widgets (1.20)</b> — JB Speedtest with Ookla and JB IP Check with proxycheck.io</sub></td>
+    <td colspan="2"><img src="screenshots/widgets5.png" alt="JB Speedtest and JB IP Check"><br><sub><b>Dashboard widgets</b> — JB Speedtest with Ookla and JB IP Check with proxycheck.io</sub></td>
   </tr>
   <tr>
-    <td colspan="2"><img src="screenshots/widgets3.png" alt="JB System Overview, JB CPU, JB Firewall States and JB Firewall"><br><sub><b>Dashboard widgets (1.18)</b> — JB System Overview, JB CPU, JB Firewall States and JB Firewall</sub></td>
+    <td colspan="2"><img src="screenshots/widgets3.png" alt="JB System Overview, JB CPU, JB Firewall States and JB Firewall"><br><sub><b>Dashboard widgets</b> — JB System Overview, JB CPU, JB Firewall States and JB Firewall</sub></td>
   </tr>
   <tr>
-    <td colspan="2"><img src="screenshots/widgets2.png" alt="JB Traffic Graph, JB vnStat Traffic, JB Gateways and JB Services"><br><sub><b>Dashboard widgets (1.17)</b> — JB Traffic Graph, JB vnStat Traffic, JB Gateways and JB Services</sub></td>
+    <td colspan="2"><img src="screenshots/widgets2.png" alt="JB Traffic Graph, JB vnStat Traffic, JB Gateways and JB Services"><br><sub><b>Dashboard widgets</b> — JB Traffic Graph, JB vnStat Traffic, JB Gateways and JB Services</sub></td>
   </tr>
   <tr>
-    <td colspan="2"><img src="screenshots/widgets.png" alt="New dashboard widgets"><br><sub><b>Dashboard widgets (1.16)</b> — JB Top Talkers, JB VPN Overview and JB Network Devices</sub></td>
+    <td colspan="2"><img src="screenshots/widgets.png" alt="New dashboard widgets"><br><sub><b>Dashboard widgets</b> — JB Top Talkers, JB VPN Overview and JB Network Devices</sub></td>
   </tr>
   <tr>
     <td colspan="2"><img src="screenshots/liveview-tools.png" alt="Live View tools"><br><sub><b>Live View tools</b> — click an address to filter, look up the hostname, copy it or open a prefilled rule</sub></td>
@@ -172,33 +172,33 @@ All screenshots are rendered from the real compiled theme CSS on OPNsense 26.7.
   peak WAN throughput, a sparkline for every interface and the latency and packet loss history of every gateway
   for the last three minutes. Next to it a user chip with an avatar and a framed status dot. On smaller screens
   the capsule drops load, disk and the sparkline step by step, so the header always stays on one line.
-- **Alerts bell (1.16):** one place for everything that needs attention: available firmware updates, offline or
+- **Alerts bell:** one place for everything that needs attention: available firmware updates, offline or
   slow gateways, certificates that expire within 30 days, disks that are 90 % full or more and the messages of the
   OPNsense system status. The badge takes the colour of the most serious alert, and every entry links to the
   page where you can fix it.
-- **Live View tools (1.16):** in Firewall → Log Files → Live View, click a source or destination address to show
+- **Live View tools:** in Firewall → Log Files → Live View, click a source or destination address to show
   only that address, hide it, look up its hostname or copy it. **Block this source…** and **Create firewall rule…**
   open the rules page in a new tab with the add dialog already filled in (interface, direction, protocol, source,
   destination and port). Nothing is saved until you check the rule and click Save.
-- **Dashboard widgets (1.16):** three extra widgets under **Add widget**: **JB Top Talkers** (the busiest hosts right
+- **Dashboard widgets:** three widgets under **Add widget**: **JB Top Talkers** (the busiest hosts right
   now with download and upload rate), **JB VPN Overview** (WireGuard peers, OpenVPN and IPsec tunnels with an
   online count per type) and **JB Network Devices** (all devices from the ARP table with hostnames from the DHCP
   leases, vendor and a filter box). They also work with the stock OPNsense theme.
-- **More dashboard widgets (1.17):** **JB Traffic Graph** (live download and upload of any interface over the last
+- **More dashboard widgets:** **JB Traffic Graph** (live download and upload of any interface over the last
   five minutes, switchable per interface), **JB vnStat Traffic** (hourly, daily and monthly volume with today, this
   month and total; needs the os-vnstat plugin), **JB Gateways** (status, latency sparkline and packet loss of every
   gateway) and **JB Services** (all services with filter, start, stop and restart; stop and restart ask for a second
   click to confirm).
-- **System widgets (1.18):** **JB System Overview** (host name, version and update status, rings for CPU, memory,
+- **System widgets:** **JB System Overview** (host name, version and update status, rings for CPU, memory,
   disk and firewall states, a live CPU trend, uptime, load, temperature, swap, mbufs and the last configuration
   change), **JB CPU** (live usage split into user, system and interrupts with a stacked chart, model, cores and
   threads, load and temperature), **JB Firewall States** (state count against the limit, capacity bar, history chart,
   new and removed states per second, peak and trend) and **JB Firewall** (live firewall log with block and pass
   counters, an activity chart of the last five minutes, top rules, top sources and a live feed with filters). All
   charts show a tooltip under the mouse.
-- **Active gateway (1.18):** JB Gateways marks the gateway that is currently used as default route with an
+- **Active gateway:** JB Gateways marks the gateway that is currently used as default route with an
   "Active" badge per IP version and lists it first, so a failover is visible at a glance.
-- **Weekly report (1.25):** **Reporting → JB Weekly Report** sums up the last seven full days: data usage with the top
+- **Weekly report:** **Reporting → JB Weekly Report** sums up the last seven full days: data usage with the top
   devices, internet availability and outages, attacks seen by Suricata and CrowdSec, new devices, DNS queries, monitored
   targets and speedtests. Usage, outages and speedtests are compared with the week before as soon as there is enough data.
   The page can be printed or saved as PDF. On request it is sent once a week by e-mail through your own mail server
@@ -206,89 +206,86 @@ All screenshots are rendered from the real compiled theme CSS on OPNsense 26.7.
   mail can be sent as well. The e-mail is in German or English like the theme. Sections whose data source is turned off
   say so and link to the setting. Days of the data usage are UTC days, as NetFlow stores them. Access can be granted
   separately with the privilege *Reporting: JimmyBones weekly report*.
-- **Dashboard templates (1.25):** the **Templates** button on the dashboard loads one of three ready-made arrangements of
+- **Dashboard templates:** the **Templates** button on the dashboard loads one of three ready-made arrangements of
   the JB widgets: *Overview*, *Network* and *Security*. Options of widgets that are already in use are kept, and widgets your user may
   not see are left out. Your last three own layouts are remembered in the browser and can be brought back in the same dialog.
-- **JB Devices page (1.24):** **Reporting → JB Devices** lists every device the firewall has seen, with search. A click
+- **JB Devices page:** **Reporting → JB Devices** lists every device the firewall has seen, with search. A click
   opens one page with addresses, vendor, DHCP lease, data usage for today and 30 days, open connections with country,
   blocked access from the firewall log and the DNS queries of the last 24 hours. Devices can be given their own name,
   which the JB DNS, JB DHCP, JB Data Usage and JB New Devices widgets then show as well. Device names in these widgets
   link to the page. Data usage needs NetFlow, DNS queries need the Unbound statistics. Access can be granted separately
   with the privilege *Reporting: JimmyBones devices*.
-- **JB DNS (1.24):** queries, blocked share, cache hits and number of devices for 1 hour, 24 hours or 7 days, with a
+- **JB DNS:** queries, blocked share, cache hits and number of devices for 1 hour, 24 hours or 7 days, with a
   chart and lists of blocked domains, most queried domains and devices. Needs Unbound DNS with its statistics turned on
   (**Reporting → Unbound DNS**, in the settings there).
-- **JB DHCP (1.24):** how full each IPv4 range is, amber from 80 % and red from 95 %, plus the latest leases and those that
+- **JB DHCP:** how full each IPv4 range is, amber from 80 % and red from 95 %, plus the latest leases and those that
   expire next. Works with Dnsmasq, Kea and ISC DHCP.
-- **JB Backup (1.24):** when the configuration was last saved outside the firewall, how many changes were made since then
+- **JB Backup:** when the configuration was last saved outside the firewall, how many changes were made since then
   and in which areas, and the state of the automatic backup (Nextcloud, Git, SFTP, Google Drive, e-mail). A button
   downloads the configuration. Only downloads made with this button are counted, not those from the backup page. For
   automatic backups the card shows that OPNsense ran them without reporting an error.
-- **JB Disks (1.24):** health, temperature, wear, running time and written data of each disk with warnings in plain words,
+- **JB Disks:** health, temperature, wear, running time and written data of each disk with warnings in plain words,
   and the free space and state of the ZFS pools. Needs the plugin `os-smart` for the disk health.
-- **JB Interfaces (1.23):** the network ports of the firewall drawn like its back panel, with link state and speed as
+- **JB Interfaces:** the network ports of the firewall drawn like its back panel, with link state and speed as
   colour (blue 2.5 Gbit/s and more, green 1 Gbit/s, amber slower, grey no link), and below every assigned interface
   with address, VLAN, live download and upload and a small graph. The hover box shows media, load, totals, errors and
   drops; new interface errors are reported while the dashboard is open.
-- **JB Data Usage (1.23):** which device used how much today, in the last 7 or the last 30 days. Column chart with hover
+- **JB Data Usage:** which device used how much today, in the last 7 or the last 30 days. Column chart with hover
   details, ranking with download, upload and share, and a click on a device shows only its own chart. IPv4 and IPv6
   addresses of one device are added up when its MAC address is known. Needs NetFlow (**Reporting → NetFlow**): LAN and
   WAN under *Listening interfaces*, the WAN also under *NAT interfaces*, and *Capture local* turned on. Traffic between
   internal networks counts as well, and the days of the 7 and 30 day view are UTC days, as NetFlow stores them.
-- **JB Threats (1.23):** alerts of the intrusion detection (Suricata) and of the
+- **JB Threats:** alerts of the intrusion detection (Suricata) and of the
   [CrowdSec](https://www.crowdsec.net) plugin in one place for 24 hours or 7 days: number, blocked, sources and active
   bans, a chart by severity, and lists of the top attackers with country, the top signatures and the latest alerts.
   Works with one of the two or both. Countries need the GeoIP data of the firewall aliases.
-- **JB Certificates (1.23):** all certificates and authorities sorted by expiry date with the remaining lifetime as a
+- **JB Certificates:** all certificates and authorities sorted by expiry date with the remaining lifetime as a
   bar, amber from 30 days and red from 7 days. With the ACME client plugin it also shows when each certificate was last
   renewed or whether the renewal failed.
-- **JB Uptime Monitor (1.22):** checks up to 20 targets of your choice every minute: devices by ping, services by
+- **JB Uptime Monitor:** checks up to 20 targets of your choice every minute: devices by ping, services by
   TCP port and web pages by HTTP or HTTPS (a server error 5xx counts as down). Each target shows its state, response
   time and average, availability over 24 hours and 30 days and a 24-hour bar in half-hour steps with details under
   the mouse. Targets are entered in the **Widgets** tab of the theme settings, one per line, for example
   `NAS 192.168.1.10`, `Server SSH 192.168.1.5:22` or `Homepage https://example.com`.
-- **JB New Devices (1.22):** remembers every device seen in the ARP and NDP tables of the firewall and lists devices
+- **JB New Devices:** remembers every device seen in the ARP and NDP tables of the firewall and lists devices
   that were never seen before with name (from DHCP leases), manufacturer, address, MAC address, interface and time of
   first sight. New devices are acknowledged one by one or all at once. Devices present on the first run are taken
   over as known.
-- **JB Internet Outages (1.22):** records every minute whether the monitored gateways are online. Shows availability,
+- **JB Internet Outages:** records every minute whether the monitored gateways are online. Shows availability,
   number of outages, downtime and the longest outage for 24 hours, 7 days or 30 days, a timeline with internet
   outages (all IPv4 gateways down), outages of single gateways and periods without data (firewall off), and a list
   of the last outages. Gateways that were set to down by hand are not counted.
-- **JB Speedtest (1.20):** runs the official [Ookla Speedtest CLI](https://www.speedtest.net/apps/cli) on the
+- **JB Speedtest:** runs the official [Ookla Speedtest CLI](https://www.speedtest.net/apps/cli) on the
   firewall at the press of a button. Download and upload gauges with the difference to your average, ping, jitter,
   packet loss and loaded ping, the server and provider, a link to the result on speedtest.net and a history chart of
   the last tests with hover details. Automatic tests, a fixed server and the history length are set in the
   **Widgets** tab of the theme settings. If the CLI is missing, the widget shows the install command
   (`pkg add "https://install.speedtest.net/app/cli/ookla-speedtest-1.2.0-freebsd13-x86_64.pkg"`); the Python
   `speedtest-cli` package works as a fallback.
-- **JB Firewall Map (1.19):** a world map of the firewall. **Live** draws every active connection as an animated
+- **JB Firewall Map:** a world map of the firewall. **Live** draws every active connection as an animated
   arc from your own location: green for outbound, orange for inbound, grey for both directions. Countries that also
   show up as blocked in the firewall log get a yellow ring. **Blocked** and **Passed** colour the countries by hits
   from the last 5,000 log entries. Zoom with Ctrl or ⌘ and the mouse wheel, a double click or the buttons, drag the map, hover a country or arc for details (connections, top
   addresses with traffic, ports) and see the top countries below. Lookups run locally on the firewall against the
   OPNsense GeoIP data, so a GeoIP source must be set under **Firewall ▸ Aliases ▸ GeoIP settings**. Your own location comes from
   the public address (also behind a second router).
-- **Widget settings (1.21):** a new **Widgets** tab on the settings page: traffic units, refresh rate, automatic
+- **Widget settings:** a **Widgets** tab on the settings page: traffic units, refresh rate, automatic
   speedtests with a fixed server and history length, the proxycheck.io API key, interval, IPv6 and reverse DNS of
   JB IP Check, and the location, start view and log depth of JB Firewall Map.
-- **Settings tabs (1.19):** the settings page is split into the tabs Colours, Header and menu, Pages and tables,
-  Login and app, and Logo and icon. The last tab stays selected, and a tab with an invalid field is marked and opened
+- **Settings tabs:** the settings page is split into the tabs Colours, Header and menu, Pages and tables,
+  Login and app, Widgets, Weekly report, and Logo and icon. The last tab stays selected, and a tab with an invalid field is marked and opened
   on save.
-- **Chart fixes (1.19):** the charts of JB System Overview, JB CPU and JB Firewall States show a time axis and their
-  tooltip again, JB Gateways shows time, RTT and loss when hovering the latency trend, and JB Firewall States shows
-  new and removed states per second again.
-- **JB IP Check (1.19):** your public IPv4 and IPv6 address (click to copy) with a risk ring from 0 to 100,
+- **JB IP Check:** your public IPv4 and IPv6 address (click to copy) with a risk ring from 0 to 100,
   connection type, proxy, VPN, Tor, hosting and attack flags, provider and ASN, organisation, network range, reverse DNS (PTR, resolved on the firewall),
   location with postcode and time zone, and the attack history when there is one. The firewall finds its addresses
   with [ipify](https://www.ipify.org) and looks them up at [proxycheck.io](https://proxycheck.io) at most once an
   hour (or when you press reload); the browser makes no external calls.
-- **JB Picture (1.19):** the dashboard picture from **System ▸ Settings ▸ General** with a blurred backdrop and a
+- **JB Picture:** the dashboard picture from **System ▸ Settings ▸ General** with a blurred backdrop and a
   full-size view on click.
-- **Widget cards (1.17.1):** gateways and VPN tunnels are shown as cards with status pill, key figures (RTT, RTTd,
+- **Widget cards:** gateways and VPN tunnels are shown as cards with status pill, key figures (RTT, RTTd,
   loss; download, upload, handshake or connection time) and a latency trend. Traffic Graph and vnStat Traffic show a
   tooltip with time, download and upload under the mouse.
-- **Theme update check (1.16):** the settings page shows when a newer JimmyBones release is on GitHub, with its
+- **Theme update check:** the settings page shows when a newer JimmyBones release is on GitHub, with its
   release notes and a button to the firmware page.
 - **Pending changes:** pages with saved but not yet applied changes are listed in the header until you apply them
 - **Status in the browser tab:** the tab icon gets a red dot when a gateway is offline, a yellow one when degraded
@@ -303,22 +300,14 @@ All screenshots are rendered from the real compiled theme CSS on OPNsense 26.7.
 - **Toast notifications** for "Saved", "Changes applied" and errors. Input errors appear without a modal
   dialog and the page jumps to the first invalid field.
 - **Tables:** sticky headers, row hover and a copy button for IPs, MACs, ports and aliases. The command column
-  grows automatically when its buttons do not fit. Since 1.12 tables use tabular figures (numbers line up across
+  grows automatically when its buttons do not fit. Tables use tabular figures (numbers line up across
   rows), clearer zebra striping, a stronger header line, hover and selection colours that follow the accent colour,
   opaque frozen Tabulator columns, tidier bootgrid/Tabulator toolbars and subtle edge shadows that show when a
-  table can be scrolled sideways. Striped rows can be turned off on the settings page (1.16). OPNsense remembers
+  table can be scrolled sideways. Striped rows can be turned off on the settings page. OPNsense remembers
   changed column widths and hidden columns per table; the reset button of a table is highlighted while it has
   such changes, so you can return to the default layout with one click. Content boxes clip with overflow: clip, which keeps the rounded corners without
   breaking sticky headers; dropdown menus still open freely.
-- **1.12.1:** fixed sticky table headers that floated over the first rows of tables inside scrollable
-  containers (for example Intrusion Detection, Download, Rulesets). Tabulator headers now stick to the top
-  of the table, and form tables, nested tables, bootgrid tables and tables inside .table-responsive are never sticky.
-- **1.13.2 (mobile):** login card is no longer clipped at the top on short iPhone screens (centred with auto margins,
-  safe-area insets); the select-all checkbox in Tabulator headers is fully visible; Tabulator columns keep readable
-  minimum widths on phones (for example DUID, IAID, Gateways, log Line) and the table scrolls sideways instead of
-  crushing columns; standard forms give checkboxes the same left inset as their labels, and the separator line sits
-  between rows instead of between a label and its control.
-- **Firewall Live View (1.13):** balanced column widths so full timestamps with seconds, Interface and Protocol are
+- **Firewall Live View:** balanced column widths so full timestamps with seconds, Interface and Protocol are
   not cut off, subtle translucent row tints with a crisp left accent stripe instead of heavy solid fills, monospace
   tabular numerals for Time/Source/Destination, semantic action labels and cleaner filter/options bar spacing.
 - Loading skeletons instead of spinners, and smooth page transitions (View Transitions)
@@ -329,7 +318,7 @@ All screenshots are rendered from the real compiled theme CSS on OPNsense 26.7.
 **Branding and app**
 - **Custom logo:** upload your own logo (dark mode, optionally light mode) and icon. JimmyBones stays the default.
 - **Installable as an app (PWA)** with a configurable app name
-- **Login page (1.13):** show/hide password, Caps Lock warning, loading state on the login button, a short shake after a
+- **Login page:** show/hide password, Caps Lock warning, loading state on the login button, a short shake after a
   wrong password, a greeting by time of day, a 24h/12h clock and a background that slowly changes its colour with the time of day
 - **Login status** (optional, off by default): a compact panel below the login form with a summary
   ("All systems normal", warnings, problems) and the host pill (hostname · IP). Click it to see a symmetric grid:
@@ -439,7 +428,7 @@ configuration and are therefore part of your backups. **Save and apply** writes 
 | Logo and icon | Logo (dark mode), Logo (light mode, optional), Icon | PNG, JPG, WebP or GIF up to 256 KB | Custom branding; **Default** restores the JimmyBones images |
 
 Logo: ideally about 390 × 96 px with a transparent background. Icon: square, at least 192 × 192 px.
-Changing palette, density, language or clock format is previewed live on the settings page. Since 1.26 the settings page
+Changing palette, density, language or clock format is previewed live on the settings page. The settings page
 itself, with all help texts and error messages, is available in German and English and follows the language setting.
 
 > **Note:** the login page can be opened without logging in. With "internal networks only" (on by default) the
@@ -470,8 +459,8 @@ The sources are in `src/opnsense/www/themes/JimmyBones/assets/stylesheets/`:
 | `_jb-extras.scss` | animations, forms, rule colours, mobile, login |
 | `_jb-features.scss` | toasts, live bar, KPIs, status dots, tables, skeletons, login status |
 | `_jb-tables.scss` | data tables, sticky headers, bootgrid/Tabulator toolbars |
-| `_jb-liveview.scss` | Firewall Live View (since 1.13) |
-| `_jb-mobile.scss` | mobile fixes loaded last (since 1.13.2) |
+| `_jb-liveview.scss` | Firewall Live View |
+| `_jb-mobile.scss` | mobile fixes loaded last |
 | `_jb-variables.scss` | Bootstrap 3 variables |
 
 Other parts of the plugin:

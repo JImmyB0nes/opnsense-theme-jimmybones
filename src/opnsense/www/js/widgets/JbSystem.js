@@ -159,7 +159,8 @@ export default class JbSystem extends BaseWidget {
             });
         try {
             const t = await this.ajaxCall('/api/diagnostics/cpu_usage/getcputype');
-            const s = String(Array.isArray(t) ? t[0] : t || '');
+            const cpu = Array.isArray(t) ? t[0] : t;
+            const s = typeof cpu === 'string' ? cpu : '';
             const m = s.match(/(\d+)\D+(\d+)\D*\)\s*$/);
             this.threads = m ? parseInt(m[2], 10) : 0;
             this.$root.find('.jbw-cputype').text(s.replace(/\s+/g, ' ')).attr('title', s);

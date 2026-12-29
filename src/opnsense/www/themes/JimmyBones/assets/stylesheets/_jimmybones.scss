@@ -17,7 +17,7 @@ $jb-glass: map-get($jb, glass);
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 :root {
-  color-scheme: #{if($jb-light, light, dark)};
+  color-scheme: #{if($jb-light, only light, dark)};
   --jb-bg: #{map-get($jb, bg)};
   --jb-bg-elevated: #{map-get($jb, bg-elevated)};
   --jb-surface: #{map-get($jb, surface)};
@@ -1198,7 +1198,7 @@ html body .login-foot {
 .well { padding: 18px; }
 .jumbotron { background: var(--jb-surface); border-radius: var(--jb-radius); }
 
-iframe { color-scheme: #{if($jb-light, light, dark)}; }
+iframe { color-scheme: #{if($jb-light, only light, dark)}; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }

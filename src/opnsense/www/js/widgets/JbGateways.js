@@ -188,7 +188,7 @@ export default class JbGateways extends BaseWidget {
         $box.html('<div class="jbw-tiles">' + rows.map(r => {
             const g = r.g;
             const state = r.lvl === 'off' ? this.tr('disabled') : (g.status_translated || g.status || '');
-            const sub = [g.address && g.address !== '~' ? g.address : '', g.monitor && g.monitor !== g.address ? '⟶ ' + g.monitor : '']
+            const sub = [g.address && g.address !== '~' ? g.address : '', g.monitor && g.monitor !== '~' && g.monitor !== g.address ? '⟶ ' + g.monitor : '']
                 .filter(Boolean).join('  ');
             const sd = r.lvl === 'bad' || r.lvl === 'off' ? null : this.num(g.stddev);
             const m = (k, v) => `<div><small>${k}</small><b>${v}</b></div>`;

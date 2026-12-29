@@ -2923,7 +2923,7 @@
                 cache.fw = { t: Date.now(), upd: st === 'update' || st === 'upgrade',
                     msg: typeof d.status_msg === 'string' ? d.status_msg.slice(0, 200) : '' };
             }, function () {
-                cache.fw = { t: Date.now(), upd: false, msg: '' };
+                cache.fw = { t: Date.now() - 13 * 60000, upd: !!(cache.fw && cache.fw.upd), msg: (cache.fw && cache.fw.msg) || '' };
             }).then(save);
         }
         function pollGw() {
@@ -3734,8 +3734,9 @@
 
     var tiles = null;
     var TILE_DEF = [
-        ['cpu', t('tileCpu'), 'cpu'], ['mem', t('tileMem'), 'memory'], ['wan', t('tileWan'), 'traffic'], ['gw', t('tileGw'), 'gateways'],
-        ['disk', t('tileDisk'), 'disk'], ['up', t('tileUp'), 'system'], ['states', t('tileStates'), 'firewallstates']
+        ['cpu', t('tileCpu'), ['cpu', 'jbcpu', 'jbsystem']], ['mem', t('tileMem'), ['memory', 'jbsystem']], ['wan', t('tileWan'), ['traffic', 'jbtraffic']],
+        ['gw', t('tileGw'), ['gateways', 'jbgateways']], ['disk', t('tileDisk'), ['disk', 'jbdisks', 'jbsystem']],
+        ['up', t('tileUp'), ['systeminformation', 'jbsystem']], ['states', t('tileStates'), ['firewallstates', 'jbstates', 'jbsystem']]
     ];
     function tileUpdate(key, text, level, widget) {
         if (!tiles) {
@@ -3770,12 +3771,11 @@
             t.type = 'button';
             t.className = 'jb-tile';
             t.setAttribute('data-tile', d[0]);
-            t.setAttribute('data-widget', d[2]);
             t.hidden = true;
             t.innerHTML = '<span class="jb-tile-k"></span><span class="jb-tile-v">–</span><span class="jb-tile-s"></span>';
             t.querySelector('.jb-tile-k').textContent = d[1];
             t.addEventListener('click', function () {
-                var w = t.$jbTarget || grid.querySelector('.widget[data-widget-type="' + d[2] + '"]');
+                var w = t.$jbTarget && t.$jbTarget.isConnected ? t.$jbTarget : d[2].map(widgetOf).filter(Boolean)[0];
                 if (w) {
                     w.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'start' });
                 }
@@ -3797,6 +3797,12 @@
             t.className = 'jb-tile jb-lvl-' + (level || 'ok');
             setNumText(t.querySelector('.jb-tile-v'), v);
             t.querySelector('.jb-tile-s').textContent = sub || '';
+        }
+        function fillTile(k, pct) {
+            if (isFinite(pct) && !tiles.querySelector('[data-tile="' + k + '"]').$jbTarget) {
+                pct = Math.max(0, Math.min(100, pct));
+                setTile(k, (pct > 0 && pct < 1 ? '<1' : Math.round(pct)) + ' %', '', levelOf(pct));
+            }
         }
         function poll() {
             if (document.hidden || (mq && !mq.matches)) {
@@ -3825,6 +3831,17 @@
                     if (d && d.uptime) {
                         setTile('up', upText(d.uptime, true), d.loadavg ? t('loadSub', { v: String(d.loadavg).split(',')[0].trim() }) : '', 'ok');
                     }
+                }).catch(function () { });
+                getJSON('/api/diagnostics/system/system_resources').then(function (d) {
+                    fillTile('mem', d && d.memory ? parseFloat(d.memory.used) / parseFloat(d.memory.total) * 100 : NaN);
+                }).catch(function () { });
+                getJSON('/api/diagnostics/firewall/pf_states').then(function (d) {
+                    fillTile('states', d ? parseFloat(d.current) / parseFloat(d.limit) * 100 : NaN);
+                }).catch(function () { });
+                getJSON('/api/diagnostics/system/system_disk').then(function (d) {
+                    var devs = d && Array.isArray(d.devices) ? d.devices : [];
+                    var root = devs.filter(function (x) { return x && x.mountpoint === '/'; })[0] || devs[0];
+                    fillTile('disk', root ? parseFloat(root.used_pct) : NaN);
                 }).catch(function () { });
             }
             poll.n = (poll.n || 0) + 1;
@@ -4250,7 +4267,8 @@
             return getJSON(url).then(function (d) {
                 store(key, parse(d) || []);
             }, function () {
-                store(key, []);
+                store(key, (cache[key] && cache[key].items) || []);
+                cache[key].t -= Math.max(0, ms - 110000);
             });
         }
         function pollAll() {
@@ -4265,7 +4283,7 @@
                     (d && Array.isArray(d.items) ? d.items : []).forEach(function (g) {
                         var s = String(g.status || '').toLowerCase();
                         if (s === 'down') {
-                            out.push({ l: 'crit', h: t('alGwDown', { name: g.name }), x: g.address || '',
+                            out.push({ l: 'crit', h: t('alGwDown', { name: g.name }), x: g.address && g.address !== '~' ? g.address : '',
                                 u: '/ui/routing/configuration' });
                         } else if (s === 'delay' || s === 'loss' || s === 'delay+loss') {
                             out.push({ l: 'warn', h: t('alGwSlow', { name: g.name, state: g.status_translated || s }),
@@ -4608,7 +4626,11 @@
                     applyFilter(side, act === 'only' ? '=' : '!=', ip);
                     close();
                 } else if (act === 'copy') {
-                    copyText(ip);
+                    copyText(ip).then(function () {
+                        toast(t('copied', { text: ip }), 'copy');
+                    }, function () {
+                        toast(t('copyFailed'), 'error');
+                    });
                     close();
                 } else if (act === 'lookup') {
                     var out = menu.querySelector('.jb-lv-name');

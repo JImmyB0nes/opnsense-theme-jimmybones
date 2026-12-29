@@ -4,7 +4,7 @@
     var DARK_DIR = '/themes/JimmyBones/';
     var LIGHT_DIR = '/themes/JimmyBonesLight/';
     var STORE_KEY = 'jimmybones-mode';
-    var BUILD_ID = '1208525483';
+    var BUILD_ID = '4098032101';
     var CUSTOM = '/ui/themes/JimmyBones/build/custom/';
     var IMAGES = '/ui/themes/JimmyBones/build/images/';
     var SET_KEY = 'jimmybones-settings';
@@ -760,6 +760,7 @@
             return el;
         }
         tag('meta', { name: 'theme-color', content: MODE === 'light' ? '#f3f3f5' : '#121214' }, 'meta[name="theme-color"]');
+        tag('meta', { name: 'color-scheme', content: MODE === 'light' ? 'only light' : 'dark' }, 'meta[name="color-scheme"]');
         var on = feat('pwa') && SETTINGS !== null;
         var existing = head.querySelectorAll('[data-jb-pwa]');
         if (!on) {
